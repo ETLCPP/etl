@@ -31,6 +31,7 @@ SOFTWARE.
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <list>
 #include <string>
 
 #include "etl/wstring.h"
@@ -5356,6 +5357,182 @@ namespace
       text1 += text2;
 
       CHECK(text1.is_truncated());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_append_c_string_to_truncated)
+    {
+      Text text(longer_text.c_str());
+
+      // Remove characters but not the truncate flag.
+      text.erase(text.begin() + 5, text.end());
+      CHECK_TRUE(text.is_truncated());
+
+      text.append(STR("!"));
+
+      CHECK_TRUE(text.is_truncated());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_append_n_c_to_truncated)
+    {
+      Text text(longer_text.c_str());
+
+      // Remove characters but not the truncate flag.
+      text.erase(text.begin() + 5, text.end());
+      CHECK_TRUE(text.is_truncated());
+
+      text.append(2, STR('!'));
+
+      CHECK_TRUE(text.is_truncated());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_add_c_string_to_truncated)
+    {
+      Text text(longer_text.c_str());
+
+      // Remove characters but not the truncate flag.
+      text.erase(text.begin() + 5, text.end());
+      CHECK_TRUE(text.is_truncated());
+
+      text += STR("!");
+
+      CHECK_TRUE(text.is_truncated());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_add_char_to_truncated)
+    {
+      Text text(longer_text.c_str());
+
+      // Remove characters but not the truncate flag.
+      text.erase(text.begin() + 5, text.end());
+      CHECK_TRUE(text.is_truncated());
+
+      text += STR('!');
+
+      CHECK_TRUE(text.is_truncated());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_append_pointer_length_to_truncated)
+    {
+      Text text(longer_text.c_str());
+
+      // Remove characters but not the truncate flag.
+      text.erase(text.begin() + 5, text.end());
+      CHECK_TRUE(text.is_truncated());
+
+      text.append(short_text.c_str(), short_text.size());
+
+      CHECK_TRUE(text.is_truncated());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_append_view_to_truncated)
+    {
+      View view(short_text.c_str(), short_text.size());
+
+      Text text(longer_text.c_str());
+
+      // Remove characters but not the truncate flag.
+      text.erase(text.begin() + 5, text.end());
+      CHECK_TRUE(text.is_truncated());
+
+      text.append(view);
+
+      CHECK_TRUE(text.is_truncated());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_push_back_to_truncated)
+    {
+      Text text(longer_text.c_str());
+
+      // Remove characters but not the truncate flag.
+      text.erase(text.begin() + 5, text.end());
+      CHECK_TRUE(text.is_truncated());
+
+      text.push_back(STR('!'));
+
+      CHECK_TRUE(text.is_truncated());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assign_pointer_length_to_truncated)
+    {
+      Text text(longer_text.c_str());
+
+      // Remove characters but not the truncate flag.
+      text.erase(text.begin() + 5, text.end());
+      CHECK_TRUE(text.is_truncated());
+
+      text.assign(short_text.c_str(), short_text.size());
+
+      CHECK_FALSE(text.is_truncated());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assign_pointer_range_to_truncated)
+    {
+      Text text(longer_text.c_str());
+
+      // Remove characters but not the truncate flag.
+      text.erase(text.begin() + 5, text.end());
+      CHECK_TRUE(text.is_truncated());
+
+      text.assign(short_text.c_str(), short_text.c_str() + short_text.size());
+
+      CHECK_FALSE(text.is_truncated());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assign_non_pointer_range_to_truncated)
+    {
+      std::list<value_t> source(short_text.begin(), short_text.end());
+
+      Text text(longer_text.c_str());
+
+      // Remove characters but not the truncate flag.
+      text.erase(text.begin() + 5, text.end());
+      CHECK_TRUE(text.is_truncated());
+
+      text.assign(source.begin(), source.end());
+
+      CHECK_FALSE(text.is_truncated());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assign_view_to_truncated)
+    {
+      View view(short_text.c_str(), short_text.size());
+
+      Text text(longer_text.c_str());
+
+      // Remove characters but not the truncate flag.
+      text.erase(text.begin() + 5, text.end());
+      CHECK_TRUE(text.is_truncated());
+
+      text.assign(view);
+
+      CHECK_FALSE(text.is_truncated());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assignment_from_view_to_truncated)
+    {
+      View view(short_text.c_str(), short_text.size());
+
+      Text text(longer_text.c_str());
+
+      // Remove characters but not the truncate flag.
+      text.erase(text.begin() + 5, text.end());
+      CHECK_TRUE(text.is_truncated());
+
+      text = view;
+
+      CHECK_FALSE(text.is_truncated());
     }
 
     //*************************************************************************
