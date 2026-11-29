@@ -20,6 +20,8 @@ These may be defined in the project settings or the user created `etl_profile.h`
 | `ETL_LOG_ERRORS`                              | `ETL_ASSERT` calls the error handler then asserts.               |
 | `ETL_LOG_ERRORS` + `NDEBUG`                   | `ETL_ASSERT` calls the error handler.                            |
 | `ETL_CHECK_PUSH_POP`                            | Pushes and pops to containers are checked for bounds.
+| `ETL_CHECK_INDEX_OPERATOR`                      | If defined, then the index operator of containers that support it is checked for bounds.<br/>An out of range index emits the container's `out_of_bounds` error.
+| `ETL_CHECK_EXTRA`                               | If defined, then additional checks are made on container operations, over and above those enabled by `ETL_CHECK_PUSH_POP`.
 | `ETL_VERBOSE_ERRORS`                            | If this is defined then error messages are output in their long form. |
 | `ETL_BITSET_ELEMENT_TYPE`                       | If this is defined, then it will become the type used for elements in the `bitset` class.<br/>Default is `uint_least8_t` |
 | `ETL_FSM_STATE_ID_TYPE`                         | If this is defined, then it will become the type used for FSM state id numbers.<br/>`Default is uint_least8_t`.
@@ -31,8 +33,8 @@ These may be defined in the project settings or the user created `etl_profile.h`
 | `ETL_STLPORT`                                   | This must be defined in the user library profile when using STLPort as the standard library implementation.|
 | `ETL_NO_STL`                                    | If defined, the ETL will not use definitions from the STL.<br/>Instead it will use its own reverse engineered versions.|
 | `ETL_FORCE_EXPLICIT_STRING_CONVERSION_FROM_CHAR` | If defined, the ETL will force `string`, `wstring`, `u8string`, `u16string`, `u32string`, and `string_view` to have explicit construction from a character pointer.|
-| `ETL_STRING_TRUNCATION_IS_ERROR`                | If defined, then a string truncation will result in an `etl::string_truncation` error being emitted.|
-| `ETL_ENABLE_ERROR_ON_STRING_TRUNCATION`      | See above. |
+| `ETL_STRING_TRUNCATION_IS_ERROR`                | Removed in 20.26.0. Use `ETL_ENABLE_ERROR_ON_STRING_TRUNCATION`.|
+| `ETL_ENABLE_ERROR_ON_STRING_TRUNCATION`      | If defined, then a string truncation will result in an `etl::string_truncation` error being emitted.|
 | `ETL_ARRAY_VIEW_IS_MUTABLE`                    | If defined, then `etl::array_view` is mutable. |
 | `ETL_POLYMORPHIC_BITSET`                     | Defining any one of these will make the corresponding container polymorphic, turning the protected non-virtual destructor to public virtual.|
 | `ETL_POLYMORPHIC_DEQUE`        | |                   
@@ -102,7 +104,7 @@ These may be defined in the project settings or the user created `etl_profile.h`
 | `ETL_HAS_ISTRING_REPAIR`             | Set to `1` if the repair functionality for `etl::istring` is enabled, otherwise `0`.|
 | `ETL_HAS_IVECTOR_REPAIR`             | Set to `1` if the repair functionality for `etl::ivector` is enabled, otherwise `0`.|
 | `ETL_HAS_IDEQUE_REPAIR`              | Set to `1` if the repair functionality for `etl::ideque` is enabled, otherwise `0`.|
-| `ETL_IS_DEBUG_BUILD`                 | Set to `1` if in a debug build, otherwise `0`.|
+| `ETL_IS_DEBUG_BUILD`                 | Defined as `1` if `ETL_DEBUG` is defined, otherwise `0`.<br/>`ETL_DEBUG` is defined automatically if `DEBUG` or `_DEBUG` is defined, and may also be defined directly.|
 | `ETL_HAS_POLYMORPHIC_MESSAGES`       | Set to `1` if messages are polymorphic, otherwise `0`.|
 | `ETL_HAS_REFLECTION`                 | Defined by `etl/meta.h`. Set to `1` if the compiler supports C++26 static reflection (P2996) and `etl::meta` is available, otherwise `0`.|
 | `ETL_HAS_ERROR_ON_STRING_TRUNCATION` | Set to `1` if truncated strings are an error, otherwise `0`.|
