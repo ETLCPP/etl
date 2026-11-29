@@ -1811,11 +1811,12 @@ namespace etl
 
     //*********************************************************************
     /// Replace characters from 'first'  'last' with pointed to literal string.
+    /// The length is that of the null terminated text, limited to the array size.
     //*********************************************************************
     template <size_t Size>
     ibasic_string& replace(const_iterator first, const_iterator last, const value_type (&literal)[Size])
     {
-      return replace_impl(first, last, literal, Size, false);
+      return replace_impl(first, last, literal, etl::strlen(literal, Size), false);
     }
 
     //*********************************************************************
