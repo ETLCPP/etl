@@ -20,8 +20,8 @@ These may be defined in the project settings or the user created `etl_profile.h`
 | `ETL_LOG_ERRORS`                              | `ETL_ASSERT` calls the error handler then asserts.               |
 | `ETL_LOG_ERRORS` + `NDEBUG`                   | `ETL_ASSERT` calls the error handler.                            |
 | `ETL_CHECK_PUSH_POP`                            | Pushes and pops to containers are checked for bounds.
-| `ETL_CHECK_INDEX_OPERATOR`                      | If defined, then the index operator of containers that support it is checked for bounds.<br/>An out of range index emits the container's `out_of_bounds` error.
-| `ETL_CHECK_EXTRA`                               | If defined, then additional checks are made on container operations, over and above those enabled by `ETL_CHECK_PUSH_POP`.
+| `ETL_CHECK_INDEX_OPERATOR`                      | If defined, then the index operator of containers that support it is checked for bounds.<br/>An out of range index emits the container's own index error.
+| `ETL_CHECK_EXTRA`                               | If defined, then additional checks are made on containers, such as `front` and `back` on an empty container and iterator checks.<br/>This is independent of `ETL_CHECK_PUSH_POP` and `ETL_CHECK_INDEX_OPERATOR`.
 | `ETL_VERBOSE_ERRORS`                            | If this is defined then error messages are output in their long form. |
 | `ETL_BITSET_ELEMENT_TYPE`                       | If this is defined, then it will become the type used for elements in the `bitset` class.<br/>Default is `uint_least8_t` |
 | `ETL_FSM_STATE_ID_TYPE`                         | If this is defined, then it will become the type used for FSM state id numbers.<br/>`Default is uint_least8_t`.
@@ -74,7 +74,7 @@ These may be defined in the project settings or the user created `etl_profile.h`
 
 | Macro                                |Description                                                     |
 | ------------------------------------ | -------------------------------------------------------------- |
-| `ETL_DEBUG`                          | This is defined as `1` if `DEBUG` or `_DEBUG` is defined. Otherwise `0`.|
+| `ETL_DEBUG`                          | This is defined (as an empty macro) if `DEBUG` or `_DEBUG` is defined. It may also be defined directly. Otherwise it is not defined.|
 | `ETL_8BIT_SUPPORT`                   | This is defined as `1` if the platform supports 8 bit char types, otherwise 0.<br/>Deprecated.|
 | `ETL_CONSTEXPR`                      | If `ETL_CPP11_SUPPORTED` is defined as `1` then this macro is defined as `constexpr`, otherwise defined as blank.|
 | `ETL_CONSTEXPR11`                    | If `ETL_CPP11_SUPPORTED` is defined as `1` then this macro is defined as `constexpr`, otherwise defined as blank.|
