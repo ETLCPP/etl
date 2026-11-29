@@ -929,6 +929,48 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_invalid_access_non_fundamental)
+    {
+      etl::optional<Data>       data;
+      const etl::optional<Data> cdata;
+
+      CHECK_THROW(data.operator->(), etl::optional_invalid);
+      CHECK_THROW(cdata.operator->(), etl::optional_invalid);
+      CHECK_THROW(*data, etl::optional_invalid);
+      CHECK_THROW(*cdata, etl::optional_invalid);
+      CHECK_THROW(data.value(), etl::optional_invalid);
+      CHECK_THROW(cdata.value(), etl::optional_invalid);
+
+#if ETL_USING_CPP11
+      CHECK_THROW(*etl::move(data), etl::optional_invalid);
+      CHECK_THROW(*static_cast<const etl::optional<Data>&&>(cdata), etl::optional_invalid);
+      CHECK_THROW(etl::move(data).value(), etl::optional_invalid);
+      CHECK_THROW(static_cast<const etl::optional<Data>&&>(cdata).value(), etl::optional_invalid);
+#endif
+    }
+
+    //*************************************************************************
+    TEST(test_invalid_access_fundamental)
+    {
+      etl::optional<int>       data;
+      const etl::optional<int> cdata;
+
+      CHECK_THROW(data.operator->(), etl::optional_invalid);
+      CHECK_THROW(cdata.operator->(), etl::optional_invalid);
+      CHECK_THROW(*data, etl::optional_invalid);
+      CHECK_THROW(*cdata, etl::optional_invalid);
+      CHECK_THROW(data.value(), etl::optional_invalid);
+      CHECK_THROW(cdata.value(), etl::optional_invalid);
+
+#if ETL_USING_CPP11
+      CHECK_THROW(*etl::move(data), etl::optional_invalid);
+      CHECK_THROW(*static_cast<const etl::optional<int>&&>(cdata), etl::optional_invalid);
+      CHECK_THROW(etl::move(data).value(), etl::optional_invalid);
+      CHECK_THROW(static_cast<const etl::optional<int>&&>(cdata).value(), etl::optional_invalid);
+#endif
+    }
+
+    //*************************************************************************
     TEST(test_swap)
     {
       const etl::optional<Data> original1(Data("1"));
