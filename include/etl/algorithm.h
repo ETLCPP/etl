@@ -3209,6 +3209,10 @@ namespace etl
           {
             etl::iter_swap(itr1, itr2);
           }
+          else
+          {
+            break;
+          }
         }
       }
     }
