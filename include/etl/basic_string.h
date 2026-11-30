@@ -686,7 +686,12 @@ namespace etl
     void assign(const etl::ibasic_string<T>& other, size_type subposition, size_type sublength)
     {
       const size_type source_size = other.size();
-      ETL_ASSERT(subposition <= source_size, ETL_ERROR(string_out_of_bounds));
+
+      if (subposition > source_size)
+      {
+        ETL_ASSERT_FAIL(ETL_ERROR(string_out_of_bounds));
+        return;
+      }
 
       sublength = etl::min(sublength, source_size - subposition);
 

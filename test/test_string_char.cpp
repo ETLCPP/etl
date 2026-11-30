@@ -544,6 +544,22 @@ namespace
     }
 
     //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assign_subrange_out_of_bounds)
+    {
+      Text source(STR("Hello"));
+      Text text(STR("World"));
+
+      CHECK_THROW(text.assign(source, source.size() + 1, 1), etl::string_out_of_bounds);
+
+      CHECK_EQUAL(size_t(5), text.size());
+      CHECK_EQUAL(STR('W'), text[0]);
+      CHECK_EQUAL(STR('o'), text[1]);
+      CHECK_EQUAL(STR('r'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('d'), text[4]);
+    }
+
+    //*************************************************************************
     TEST_FIXTURE(SetupFixture, test_self_assign_subrange_sublength_excess)
     {
       Text text(STR("Hello"));
