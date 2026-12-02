@@ -61,7 +61,7 @@ namespace etl
     // clang-format off
     typedef typename etl::smallest_uint_for_bits<N_Read>::type                   read_type;        ///< The type that holds the value read from the key matrix read lines.
     typedef typename etl::smallest_uint_for_value<N_Write>::type                 write_index_type; ///< The type that holds a write index that selects the active write.
-    typedef typename etl::smallest_uint_for_bits<(N_Read * N_Write)>::type       key_bitset_type;  ///< The type that can map every key to a bit.
+    typedef typename etl::smallest_uint_for_bits<(N_Read * N_Write)>::type       key_mask_type;  ///< The type that can map every key to a bit.
     typedef typename etl::smallest_uint_for_value<(N_Read * N_Write) - 1U>::type key_type;         ///< The type that holds a key value.
     // clang-format on
 
@@ -96,10 +96,11 @@ namespace etl
     //***************************************************************************
     struct key_event
     {
-      typedef key_matrix_traits::key_type  key_type;
-      typedef key_matrix_traits::key_state_type key_state;
+      typedef typename key_matrix_traits::key_type        key_type;
+      typedef typename key_matrix_traits::key_state       key_state;
+      typedef typename key_matrix_traits::key_state::type key_state_type;
 
-      key_type  key;   // The key code of the key that has changed state.
+      key_type       key;   // The key code of the key that has changed state.
       key_state_type state; // The new state of the key.
     };
 
@@ -182,10 +183,10 @@ namespace etl
 
   private:
 
-    using traits::key_bitset_type;
+    using traits::key_mask_type;
 
     // The key matrix debouncer.
-    typedef etl::debounce_multi<key_bitset_type, N_Read, Valid_Count, Hold_Count, Repeat_Count> read_channel_type;
+    typedef etl::debounce_multi<key_mask_type, Matrix_Size, Valid_Count, Hold_Count, Repeat_Count> read_channel_type;
 
   public:
 
@@ -197,21 +198,21 @@ namespace etl
       : port(port_)
       , write_index(0)
     {
-      port.write_key_matrix(write_index);
+      port.key_matrix_write(write_index);
     }
 
     //***************************************************************************
     /// Reset the key matrix.
-    /// This will reset the read_channel and clear the key event buffer.
+    /// This will reset the debouncer and clear the key event buffer.
     /// Selects the first write line in the key matrix.
     //***************************************************************************
     void reset()
     {
       write_index = 0;
 
-      port.write_key_matrix(write_index);
+      port.key_matrix_write(write_index);
 
-      read_channel.reset();
+      debouncer.reset();
 
       key_event_buffer.clear();
     }
@@ -223,48 +224,43 @@ namespace etl
     //***************************************************************************
     bool scan_incremental()
     {
-      int shift = write_index * N_Read;
+      const int position = write_index * N_Read;
 
-      // Get the current sample for all keys.
-      key_bitset_type current_value = read_channel.get_sample();
+      // Read the output from the key matrix.
+      key_mask_type read_value = key_matrix_read();
 
-      // Read the next write line from the key matrix.
-      key_bitset_type read_value = static_cast<key_bitset_type>(static_cast<key_bitset_type>(port.read_key_matrix()) << shift);
-
-      // Create the mask to clear the bits for this write line.
-      key_bitset_type mask  = static_cast<key_bitset_type>(~(((1 << N_Read) - 1) << shift));
-
-      // Clear the bits for this write line and set the bits for the new read value.
-      current_value = (current_value & mask) | read_value;
-
-      // Update the debouncer for this write line.
-      read_channel.update(current_value);
-
-      if ETL_IF_CONSTEXPR (!Filter_Ghost_Keys)
-      {
-        // Resolve the key events per incremental scan, since ghosting is not enabled.
-        resolve_incremental_key_events();
-      }
-
-      // Move on to the next write line in the key matrix.
+      // Set up the next write line in the key matrix.
       ++write_index;
 
       if (write_index == N_Write)
       {
         write_index = 0;
-
-        // if ETL_IF_CONSTEXPR (Filter_Ghost_Keys)
-        //{
-        //   // The full cycle is complete - every write now reflects the same
-        //   // scan instant, so it's safe to resolve ghosting and push events.
-        //   resolve_pending_key_events();
-        // }
       }
 
-      // Write the next write to the key matrix.
-      port.write_key_matrix(write_index);
+      port.key_matrix_write(write_index);
 
-      // Return true if all of the debouncer have been processed, otherwise false.
+      // Update the debouncer for this write line.
+      debouncer.update_incremental(read_value, position, N_Read);
+
+      if ETL_IF_CONSTEXPR (!Filter_Ghost_Keys)
+      {
+        // Update the newly changed keys for this write line.
+        key_mask_type changed = debouncer.get_changed();
+
+        resolve_key_events(get_changed_keys(position));
+      }
+
+      if (write_index == 0)
+      {
+        if ETL_IF_CONSTEXPR (Filter_Ghost_Keys)
+        {
+          // The full cycle is complete - every write now reflects the same
+          // scan instant, so it's safe to resolve ghosting and push events.
+          resolve_key_events(filter_ghost_key_changes());
+        }
+      }
+
+      // Return true if all of the write lines have been processed, otherwise false.
       return (write_index == 0);
     }
 
@@ -279,21 +275,17 @@ namespace etl
 
       while (!scan_incremental())
       {
-        // Do nothing, just keep scanning until all write lines have been processed.
+        // Allow the write line to settle before reading the output from the key matrix.
+        port.key_matrix_settle();
       }
 
       return has_key_events();
     }
 
     //***************************************************************************
-    key_state get_key_state(size_t key) const
+    key_state_type get_key_state(size_t key) const
     {
-      // size_t row   = key / N_Write;
-      // size_t write = key % N_Write;
-
-      // return translate_key_state(read_channel.get_state(row));
-
-      return key_state(key_state::Invalid);
+      return translate_key_state(debouncer.get_state(key));
     }
 
     //***************************************************************************
@@ -344,81 +336,103 @@ namespace etl
       return N_Key_Events;
     }
 
+    //***************************************************************************
+    /// Returns an invalid key event with key = 0 and state = Invalid.
+    //***************************************************************************
+    ETL_CONSTEXPR key_event invalid_key_event() const
+    {
+      return key_event{0, key_state::Invalid};
+    }
+
   private:
 
     //***************************************************************************
-    /// Pushes any newly changed keys into the key event buffer.
-    /// Newly changed keys that are ghosted are removed.
+    /// Reads the key matrix and shifts the result to the correct position for this write line.
+    //***************************************************************************
+    key_mask_type key_matrix_read() const
+    {
+      const int position = write_index * N_Read;
+
+      return static_cast<key_mask_type>(static_cast<key_mask_type>(port.key_matrix_read()) << position);
+    }
+
+    //***************************************************************************
+    /// Get the keys changed in this cycle.
+    //***************************************************************************
+    key_mask_type get_changed_keys(size_t position) const
+    {
+      const key_mask_type mask = etl::make_mask<key_mask_type>(position, N_Read);
+
+      return static_cast<key_mask_type>(debouncer.get_changed() & mask);
+    }
+
+    //***************************************************************************
+    /// Returns a mask based on the position and the number of read lines.
+    //***************************************************************************
+    key_mask_type get_read_mask(size_t position)
+    {
+      return etl::make_mask<key_mask_type>(position, N_Read);
+    }
+
+    //***************************************************************************
+    // Any column with 2+ simultaneously active rows is treated as fully untrustworthy.
+    // All of its active keys are suppressed, rather than attempting to determine which
+    // individual keys might still be safely accepted.
     /// Must only be called once every write has been updated for this cycle.
     /// Called if Filter_Ghost_Keys is true.
     //***************************************************************************
-    void resolve_pending_key_events()
+    key_mask_type filter_ghost_key_changes()
     {
-      //// Uses the classic 'seen in 2+ sets' bit trick.
-      // read_type seen_once  = 0;
-      // read_type seen_twice = 0;
+      // Get all of the currently active lines in the matrix.
+      const key_mask_type active = debouncer.get_active();
 
-      // for (write_index_type wi = 0; wi < N_Write; ++wi)
-      //{
-      //   read_channel_type& read_channel = read_channels[wi];
+      // Ghosting requires at least two simultaneously active keys. Skip the
+      // extra work on the common case where at most one key is pressed.
+      if (!has_multiple_set_bits(active))
+      {
+        return debouncer.get_changed();
+      }
 
-      //  const read_type active = read_channel.get_active();
+      read_type     read_seen_once  = 0;
+      read_type     read_seen_twice = 0;
+      key_mask_type ambiguity_mask  = 0;
 
-      //  // Ghost keys only occur in read_channels that have multiple keys active at the same time.
-      //  if (has_multiple_set_bits(active))
-      //  {
-      //    // Accumulate any keys that are already in 'seen_once' into 'seen_twice'.
-      //    // For each key in the new mask, if it is already in 'seen_once', then it is now in 'seen_twice'.
-      //    seen_twice = static_cast<read_type>(seen_twice | (seen_once & active));
+      size_t position = 0;
 
-      //    // Accumulate all of the keys that have been seen in any write.
-      //    seen_once = static_cast<read_type>(seen_once | active);
-      //  }
-      //}
+      // Pass 1: Find rows that are active in two or more different columns.
+      for (write_index_type wi = 0; wi < N_Write; ++wi, position += N_Read)
+      {
+        const key_mask_type mask        = get_read_mask(position);
+        const key_mask_type active_line = static_cast<key_mask_type>(active & mask);
 
-      //// Loop through all of the read_channels and push any changed keys into the key event buffer.
-      // for (write_index_type wi = 0; wi < N_Write; ++wi)
-      //{
-      //   read_channel_type& read_channel = read_channels[wi];
+        if (has_multiple_set_bits(active_line))
+        {
+          // Accumulate the ambiguous write/read lines.
+          ambiguity_mask = static_cast<key_mask_type>(ambiguity_mask | active_line);
+        }
+      }
 
-      //  read_type changed = read_channel.get_changed();
-
-      //  if (changed != 0)
-      //  {
-      //    // Clear any changed keys that are ghosted (active in 2+ ambiguous read_channels this scan).
-      //    changed = static_cast<read_type>(changed & ~seen_twice);
-
-      //    // Push all of the changed keys into the key event buffer.
-      //    while ((changed != 0) && !key_event_buffer.full())
-      //    {
-      //      size_t row_index = static_cast<size_t>(etl::count_trailing_zeros(changed));
-
-      //      key_type  key   = static_cast<key_type>((row_index * N_Write) + wi);
-      //      key_state state = translate_key_state(read_channel.get_state(row_index));
-
-      //      key_event_buffer.push(key_event{key, state});
-
-      //      changed = etl::clear_lowest_set_bit(changed);
-      //    }
-      //  }
-      //}
+      // Get the keys that have changed, but are not ghosted.
+      return static_cast<key_mask_type>(debouncer.get_changed() & ~ambiguity_mask);
     }
 
     //***************************************************************************
     /// Pushes any newly changed keys into the key event buffer.
-    /// Called if Filter_Ghost_Keys is false.
     //***************************************************************************
-    void resolve_incremental_key_events()
+    void resolve_key_events(key_mask_type changed)
     {
-      key_bitset_type changed = read_channel.get_changed();
+      if (changed == 0)
+      {
+        return;
+      }
 
       // Push all of the changed keys into the key event buffer.
       while ((changed != 0) && !key_event_buffer.full())
       {
-        key_type                 key   = static_cast<key_type>((etl::count_trailing_zeros(changed) * N_Write) + write_index);
-        key_state_type state = key_state::Invalid; // translate_key_state(read_channel.get_state(key));
+        key_type       key   = static_cast<key_type>(etl::count_trailing_zeros(changed));
+        key_state_type state = translate_key_state(debouncer.get_state(key));
 
-        key_event_buffer.push(key_event{key, key_state(state)});
+        key_event_buffer.push(key_event{key, state});
 
         changed = etl::clear_lowest_set_bit(changed);
       }
@@ -427,24 +441,28 @@ namespace etl
     //***************************************************************************
     /// Translate from debouncer bit_state to key_state
     //***************************************************************************
-    // key_state translate_key_state(typename read_channel_type::bit_state::type state) const
-    //{
-    //  // Check that the debouncer bit_state values are still compatible with the key_state values.
-    //  ETL_STATIC_ASSERT((read_channel_type::bit_state::Off == 0) && (read_channel_type::bit_state::On == 1) && (read_channel_type::bit_state::Held
-    //  == 2)
-    //                      && (read_channel_type::bit_state::Repeating == 3),
-    //                    "Debouncer bit_state values are not compatible");
+    key_state_type translate_key_state(typename read_channel_type::bit_state::type state) const
+    {
+      // clang-format off
+      // Check that the debouncer bit_state values are still compatible with the key_state values.
+      ETL_STATIC_ASSERT((read_channel_type::bit_state::Off       == 0) &&
+                        (read_channel_type::bit_state::On        == 1) &&
+                        (read_channel_type::bit_state::Held      == 2) &&
+                        (read_channel_type::bit_state::Repeating == 3),
+                        "Debouncer bit_state values are not compatible");
+      // clang-format on
 
-    //  static ETL_CONSTANT key_state_type state_translation[] = {
-    //    key_state::Off,       // read_channel_type::bit_state::Off
-    //    key_state::Pressed,   // read_channel_type::bit_state::On
-    //    key_state::Held,      // read_channel_type::bit_state::Held
-    //    key_state::Repeating, // read_channel_type::bit_state::Repeating
-    //  };
+      static ETL_CONSTANT key_state_type state_translation[] = {
+        key_state::Off,       // read_channel_type::bit_state::Off
+        key_state::Pressed,   // read_channel_type::bit_state::On
+        key_state::Held,      // read_channel_type::bit_state::Held
+        key_state::Repeating, // read_channel_type::bit_state::Repeating
+      };
 
-    //  return key_state(state_translation[state]);
-    //}
+      return key_state_type(state_translation[state]);
+    }
 
+    // Disable copy construction and assignment.
     key_matrix(const key_matrix&) ETL_DELETE;
     key_matrix& operator=(const key_matrix&) ETL_DELETE;
 
@@ -455,7 +473,7 @@ namespace etl
     etl::queue<key_event, N_Key_Events> key_event_buffer;
 
     // The debouncer for all keys in matrix.
-    read_channel_type read_channel;
+    read_channel_type debouncer;
 
     // The index of the write that is currently being processed.
     write_index_type write_index;

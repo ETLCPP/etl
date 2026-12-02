@@ -94,10 +94,10 @@ namespace etl
 
       enum
       {
-        Off       = 1,
-        On        = 2,
-        Held      = 3,
-        Repeating = 4
+        Off       = 0,
+        On        = 1,
+        Held      = 2,
+        Repeating = 3
       };
     };
 
@@ -118,11 +118,11 @@ namespace etl
     //***************************************************************************
     void reset(value_type initial = 0)
     {
-      sample     = initial & field_mask();
-      state_low  = sample;
-      state_high = 0;
-      changed    = 0;
-      bit_index  = 0;
+      sample      = initial & field_mask();
+      state_low   = sample;
+      state_high  = 0;
+      changed     = 0;
+      bit_counter = 0;
 
       // Clear the timers for all bits.
       counts.fill(0);
@@ -158,7 +158,7 @@ namespace etl
 
     //***************************************************************************
     /// Updates a bit.
-    /// The value of 'raw_next' must not change between calls to update_incremental() until all bits have been processed.
+    /// The value of 'next' must not change between calls to update_incremental() until all bits have been processed.
     /// Do not call update() after update_incremental() on the same instance unless update_incremental() has completed a full cycle (returned true).
     /// Returns true if all of the bits have been processed.
     //***************************************************************************
@@ -168,25 +168,100 @@ namespace etl
       const value_type changed_bits = sample ^ next;
 
       // First bit?
-      if (bit_index == 0)
+      if (bit_counter == 0)
       {
         changed = 0;
       }
 
-      count_type*      pcount          = &counts[bit_index];
-      const value_type bit             = bit_mask(bit_index);
+      count_type*      pcount          = &counts[bit_counter];
+      const value_type bit             = bit_mask(bit_counter);
       const bool       bit_has_changed = (changed_bits & bit) != 0;
       const bool       bit_is_set      = (next & bit) != 0;
 
       update_bit(bit_has_changed, bit, pcount, bit_is_set);
 
-      ++bit_index;
+      ++bit_counter;
 
       // Have we processed all of the bits?
-      if (bit_index == Width)
+      if (bit_counter == Width)
       {
-        bit_index = 0;
-        sample    = next;
+        bit_counter = 0;
+        sample      = next;
+        return true;
+      }
+      else
+      {
+        return false;
+      }
+    }
+
+    //***************************************************************************
+    /// Updates a contiguous group of bits, starting at 'offset', using the
+    /// least significant 'count' bits of 'bits' as the new sample values for
+    /// that group.
+    /// This allows the full Width of bits to be supplied over several calls,
+    /// e.g. a 9 bit field may be updated 3 bits at a time over 3 calls.
+    /// The supplied groups must not overlap and, taken together over a full
+    /// cycle, must cover every bit in [0, Width) exactly once. The order in
+    /// which groups are supplied within a cycle does not matter, but a full
+    /// cycle must complete (return true) before starting another, and the
+    /// non-group_count bits of 'bits' are ignored.
+    /// Do not call update() or the single-bit update_incremental() on the same
+    /// instance unless this has completed a full cycle (returned true).
+    ///\param bits   The new sample values.
+    ///\param offset The bit number of the first bit in the group [0, Width).
+    ///\param count  The number of bits in the group. 'offset + count' must not exceed Width.
+    ///\return 'true' if all of the bits in the field have now been processed.
+    //***************************************************************************
+    bool update_incremental(value_type bits, const size_t offset, size_t count)
+    {
+      // First group of a new cycle?
+      if (bit_counter == 0)
+      {
+        changed = 0;
+      }
+
+      // Limit the count to the number of bits remaining in the field.
+      if (offset + count > Width)
+      {
+        count = Width - offset;
+      }
+
+      // A mask of the bits that are being updated.
+      const value_type mask = etl::make_mask<value_type>(offset, count);
+
+      // Mask the supplied bits to ensure they match the offset and count.
+      bits &= mask;
+
+      // Get the bits that have changed.
+      const value_type changed_bits = static_cast<value_type>((sample ^ bits) & mask);
+
+      // The first bit to process.
+      value_type bit = bit_mask(offset);
+
+      // The pointer to the first counter to update.
+      count_type* pcount = &counts[offset];
+
+      bit_counter += static_cast<uint8_t>(count);
+
+      while (count-- != 0)
+      {
+        const bool bit_is_set      = (bits & bit) != 0;
+        const bool bit_has_changed = (changed_bits & bit) != 0;
+
+        update_bit(bit_has_changed, bit, pcount, bit_is_set);
+
+        ++pcount;
+        bit <<= 1;
+      }
+
+      // Update the sample to match the new bits.
+      sample = (sample & ~mask) | bits;
+
+      // Have we processed all of the bits?
+      if (bit_counter >= Width)
+      {
+        bit_counter = 0;
         return true;
       }
       else
@@ -464,7 +539,7 @@ namespace etl
 
     etl::array<count_type, Width> counts; // Off / On / Hold / Repeat timers.
 
-    uint_least8_t bit_index; // Index of the next bit to process in incremental mode.
+    uint_least8_t bit_counter; // Index of the next bit to process in incremental mode.
   };
 } // namespace etl
 

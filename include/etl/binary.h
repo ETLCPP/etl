@@ -2269,6 +2269,22 @@ namespace etl
     return msb_mask<T, NBits>::value;
   }
 
+  //************************************
+  template <typename T, size_t Position, size_t NBits>
+  ETL_CONSTEXPR T make_mask()
+  {
+    ETL_STATIC_ASSERT(Position + NBits <= etl::integral_limits<T>::bits, "Mask exceeds type size");
+
+    return static_cast<T>(etl::make_lsb_mask<T>(NBits) << Position);
+  }
+
+  //************************************
+  template <typename T>
+  ETL_CONSTEXPR T make_mask(size_t position, size_t nbits)
+  {
+    return static_cast<T>(etl::make_lsb_mask<T>(nbits) << position);
+  }
+
   //***************************************************************************
   /// Clear the lowest set bit.
   /// T must be an unsigned integral.
