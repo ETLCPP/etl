@@ -704,14 +704,18 @@ namespace etl
   }
 
   //***************************************************************************
-  /// get_token
+  /// get_token, with quote characters.
+  /// Delimiters are ignored between a quote character and the next matching
+  /// quote character. Other quote characters inside are ignored.
+  /// The quotes stay in the returned view.
   //***************************************************************************
 #include "private/diagnostic_uninitialized_push.h"
   template <typename TInput, typename TStringView>
-  etl::optional<TStringView> get_token(const TInput& input, typename TInput::const_pointer delimiters, const etl::optional<TStringView>& last_view,
-                                       bool ignore_empty_tokens)
+  etl::optional<TStringView> get_token(const TInput& input, typename TInput::const_pointer delimiters, typename TInput::const_pointer quotes,
+                                       const etl::optional<TStringView>& last_view, bool ignore_empty_tokens)
   {
     typedef typename TInput::const_pointer const_pointer;
+    typedef typename TInput::value_type    char_t;
 
     bool                            token_found = false;
     typename TStringView::size_type position    = 0U;
@@ -741,7 +745,28 @@ namespace etl
 
       // Look for the next token.
       const_pointer first_ptr = begin_ptr + position;
-      const_pointer last_ptr  = find_first_of(first_ptr, end_ptr, delimiters);
+      const_pointer last_ptr  = first_ptr;
+      char_t        open      = 0;
+
+      // shortcut: an unterminated quote runs to the end of the input, change if an error is needed.
+      for (; last_ptr != end_ptr; ++last_ptr)
+      {
+        if (open != 0)
+        {
+          if (*last_ptr == open)
+          {
+            open = 0;
+          }
+        }
+        else if (find_first_of(last_ptr, last_ptr + 1, quotes) != (last_ptr + 1))
+        {
+          open = *last_ptr;
+        }
+        else if (find_first_of(last_ptr, last_ptr + 1, delimiters) != (last_ptr + 1))
+        {
+          break;
+        }
+      }
 
       view = TStringView(first_ptr, static_cast<size_t>(etl::distance(first_ptr, last_ptr)));
 
@@ -749,6 +774,18 @@ namespace etl
     }
 
     return etl::optional<TStringView>(view);
+  }
+
+  //***************************************************************************
+  /// get_token, without quote characters.
+  //***************************************************************************
+  template <typename TInput, typename TStringView>
+  etl::optional<TStringView> get_token(const TInput& input, typename TInput::const_pointer delimiters, const etl::optional<TStringView>& last_view,
+                                       bool ignore_empty_tokens)
+  {
+    static const typename TInput::value_type no_quotes[] = { 0 };
+
+    return get_token(input, delimiters, no_quotes, last_view, ignore_empty_tokens);
   }
 #include "private/diagnostic_pop.h"
 

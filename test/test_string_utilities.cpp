@@ -988,6 +988,25 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_get_token_quotes)
+    {
+      String text(STR("123,String,\"a,b\",'x\"y,z',\"open,end"));
+      Vector tokens;
+
+      etl::optional<StringView> token;
+
+      while ((token = etl::get_token(text, STR(","), STR("\"'"), token, false)))
+      {
+        tokens.emplace_back(token.value());
+      }
+
+      CHECK_EQUAL(5U, tokens.size());
+      CHECK(StringView(STR("\"a,b\"")) == tokens[2]);
+      CHECK(StringView(STR("'x\"y,z'")) == tokens[3]);
+      CHECK(StringView(STR("\"open,end")) == tokens[4]);
+    }
+
+    //*************************************************************************
     TEST(test_get_token_delimiters_keep_empty_tokens)
     {
       String text(STR(",,,The,cat,sat,,on,the,mat,,,"));
