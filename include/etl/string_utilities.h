@@ -783,7 +783,7 @@ namespace etl
   etl::optional<TStringView> get_token(const TInput& input, typename TInput::const_pointer delimiters, const etl::optional<TStringView>& last_view,
                                        bool ignore_empty_tokens)
   {
-    static const typename TInput::value_type no_quotes[] = { 0 };
+    static const typename TInput::value_type no_quotes[] = {0};
 
     return get_token(input, delimiters, no_quotes, last_view, ignore_empty_tokens);
   }
