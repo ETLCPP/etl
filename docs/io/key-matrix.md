@@ -42,8 +42,8 @@ This feature is unnecessary for diode-protected key matrices.
 `reset()` clears all debounce states, the event buffer, and resets scanning to the first write line.  
 
 -	**Polarity**  
-Inputs must be supplied so that `0` represents the 'Off' state and `1` represents the 'On' state.  
-Outputs are present so that `0` represents the 'Off' state and `1` represents the 'On' state.
+Inputs must be supplied so that `0` represents the **Off** state and `1` represents the **On** state.  
+Outputs are present so that `0` represents the **Off** state and `1` represents the **On** state.
 
 ## Key event generation
 
@@ -79,34 +79,9 @@ The size of the key pad is only limited by the maximum unsigned int type on your
 |`key_type`        | The key ID value type.                                                     |
 
 ### Maximum size
-Assume that `uint32_t` is the largest supported unsigned int.  
 
-A `uint32_t` `read_type` allows 32 'read lines' to be read.  
-A `uint32_t` `write_index_type` allows one of 4,294,967,296 'write lines' to be selected.  
-
-As `key_type` is also affected by this limit the key id will also be limited, to the range [0, 4,294,967,295]
-
-The maximum supported number of keys in this case is just over 4 billion.
-
-### A more realistic example
-
-Assume that the number of read lines is 8, and the number of write lines is 32.  
-
-`read_type` will be defined as `uint8_t`.  
-`write_index_type` will be defined as `uint8_t`.  
-`key_type` will be defined as `uint8_t`.  
-
-The maximum supported number of keys in this case is 256 [0, 255].
-
-### Matrix layout affects types
-
-Assume that the number of read lines is 16, and the number of write lines is 16.  
-
-`read_type` will be defined as `uint16_t`.  
-`write_index_type` will be defined as `uint8_t`.  
-`key_type` will be defined as `uint8_t`.  
-
-The maximum supported number of keys in this case is also 256 [0, 255].
+The maximum size of the key matrix depends on the largest supported unsigned integer type.  
+For most platforms that will be result in either 32 or 64 supported keys.
 
 ## States
 
@@ -209,85 +184,9 @@ Held
 Repeating
 ```
 
-### Default constructor
-```cpp
-key_state()
-```
-**Description**  
-Default constructor.  
-Initialises the state to `key_matrix_state::Off`.
+---
 
-### Copy constructor
-```cpp
-key_state(const key_state& other)
-```
-**Description**  
-Copy constructor.
-
-### Construct from a `key_matrix_state::type`
-```cpp
-key_state(key_matrix_state::type state)
-```
-**Description**  
-Construct from a key_matrix_state::type.
-
-### Assignment operator from `key_matrix_state::type`
-```cpp
-key_matrix_state& operator=(key_matrix_state::type state_)
-```
-**Description**  
-Assignment operator from `key_matrix_state::type`.
-
-### is_pressed()
-```cpp
-bool is_pressed() const
-```
-**Description**  
-Returns `true` if the key is currently pressed.
-
-### is_held()
-```cpp
-bool is_held() const
-```
-**Description**  
-Returns `true` if the key is currently held.
-
-### is_repeating()
-```cpp
-bool is_repeating() const
-```
-**Description**  
-Returns `true` if the key is currently repeating.
-
-### is_invalid()
-```cpp
-bool is_invalid() const
-```
-**Description**  
-Returns `true` if the key state is invalid.
-
-### value()
-```cpp
-key_state::type value() const
-```
-**Description**  
-Returns the `key_matrix_state::type` value.
-
-### operator==
-```cpp
-bool operator==(const key_matrix_state& lhs, const key_matrix_state& rhs)
-```
-**Description**  
-Equality operator.  
-Returns `true` if the `key_matrix_state`s are equal.
-
-### operator!=
-```cpp
-bool operator!=(const key_matrix_state& lhs, const key_matrix_state& rhs)
-```
-**Description**  
-Inequality operator.  
-Returns `true` if the `key_matrix_state`s are not equal.
+Defines `type` as the type that can hold a key state value.
 
 ## key_event
 
@@ -298,10 +197,10 @@ A nested class of `etl::key_matrix_traits`.
 struct key_event
 ```
 
-| Type             | Description                                    |
-|------------------|------------------------------------------------|
-|`key_type  key;`  | The key code of the key that has changed state.|
-|`key_state state;`| The new state of the key.                      |
+| Type                  | Description                                    |
+|-----------------------|------------------------------------------------|
+|`key_type  key;`       | The key code of the key that has changed state.|
+|`key_state_type state;`| The new state of the key.                      |
 
 ## key_matrix
 ```cpp
@@ -336,6 +235,7 @@ A value of `0` for `Hold_Count` or `Repeat_Count` will disable the corresponding
 |-------------------|---------------------------------------------------------------|
 |`read_type`        | The type that holds the value read from the key matrix        |
 |`write_index_type` | The type that holds a write index                             |
+|`key_mask_type`    | The type that can map every key to a bit.                     |
 |`key_type`         | The type that holds a key value                               |
 
 ### key_state
@@ -352,6 +252,10 @@ Defined in `etl::key_matrix_traits`.
 
 ## Member constants
 
+### Matrix_Size
+Defined in `etl::key_matrix_traits`.  
+[Go to definition](#matrix_size)
+
 ### Max_Key
 Defined in `etl::key_matrix_traits`.  
 [Go to definition](#max_key)
@@ -359,10 +263,11 @@ Defined in `etl::key_matrix_traits`.
 ## Member functions
 ### Constructor
 ```cpp
-key_matrix()
+key_matrix(TMatrix_Port& port_)
 ```
 **Description**  
 Constructor.  
+Sets the hardware interface object.  
 Calls `reset()`.  
 
 ### reset()
@@ -439,6 +344,20 @@ void clear_key_events()
 ```
 **Description**  
 Clears the key event buffer.
+
+### max_number_of_key_events()
+```cpp
+size_t max_number_of_key_events()
+```
+**Description**  
+Returns the maximum number of key events that can be queued.
+
+### invalid_key_event()
+```cpp
+key_event invalid_key_event()
+```
+**Description**  
+Returns the *invalid* key event.
 
 ## Example
 

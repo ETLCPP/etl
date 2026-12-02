@@ -134,6 +134,26 @@ Do not call `update()` after `update_incremental()` on the same instance unless 
 **Return**  
 `true` if all of the bits have been processed.
 
+### bool update_incremental(value_type, size_t, size_t)
+```cpp
+bool update_incremental(value_type bits, const size_t offset, size_t count)
+```
+**Description**  
+Updates a contiguous group of bits, starting at `offset`, using the least significant `count` bits of `bits` as the new sample values for that group.
+This allows the full Width of bits to be supplied over several calls, e.g. a 9 bit field may be updated 3 bits at a time over 3 calls.  
+
+The supplied groups must not overlap and, taken together over a full cycle, must over every bit in `[0, Width)` exactly once. The order in which groups are supplied within a cycle does not matter, but a full cycle must complete (return `true`) before starting another, and the non-group_count bits of 'bits' are ignored.  
+
+Do not call `update()` or the single-bit `update_incremental()` on the same instance unless this has completed a full cycle (returned `true`).  
+
+**Parameters**  
+`bits` : The new sample values.  
+`offset` : The bit number of the first bit in the group `[0, Width)`.  
+`count` : The number of bits in the group. `offset + count` must not exceed `Width`.
+
+**Return**  
+`true` if all of the bits in the field have now been processed.
+
 ### bool update(value_type)
 ```cpp
 bool update(value_type next)
@@ -161,22 +181,33 @@ Checks if a bit's state has changed.
 **Return**  
 Returns `true` if the bit changed state on the last update.  
 
-### bool is_set(size_t)
+### bool is_on(size_t)
 ```cpp
-bool is_set(size_t n) const
+bool is_on(size_t n) const
 ```
 **Description**  
-Returns `true` if the bit is currently set.  
+Returns `true` if the bit is currently in state `On`.  
 
 **Parameters**  
 `n` : The bit number `[0, Width)`.
+
+### bool is_off(size_t)
+```cpp
+bool is_off(size_t n) const
+```
+**Description**  
+Returns `true` if the bit is currently in state `Off`.  
+
+**Parameters**  
+`n` : The bit number `[0, Width)`.
+
 
 ### bool is_held(size_t)
 ```cpp
 bool is_held(size_t n) const
 ```
 **Description**  
-Returns `true` if the bit is currently held.  
+Returns `true` if the bit is currently in state `Held`.  
 
 **Parameters**  
  `n` :  The bit number [0, Width).
@@ -186,7 +217,7 @@ Returns `true` if the bit is currently held.
 bool is_repeating(size_t n) const
 ```
 **Description**  
-Returns `true` if the bit is currently repeating.  
+Returns `true` if the bit is currently in state `Repeating`.  
 
 **Parameters**  
  `n` :  The bit number [0, Width).
@@ -198,16 +229,23 @@ ETL_CONSTEXPR size_t get_width() const
 **Description**  
 Returns the width of the bit field.
 
-### value_type get_active_mask()
+### value_type get_sample()
 ```cpp
-value_type get_active_mask() const
+value_type get_sample() const
+```
+**Description**  
+Returns a mask of the current sample bits.  
+
+### value_type get_active()
+```cpp
+value_type get_active() const
 ```
 **Description**  
 Returns a mask of all currently active bits (where state is `On`, `Held`, or `repeating`).  
 
-### state_id::type get_state(size_t)
+### bit_state_type get_state(size_t)
 ```cpp
-state_id::type get_state(size_t n) const
+bit_state_type get_state(size_t n) const
 ```
 **Description**  
 Returns the current state id of a bit.

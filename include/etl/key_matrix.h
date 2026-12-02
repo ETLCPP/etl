@@ -61,7 +61,7 @@ namespace etl
     // clang-format off
     typedef typename etl::smallest_uint_for_bits<N_Read>::type                   read_type;        ///< The type that holds the value read from the key matrix read lines.
     typedef typename etl::smallest_uint_for_value<N_Write>::type                 write_index_type; ///< The type that holds a write index that selects the active write.
-    typedef typename etl::smallest_uint_for_bits<(N_Read * N_Write)>::type       key_mask_type;  ///< The type that can map every key to a bit.
+    typedef typename etl::smallest_uint_for_bits<(N_Read * N_Write)>::type       key_mask_type;    ///< The type that can map every key to a bit.
     typedef typename etl::smallest_uint_for_value<(N_Read * N_Write) - 1U>::type key_type;         ///< The type that holds a key value.
     // clang-format on
 

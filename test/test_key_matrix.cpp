@@ -280,7 +280,7 @@ namespace
     }
 
     //*************************************************************************
-    TEST(test_key_matrix_all_keys_pressed)
+    TEST(test_key_matrix_all_keys_pressed_check_state_changes)
     {
       key_pad_no_ghost_check pad;
 
@@ -316,7 +316,7 @@ namespace
 
       std::vector<key_event> key_event_list;
 
-      for (size_t i = 0; i < key_event_count; ++i)
+      while (pad.has_key_events())
       {
         key_event_list.push_back(pad.next_key_event());
       }
@@ -366,7 +366,7 @@ namespace
 
       key_event_count = pad.number_of_key_events();
 
-      for (size_t i = 0; i < key_event_count; ++i)
+      while (pad.has_key_events())
       {
         key_event_list.push_back(pad.next_key_event());
       }
@@ -412,9 +412,7 @@ namespace
         pad.scan();
       }
 
-      key_event_count = pad.number_of_key_events();
-
-      for (size_t i = 0; i < key_event_count; ++i)
+      while (pad.has_key_events())
       {
         key_event_list.push_back(pad.next_key_event());
       }
@@ -438,9 +436,7 @@ namespace
         pad.scan();
       }
 
-      key_event_count = pad.number_of_key_events();
-
-      for (size_t i = 0; i < key_event_count; ++i)
+      while (pad.has_key_events())
       {
         key_event_list.push_back(pad.next_key_event());
       }
@@ -487,16 +483,16 @@ namespace
 
       // The expected key states at each step.
       std::array<typename key_state_type, Steps> key0_expected = {
-        key_state::Off, key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,
-        key_state::Off, key_state::Pressed, key_state::Pressed, key_state::Pressed, key_state::Pressed, key_state::Held,
-        key_state::Held, key_state::Held,     key_state::Held,     key_state::Repeating,     key_state::Repeating,     key_state::Repeating,
-        key_state::Repeating, key_state::Repeating,     key_state::Repeating,     key_state::Repeating,     key_state::Repeating};
+        key_state::Off,       key_state::Off,       key_state::Off,       key_state::Off,       key_state::Off,       key_state::Off,
+        key_state::Off,       key_state::Pressed,   key_state::Pressed,   key_state::Pressed,   key_state::Pressed,   key_state::Held,
+        key_state::Held,      key_state::Held,      key_state::Held,      key_state::Repeating, key_state::Repeating, key_state::Repeating,
+        key_state::Repeating, key_state::Repeating, key_state::Repeating, key_state::Repeating, key_state::Repeating};
 
       std::array<typename key_state_type, Steps> key1_expected = {
-        key_state::Off, key_state::Off, key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,
-        key_state::Off, key_state::Off, key_state::Pressed, key_state::Pressed, key_state::Pressed, key_state::Pressed,
-        key_state::Held, key_state::Held, key_state::Held,     key_state::Held,     key_state::Repeating,     key_state::Repeating,
-        key_state::Repeating, key_state::Repeating, key_state::Repeating,     key_state::Repeating,     key_state::Repeating};
+        key_state::Off,       key_state::Off,       key_state::Off,       key_state::Off,       key_state::Off,       key_state::Off,
+        key_state::Off,       key_state::Off,       key_state::Pressed,   key_state::Pressed,   key_state::Pressed,   key_state::Pressed,
+        key_state::Held,      key_state::Held,      key_state::Held,      key_state::Held,      key_state::Repeating, key_state::Repeating,
+        key_state::Repeating, key_state::Repeating, key_state::Repeating, key_state::Repeating, key_state::Repeating};
 
       std::array<typename key_state_type, Steps> key2_expected = {
         key_state::Off,     key_state::Off, key_state::Off, key_state::Off,     key_state::Off,     key_state::Off,
@@ -505,10 +501,10 @@ namespace
         key_state::Off,     key_state::Off, key_state::Off, key_state::Off,     key_state::Off};
 
       std::array<typename key_state_type, Steps> key3_expected = {
-        key_state::Off,     key_state::Off,     key_state::Off, key_state::Off, key_state::Off,     key_state::Off,
-        key_state::Off,     key_state::Off,     key_state::Off, key_state::Off, key_state::Pressed, key_state::Pressed,
-        key_state::Pressed, key_state::Pressed, key_state::Held, key_state::Held, key_state::Held,     key_state::Held,
-        key_state::Off,     key_state::Off,     key_state::Off, key_state::Off, key_state::Off};
+        key_state::Off,     key_state::Off,     key_state::Off,  key_state::Off,  key_state::Off,     key_state::Off,
+        key_state::Off,     key_state::Off,     key_state::Off,  key_state::Off,  key_state::Pressed, key_state::Pressed,
+        key_state::Pressed, key_state::Pressed, key_state::Held, key_state::Held, key_state::Held,    key_state::Held,
+        key_state::Off,     key_state::Off,     key_state::Off,  key_state::Off,  key_state::Off};
 
       std::array<typename key_state_type, Steps> key4_expected = {
         key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off, key_state::Off, key_state::Off,
@@ -529,10 +525,10 @@ namespace
         key_state::Off, key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off};
 
       std::array<typename key_state_type, Steps> key7_expected = {
-        key_state::Off, key_state::Off, key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,
-        key_state::Off, key_state::Off, key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,
-        key_state::Off, key_state::Off, key_state::Pressed, key_state::Pressed, key_state::Pressed, key_state::Pressed,
-        key_state::Held, key_state::Held, key_state::Held,     key_state::Held,     key_state::Off};
+        key_state::Off,  key_state::Off,  key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,
+        key_state::Off,  key_state::Off,  key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,
+        key_state::Off,  key_state::Off,  key_state::Pressed, key_state::Pressed, key_state::Pressed, key_state::Pressed,
+        key_state::Held, key_state::Held, key_state::Held,    key_state::Held,    key_state::Off};
 
       std::array<typename key_state_type, Steps> key8_expected = {
         key_state::Off,     key_state::Off, key_state::Off, key_state::Off,     key_state::Off,     key_state::Off,
@@ -541,9 +537,9 @@ namespace
         key_state::Pressed, key_state::Off, key_state::Off, key_state::Off,     key_state::Off};
 
       std::array<typename key_state_type, Steps> key9_expected = {
-        key_state::Off,     key_state::Off,     key_state::Off, key_state::Off, key_state::Off,     key_state::Off,
-        key_state::Off,     key_state::Off,     key_state::Off, key_state::Off, key_state::Off,     key_state::Off,
-        key_state::Off,     key_state::Off,     key_state::Off, key_state::Off, key_state::Pressed, key_state::Pressed,
+        key_state::Off,     key_state::Off,     key_state::Off,  key_state::Off,  key_state::Off,     key_state::Off,
+        key_state::Off,     key_state::Off,     key_state::Off,  key_state::Off,  key_state::Off,     key_state::Off,
+        key_state::Off,     key_state::Off,     key_state::Off,  key_state::Off,  key_state::Pressed, key_state::Pressed,
         key_state::Pressed, key_state::Pressed, key_state::Held, key_state::Held, key_state::Held};
 
       std::array<typename key_state_type, Steps> key10_expected = {
