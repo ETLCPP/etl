@@ -1213,8 +1213,6 @@ namespace etl
 
       if (full())
       {
-        // An existing key does not require a free node, so inserting it is
-        // not a capacity failure.
         iterator iter = find(value.first);
         if (iter == end())
         {
@@ -1250,8 +1248,6 @@ namespace etl
 
       if (full())
       {
-        // An existing key does not require a free node, so inserting it is
-        // not a capacity failure.
         iterator iter = find(value.first);
         if (iter == end())
         {
@@ -1287,8 +1283,6 @@ namespace etl
 
       if (full())
       {
-        // An existing key does not require a free node, so inserting it is
-        // not a capacity failure.
         iterator iter = find(value.first);
         if (iter == end())
         {
@@ -1323,8 +1317,6 @@ namespace etl
 
       if (full())
       {
-        // An existing key does not require a free node, so inserting it is
-        // not a capacity failure.
         iterator iter = find(value.first);
         if (iter == end())
         {

@@ -367,7 +367,7 @@ iterator insert(const_iterator position, rvalue_reference value)
 ```
 **Description**  
 Inserts `value` if its key is not already present. The returned pair contains an iterator to the inserted element, or to the existing element with an equivalent key, and a boolean that is `true` only when insertion took place. The position hint overloads return an iterator to the inserted or existing element.
-If the map is full and the key is not already present, the operation emits an `etl::map_full` error when asserts or exceptions are enabled. Otherwise, undefined behaviour occurs.
+If the map is full and `value` has a key that is not already present, the operation emits an `etl::map_full` error when asserts or exceptions are enabled. Inserting a value with an existing key returns an iterator to the existing element and `false`, even when the map is full. Otherwise, undefined behaviour occurs.
 
 ---
 
