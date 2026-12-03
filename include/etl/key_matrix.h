@@ -166,6 +166,7 @@ namespace etl
 
     // Import types from key_matrix_traits.
     using traits::key_event;
+    using traits::key_mask_type;
     using traits::key_state;
     using traits::key_type;
     using traits::read_type;
@@ -182,8 +183,6 @@ namespace etl
     using traits::write_size;
 
   private:
-
-    using traits::key_mask_type;
 
     // The key matrix debouncer.
     typedef etl::debounce_multi<key_mask_type, Matrix_Size, Valid_Count, Hold_Count, Repeat_Count> read_channel_type;
@@ -224,7 +223,7 @@ namespace etl
     //***************************************************************************
     bool scan_incremental()
     {
-      const int position = write_index * N_Read;
+      const int write_offset = write_index * N_Read;
 
       // Read the output from the key matrix.
       key_mask_type read_value = key_matrix_read();
@@ -240,29 +239,43 @@ namespace etl
       port.key_matrix_write(write_index);
 
       // Update the debouncer for this write line.
-      debouncer.update_incremental(read_value, position, N_Read);
+      debouncer.update_incremental(read_value, write_offset, N_Read);
 
-      if ETL_IF_CONSTEXPR (!Filter_Ghost_Keys)
-      {
-        // Update the newly changed keys for this write line.
-        key_mask_type changed = debouncer.get_changed();
-
-        resolve_key_events(get_changed_keys(position));
-      }
-
-      if (write_index == 0)
-      {
-        if ETL_IF_CONSTEXPR (Filter_Ghost_Keys)
-        {
-          // The full cycle is complete - every write now reflects the same
-          // scan instant, so it's safe to resolve ghosting and push events.
-          resolve_key_events(filter_ghost_key_changes());
-        }
-      }
+      // Dispatch on Filter_Ghost_Keys using an overload tag, so that only the
+      // branch that is actually selected gets instantiated, which keeps
+      // filter_ghost_key_changes() from being compiled when it is not required.
+      resolve_changed_keys(etl::bool_constant<Filter_Ghost_Keys>(), write_offset);
 
       // Return true if all of the write lines have been processed, otherwise false.
       return (write_index == 0);
     }
+
+  private:
+
+    //***************************************************************************
+    /// Called when Filter_Ghost_Keys is true.
+    /// Only instantiated if Filter_Ghost_Keys == true.
+    //***************************************************************************
+    void resolve_changed_keys(etl::bool_constant<true>, size_t /*write_offset*/)
+    {
+      if (write_index == 0)
+      {
+        // The full scan cycle is complete, so it's safe to resolve ghosting and push events.
+        resolve_key_events(filter_ghost_key_changes());
+      }
+    }
+
+    //***************************************************************************
+    /// Called when Filter_Ghost_Keys is false.
+    /// Only instantiated if Filter_Ghost_Keys == false.
+    //***************************************************************************
+    void resolve_changed_keys(etl::bool_constant<false>, size_t write_offset)
+    {
+      // Update the newly changed keys for this write line.
+      resolve_key_events(get_changed_keys(write_offset));
+    }
+
+  public:
 
     //***************************************************************************
     /// Scans the whole key matrix.
@@ -283,9 +296,30 @@ namespace etl
     }
 
     //***************************************************************************
+    /// Returns the current state of a key.
+    ///\param key The key code of the key to query.
+    //***************************************************************************
     key_state_type get_key_state(size_t key) const
     {
       return translate_key_state(debouncer.get_state(key));
+    }
+
+    //***************************************************************************
+    /// Returns a mask of all currently active keys (state >= Pressed), where a set bit always means 'active'.
+    ///\return A mask of all currently active keys.
+    //***************************************************************************
+    key_mask_type get_active_keys() const
+    {
+      return debouncer.get_active();
+    }
+
+    //***************************************************************************
+    /// Returns a mask of all keys that have changed state since the last scan.
+    ///\return A mask of all keys that have changed state since the last scan.
+    //***************************************************************************
+    key_mask_type get_changed_keys() const
+    {
+      return debouncer.get_changed();
     }
 
     //***************************************************************************
@@ -383,37 +417,32 @@ namespace etl
     //***************************************************************************
     key_mask_type filter_ghost_key_changes()
     {
-      // Get all of the currently active lines in the matrix.
       const key_mask_type active = debouncer.get_active();
 
-      // Ghosting requires at least two simultaneously active keys. Skip the
-      // extra work on the common case where at most one key is pressed.
       if (!has_multiple_set_bits(active))
       {
         return debouncer.get_changed();
       }
 
-      read_type     read_seen_once  = 0;
-      read_type     read_seen_twice = 0;
-      key_mask_type ambiguity_mask  = 0;
+      key_mask_type ghost_mask = 0;
+      key_mask_type mask       = get_read_mask(0);
 
-      size_t position = 0;
-
-      // Pass 1: Find rows that are active in two or more different columns.
-      for (write_index_type wi = 0; wi < N_Write; ++wi, position += N_Read)
+      // Any column with 2+ simultaneously active rows is treated as fully untrustworthy.
+      // All of its active keys are suppressed, rather than attempting to determine which
+      // individual keys might still be safely accepted.
+      for (write_index_type wi = 0; wi < N_Write; ++wi)
       {
-        const key_mask_type mask        = get_read_mask(position);
         const key_mask_type active_line = static_cast<key_mask_type>(active & mask);
 
         if (has_multiple_set_bits(active_line))
         {
-          // Accumulate the ambiguous write/read lines.
-          ambiguity_mask = static_cast<key_mask_type>(ambiguity_mask | active_line);
+          ghost_mask = static_cast<key_mask_type>(ghost_mask | active_line);
         }
+
+        mask <<= N_Read;
       }
 
-      // Get the keys that have changed, but are not ghosted.
-      return static_cast<key_mask_type>(debouncer.get_changed() & ~ambiguity_mask);
+      return static_cast<key_mask_type>(debouncer.get_changed() & ~ghost_mask);
     }
 
     //***************************************************************************

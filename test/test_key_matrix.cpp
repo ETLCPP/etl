@@ -622,7 +622,7 @@ namespace
 
       pad.set_all_keys_off();
 
-      pad.set_key_on(pad.Key1); // Non-ghosted key
+      pad.set_key_on(pad.Key0); // Non-ghosted key
 
       pad.set_key_on(pad.Key4);
       pad.set_key_on(pad.Key5);
@@ -637,7 +637,7 @@ namespace
       }
 
       CHECK_EQUAL(1, pad.number_of_key_events());
-      CHECK_EQUAL(int(pad.Key1.id), int(pad.next_key_event().key));
+      CHECK_EQUAL(int(pad.Key0.id), int(pad.next_key_event().key));
     }
   }
 } // namespace

@@ -78,7 +78,7 @@ The size of the key pad is only limited by the maximum unsigned int type on your
 |`write_index_type`| The value type used to write the *index* of the 'write line' on the matrix.|
 |`key_type`        | The key ID value type.                                                     |
 
-### Maximum size
+**Maximum size**  
 
 The maximum size of the key matrix depends on the largest supported unsigned integer type.  
 For most platforms that will be result in either 32 or 64 supported keys.
@@ -308,6 +308,20 @@ key_state get_key_state(size_t key) const
 ```
 **Description**  
 Returns the current debounced state of the specified key.
+
+### get_active_keys()
+```cpp
+key_mask_type get_active_keys() const
+```
+**Description**  
+Returns a mask of all currently active keys (state >= Pressed), where a set bit always means 'active'.
+
+### get_changed_keys()
+```cpp
+key_mask_type get_changed_keys() const
+```
+**Description**  
+Returns a mask of all keys that have changed state since the last scan.
 
 ### max_number_of_key_events()
 ```cpp
