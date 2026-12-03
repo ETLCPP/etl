@@ -239,7 +239,7 @@ namespace etl
       //***************************************************
       friend difference_type operator-(const iterator& lhs, const iterator& rhs)
       {
-        if(lhs.element_size == 0)
+        if (lhs.element_size == 0)
         {
           return 0;
         }

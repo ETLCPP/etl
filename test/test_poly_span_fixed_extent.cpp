@@ -416,7 +416,7 @@ namespace
     //*************************************************************************
     TEST(test_poly_span_iterator_difference_with_derived_larger_than_base)
     {
-      Derived data[] = { 1, 2, 3, 4, 5 };
+      Derived                  data[] = {1, 2, 3, 4, 5};
       etl::poly_span<Base, 5U> s(data);
 
       CHECK_EQUAL(5, s.end() - s.begin());
@@ -424,7 +424,12 @@ namespace
       CHECK_EQUAL(5, std::distance(s.begin(), s.end()));
 
       size_t visited = 0;
-      bool found = std::any_of(s.begin(), s.end(), [&visited](const Base&) { ++visited; return false; });
+      bool   found   = std::any_of(s.begin(), s.end(),
+                                   [&visited](const Base&)
+                                   {
+                                 ++visited;
+                                 return false;
+                               });
       CHECK(!found);
       CHECK_EQUAL(5U, visited);
     }
