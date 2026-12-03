@@ -860,10 +860,10 @@ namespace
     TEST(test_insert_duplicate_when_full)
     {
       typedef etl::map<int, int, 1> Data;
-      Data data;
+      Data                          data;
       data.insert(Data::value_type(1, 10));
 
-      const Data::value_type duplicate(1, 20);
+      const Data::value_type                 duplicate(1, 20);
       ETL_OR_STD::pair<Data::iterator, bool> result = data.insert(duplicate);
       CHECK_FALSE(result.second);
       CHECK(result.first == data.begin());
