@@ -351,11 +351,14 @@ iterator insert(TIterator begin, TIterator end)
 ---
 
 ```cpp
-iterator insert(parameter_t value)
+pair<iterator, bool> insert(const_reference value)
+pair<iterator, bool> insert(rvalue_reference value)
+iterator insert(const_iterator position, const_reference value)
+iterator insert(const_iterator position, rvalue_reference value)
 ```
 **Description**  
-If the set is full then emits an `etl::set_full`. 
-If asserts or exceptions are not enabled then undefined behaviour occurs.
+Inserts `value` if no equivalent value is already present. The returned pair contains an iterator to the inserted value, or to the existing equivalent value, and a boolean that is `true` only when insertion took place. The position hint overloads return an iterator to the inserted or existing value.
+If the set is full and the value is not already present, the operation emits an `etl::set_full` error when asserts or exceptions are enabled. Otherwise, undefined behaviour occurs.
 
 ---
 
