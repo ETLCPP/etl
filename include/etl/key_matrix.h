@@ -241,10 +241,10 @@ namespace etl
       // Update the debouncer for this write line.
       debouncer.update_incremental(read_value, write_offset, N_Read);
 
-      // Dispatch on Filter_Ghost_Keys using an overload tag, so that only the
+      // Dispatch on Filter_Ghost_Keys, so that only the
       // branch that is actually selected gets instantiated, which keeps
       // filter_ghost_key_changes() from being compiled when it is not required.
-      resolve_changed_keys(etl::bool_constant<Filter_Ghost_Keys>(), write_offset);
+      resolve_changed_keys<Filter_Ghost_Keys>(write_offset);
 
       // Return true if all of the write lines have been processed, otherwise false.
       return (write_index == 0);
@@ -256,7 +256,8 @@ namespace etl
     /// Called when Filter_Ghost_Keys is true.
     /// Only instantiated if Filter_Ghost_Keys == true.
     //***************************************************************************
-    void resolve_changed_keys(etl::bool_constant<true>, size_t /*write_offset*/)
+    template <bool Filter_Ghosts>
+    typename etl::enable_if<Filter_Ghosts, void>::type resolve_changed_keys(size_t write_offset)
     {
       if (write_index == 0)
       {
@@ -269,7 +270,8 @@ namespace etl
     /// Called when Filter_Ghost_Keys is false.
     /// Only instantiated if Filter_Ghost_Keys == false.
     //***************************************************************************
-    void resolve_changed_keys(etl::bool_constant<false>, size_t write_offset)
+    template <bool Filter_Ghosts>
+    typename etl::enable_if<!Filter_Ghosts, void>::type resolve_changed_keys(size_t write_offset)
     {
       // Update the newly changed keys for this write line.
       resolve_key_events(get_changed_keys(write_offset));

@@ -178,7 +178,7 @@ namespace etl
       const bool       bit_has_changed = (changed_bits & bit) != 0;
       const bool       bit_is_set      = (next & bit) != 0;
 
-      update_bit(bit_has_changed, bit, pcount, bit_is_set);
+      update_bit<Hold_Count, Repeat_Count>(bit_has_changed, bit, pcount, bit_is_set);
 
       ++bit_counter;
 
@@ -249,7 +249,7 @@ namespace etl
         const bool bit_is_set      = (bits & bit) != 0;
         const bool bit_has_changed = (changed_bits & bit) != 0;
 
-        update_bit(bit_has_changed, bit, pcount, bit_is_set);
+        update_bit<Hold_Count, Repeat_Count>(bit_has_changed, bit, pcount, bit_is_set);
 
         ++pcount;
         bit <<= 1;
@@ -292,7 +292,7 @@ namespace etl
         const bool bit_has_changed = (changed_bits & bit) != 0;
         const bool bit_is_set      = (next & bit) != 0;
 
-        update_bit(bit_has_changed, bit, &counts[i], bit_is_set);
+        update_bit<Hold_Count, Repeat_Count>(bit_has_changed, bit, &counts[i], bit_is_set);
 
         relevant = etl::clear_lowest_set_bit(relevant);
       }
@@ -420,8 +420,75 @@ namespace etl
 
     //***************************************************************************
     /// Updates a bit.
+    /// Enabled when (HCount == 0) && (RCount == 0)
+    /// Off -> On
     //***************************************************************************
-    void update_bit(const bool bit_has_changed, const value_type bit, count_type* pcount, const bool bit_is_set)
+    template <count_type HCount, count_type RCount>
+    typename etl::enable_if<(HCount == 0) && (RCount == 0), void>::type update_bit(const bool bit_has_changed, const value_type bit,
+                                                                                   count_type* pcount, const bool bit_is_set)
+    {
+      if (bit_has_changed)
+      {
+        *pcount = 0;
+      }
+
+      // clang-format off
+      static ETL_CONSTANT transition table[2][2] =
+      {
+        /* Off       */ {{0,           bit_state::Off}, {Valid_Count, bit_state::On}},
+        /* On        */ {{Valid_Count, bit_state::Off}, {0,           bit_state::On}},
+      };
+      // clang-format on
+
+      const bit_state_type state = get_bit_state(bit);
+      const transition&    t     = table[state][bit_is_set ? 1 : 0];
+
+      if (t.threshold != 0)
+      {
+        check_for_transition(pcount, t.threshold, t.next_state, bit);
+      }
+    }
+
+    //***************************************************************************
+    /// Updates a bit.
+    /// Enabled when (HCount > 0) && (RCount == 0)
+    /// Off -> On -> Held
+    //***************************************************************************
+    template <count_type HCount, count_type RCount>
+    typename etl::enable_if<(HCount > 0) && (RCount == 0), void>::type update_bit(const bool bit_has_changed, const value_type bit,
+                                                                                  count_type* pcount, const bool bit_is_set)
+    {
+      if (bit_has_changed)
+      {
+        *pcount = 0;
+      }
+
+      // clang-format off
+      static ETL_CONSTANT transition table[3][2] =
+      {
+        /* Off       */ {{0,           bit_state::Off}, {Valid_Count, bit_state::On}},
+        /* On        */ {{Valid_Count, bit_state::Off}, {Hold_Count,  bit_state::Held}},
+        /* Held      */ {{Valid_Count, bit_state::Off}, {0,           bit_state::Held}},
+      };
+      // clang-format on
+
+      const bit_state_type state = get_bit_state(bit);
+      const transition&    t     = table[state][bit_is_set ? 1 : 0];
+
+      if (t.threshold != 0)
+      {
+        check_for_transition(pcount, t.threshold, t.next_state, bit);
+      }
+    }
+
+    //***************************************************************************
+    /// Updates a bit.
+    /// Enabled when (HCount == 0) && (RCount > 0)
+    /// Off -> On -> Repeating
+    //***************************************************************************
+    template <count_type HCount, count_type RCount>
+    typename etl::enable_if<(HCount == 0) && (RCount > 0), void>::type update_bit(const bool bit_has_changed, const value_type bit,
+                                                                                  count_type* pcount, const bool bit_is_set)
     {
       if (bit_has_changed)
       {
@@ -431,16 +498,43 @@ namespace etl
       // clang-format off
       static ETL_CONSTANT transition table[4][2] =
       {
-        /* Off       */ {{0, bit_state::Off},
-                        {Valid_Count, bit_state::On}},
-        /* On        */ {{Valid_Count, bit_state::Off},
-                        {(Hold_Count > 0) ? Hold_Count : Repeat_Count, (Hold_Count > 0) ? bit_state::Held
-                                                                                          : (Repeat_Count > 0) ? bit_state::Repeating
-                                                                                                               : bit_state::On}},
-        /* Held      */ {{Valid_Count, bit_state::Off},
-                        {Repeat_Count, bit_state::Repeating}},
-        /* Repeating */ {{Valid_Count, bit_state::Off},
-                        {Repeat_Count, bit_state::Repeating}},
+        /* Off       */ {{0,           bit_state::Off}, {Valid_Count,  bit_state::On}},
+        /* On        */ {{Valid_Count, bit_state::Off}, {Repeat_Count, bit_state::Repeating}},
+        /* Unused    */ {{0,           bit_state::Off}, {0,            bit_state::Off}},
+        /* Repeating */ {{Valid_Count, bit_state::Off}, {Repeat_Count, bit_state::Repeating}},
+      };
+      // clang-format on
+
+      const bit_state_type state = get_bit_state(bit);
+      const transition&    t     = table[state][bit_is_set ? 1 : 0];
+
+      if (t.threshold != 0)
+      {
+        check_for_transition(pcount, t.threshold, t.next_state, bit);
+      }
+    }
+
+    //***************************************************************************
+    /// Updates a bit.
+    /// Enabled when (HCount > 0) && (RCount > 0)
+    /// Off -> On -> Held -> Repeating
+    //***************************************************************************
+    template <count_type HCount, count_type RCount>
+    typename etl::enable_if<(HCount > 0) && (RCount > 0), void>::type update_bit(const bool bit_has_changed, const value_type bit, count_type* pcount,
+                                                                                 const bool bit_is_set)
+    {
+      if (bit_has_changed)
+      {
+        *pcount = 0;
+      }
+
+      // clang-format off
+      static ETL_CONSTANT transition table[4][2] =
+      {
+        /* Off       */ {{0,           bit_state::Off}, {Valid_Count,  bit_state::On}},
+        /* On        */ {{Valid_Count, bit_state::Off}, {Hold_Count,   bit_state::Held}},
+        /* Held      */ {{Valid_Count, bit_state::Off}, {Repeat_Count, bit_state::Repeating}},
+        /* Repeating */ {{Valid_Count, bit_state::Off}, {Repeat_Count, bit_state::Repeating}},
       };
       // clang-format on
 
