@@ -336,9 +336,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       T* operator->()
       {
-#if ETL_IS_DEBUG_BUILD
-        ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
+        ETL_ASSERT_OR_RETURN_VALUE(has_value(), ETL_ERROR(optional_invalid), ETL_NULLPTR);
 
         return &storage.u.value;
       }
@@ -349,9 +347,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       const T* operator->() const
       {
-#if ETL_IS_DEBUG_BUILD
-        ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
+        ETL_ASSERT_OR_RETURN_VALUE(has_value(), ETL_ERROR(optional_invalid), ETL_NULLPTR);
 
         return &storage.u.value;
       }
@@ -362,9 +358,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       T& operator*() ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.u.value;
       }
@@ -375,9 +369,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       const T& operator*() const ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.u.value;
       }
@@ -389,9 +381,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       T&& operator*() &&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.u.value);
       }
@@ -402,9 +392,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       const T&& operator*() const&&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.u.value);
       }
@@ -433,9 +421,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       T& value() ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.u.value;
       }
@@ -446,9 +432,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       const T& value() const ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.u.value;
       }
@@ -469,9 +453,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       T&& value() &&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.u.value);
       }
@@ -482,9 +464,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       const T&& value() const&&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.u.value);
       }
@@ -907,9 +887,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 T* operator->()
       {
-#if ETL_IS_DEBUG_BUILD
-        ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
+        ETL_ASSERT_OR_RETURN_VALUE(has_value(), ETL_ERROR(optional_invalid), ETL_NULLPTR);
 
         return &storage.value;
       }
@@ -919,9 +897,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 const T* operator->() const
       {
-#if ETL_IS_DEBUG_BUILD
-        ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
+        ETL_ASSERT_OR_RETURN_VALUE(has_value(), ETL_ERROR(optional_invalid), ETL_NULLPTR);
 
         return &storage.value;
       }
@@ -931,9 +907,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 T& operator*() ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.value;
       }
@@ -943,9 +917,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 const T& operator*() const ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.value;
       }
@@ -956,9 +928,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 T&& operator*() &&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.value);
       }
@@ -968,9 +938,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 const T&& operator*() const&&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.value);
       }
@@ -997,9 +965,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 T& value() ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.value;
       }
@@ -1009,9 +975,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 const T& value() const ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.value;
       }
@@ -1030,9 +994,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 T&& value() &&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.value);
       }
@@ -1042,9 +1004,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 const T&& value() const&&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.value);
       }
