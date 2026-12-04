@@ -319,6 +319,17 @@ If the map is full and the key is not already present, the operation emits an `e
 ---
 
 ```cpp
+template <typename... Args>
+pair<iterator, bool> emplace(Args&&... args)
+pair<iterator, bool> emplace(const value_type& key_value_pair)
+```
+**Description**
+Constructs a value from the arguments and inserts it if an equivalent key is not already present. The returned pair contains an iterator to the inserted or existing element, and a boolean that is `true` only when insertion took place.
+If the map is full and the key is not already present, the operation emits an `etl::unordered_map_full` error when asserts or exceptions are enabled. Otherwise, undefined behaviour occurs. When the map is full, the variadic overload constructs a temporary value to obtain its key before deciding whether to insert or report that the map is full.
+
+---
+
+```cpp
 template <template TIterator>
 void insert(TIterator first, TIterator last)
 ```

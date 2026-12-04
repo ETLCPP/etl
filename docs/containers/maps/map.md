@@ -372,6 +372,16 @@ If the map is full and `value` has a key that is not already present, the operat
 ---
 
 ```cpp
+template <typename... Args>
+pair<iterator, bool> emplace(Args&&... args)
+```
+**Description**
+Constructs a value from `args` and inserts it if its key is not already present. The returned pair contains an iterator to the inserted or existing element, and a boolean that is `true` only when insertion took place.
+If the map is full and the key is not already present, the operation emits an `etl::map_full` error when asserts or exceptions are enabled. Otherwise, undefined behaviour occurs. When full, this overload constructs a temporary value to obtain its key before deciding whether to insert or report that the map is full.
+
+---
+
+```cpp
 template <typename TIterator>
 iterator erase(TIterator begin, TIterator end)
 ```

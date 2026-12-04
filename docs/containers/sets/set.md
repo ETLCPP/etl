@@ -363,6 +363,16 @@ If the set is full and the value is not already present, the operation emits an 
 ---
 
 ```cpp
+template <typename... Args>
+pair<iterator, bool> emplace(Args&&... args)
+```
+**Description**
+Constructs a value from `args` and inserts it if no equivalent value is already present. The returned pair contains an iterator to the inserted or existing value, and a boolean that is `true` only when insertion took place.
+If the set is full and the value is not already present, the operation emits an `etl::set_full` error when asserts or exceptions are enabled. Otherwise, undefined behaviour occurs. When full, this overload constructs a temporary value before deciding whether to insert or report that the set is full.
+
+---
+
+```cpp
 template <typename TIterator>
 iterator erase(TIterator begin, TIterator end)
 ```

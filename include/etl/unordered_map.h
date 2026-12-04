@@ -980,7 +980,8 @@ namespace etl
         {
           ETL_ASSERT_FAIL(ETL_ERROR(unordered_map_full));
         }
-        return ETL_OR_STD::make_pair(iter, false);
+        result.first = iter;
+        return result;
       }
 
       // Get the hash index.
@@ -1071,7 +1072,8 @@ namespace etl
         {
           ETL_ASSERT_FAIL(ETL_ERROR(unordered_map_full));
         }
-        return ETL_OR_STD::make_pair(iter, false);
+        result.first = iter;
+        return result;
       }
 
       // Get the hash index.
