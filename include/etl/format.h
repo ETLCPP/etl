@@ -2696,8 +2696,10 @@ namespace etl
       }
       else
       {
+        format_spec_t pointer_spec = spec;
+        pointer_spec.type          = 'p';
         format_sequence(it, "0x");
-        format_plain_num<OutputIt, uintptr_t>(it, reinterpret_cast<uintptr_t>(value), spec);
+        format_plain_num<OutputIt, uintptr_t>(it, reinterpret_cast<uintptr_t>(value), pointer_spec);
       }
     }
 
