@@ -96,47 +96,7 @@ This is not enabled by default as empty/full checks will usually be made by the 
 
 ---
 
-There are versions of the assert macros that are only enabled when `ETL_IS_DEBUG_BUILD` is `true`:-   
-
-```cpp
-ETL_DEBUG_ASSERT(condition, ETL_ERROR(error_exception_class))  
-```
-Raises the error if the condition is `false`.  
-
----
-
-```cpp
-ETL_DEBUG_ASSERT_AND_RETURN(condition, ETL_ERROR(error_exception_class))
-```
-Raises the error if the condition is `false` and calls `return`.
-
----
-
-```cpp
-ETL_DEBUG_ASSERT_AND_RETURN_VALUE(condition, ETL_ERROR(error_exception_class), value)
-```
-Raises the error if the condition is `false` and calls `return value`.
-
----
-
-```cpp
-ETL_DEBUG_ALWAYS_ASSERT(ETL_ERROR(error_exception_class))
-```
-Raises the error.
-
----
-
-```cpp
-ETL_DEBUG_ALWAYS_ASSERT_AND_RETURN(ETL_ERROR(error_exception_class))
-```
-Raises the error and calls `return`.
-
----
-
-```cpp
-ETL_DEBUG_ALWAYS_ASSERT_AND_RETURN_VALUE(ETL_ERROR(error_exception_class), value)
-```
-Raises the error and calls return(value).
+There are no debug-only versions of the assert macros. To make a check active only in debug builds, gate `ETL_ASSERT` on `ETL_IS_DEBUG_BUILD`.
 
 ## Example macro combinations
 
