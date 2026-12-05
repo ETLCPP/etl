@@ -2588,7 +2588,10 @@ namespace etl
       {
         // Shrink: overwrite then shift tail left.
         // Copy new data.
-        etl::mem_copy(s, insert_length, &p_buffer[remove_index]);
+        if (insert_length > 0)
+        {
+          etl::mem_copy(s, insert_length, &p_buffer[remove_index]);
+        }
 
         // Move tail left.
         etl::mem_move(&p_buffer[tail_index], tail_length, &p_buffer[remove_index + insert_length]);
@@ -2823,9 +2826,13 @@ namespace etl
 
 #if ETL_IS_DEBUG_BUILD
       ETL_ASSERT(start <= CAPACITY, ETL_ERROR(string_iterator));
+      ETL_ASSERT(src != ETL_NULLPTR || count == 0, ETL_ERROR(string_iterator));
 #endif
 
-      etl::mem_move(src, count, position);
+      if (count > 0)
+      {
+        etl::mem_move(src, count, position);
+      }
 
       current_size           = start + count;
       p_buffer[current_size] = 0;
