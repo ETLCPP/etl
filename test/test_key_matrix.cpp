@@ -73,7 +73,7 @@ namespace
     //***************************************************************************
     /// Read a value from the key matrix.
     //***************************************************************************
-    read_type key_matrix_read()
+    read_type key_matrix_read() const
     {
       return read_channels[write_index];
     }
@@ -110,6 +110,9 @@ namespace
     etl::key_matrix<MatrixPort, N_Read, N_Write, Valid_Count, Hold_Count, Repeat_Count, N_Key_Events, Filter_Ghost_Keys_On>;
 
   using key_pad_base_no_event_queue = etl::key_matrix<MatrixPort, N_Read, N_Write, Valid_Count, Hold_Count, Repeat_Count, 0, Filter_Ghost_Keys_On>;
+
+  using key_pad_base_no_key_event_queue =
+    etl::key_matrix<MatrixPort, N_Read, N_Write, Valid_Count, Hold_Count, Repeat_Count, 0, Filter_Ghost_Keys_Off>;
 
   //*************************************************************************
   // A simple key pad implementation for testing.
@@ -198,6 +201,7 @@ namespace
   using key_pad_no_ghost_check       = KeyPad<key_pad_base_no_ghost_check>;
   using key_pad_ghost_check          = KeyPad<key_pad_base_ghost_check>;
   using key_pad_ghost_no_event_queue = KeyPad<key_pad_base_no_event_queue>;
+  using key_pad_no_event_queue       = KeyPad<key_pad_base_no_key_event_queue>;
 
   //*********************************
   struct key_output
@@ -230,7 +234,7 @@ namespace
       using key_event = key_pad_no_ghost_check::key_event;
       using key_state = key_pad_no_ghost_check::key_state;
 
-      key_event event = pad.invalid_key_event();
+      key_event event = key_event::invalid_key_event();
 
       using key_info = key_pad_no_ghost_check::key_info;
 
@@ -312,8 +316,6 @@ namespace
 
       CHECK_TRUE(key_events_pending);
 
-      size_t key_event_count = pad.number_of_key_events();
-
       std::vector<key_event> key_event_list;
 
       while (pad.has_key_events())
@@ -363,8 +365,6 @@ namespace
       {
         pad.scan();
       }
-
-      key_event_count = pad.number_of_key_events();
 
       while (pad.has_key_events())
       {
@@ -479,76 +479,76 @@ namespace
 
       // The number of expected buffered key events at each step.
       //                                      Step: 0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22
-      std::array<int, Steps> expected_key_events = {0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 2, 3, 2, 2, 1, 2};
+      std::array<size_t, Steps> expected_key_events = {0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 2, 3, 2, 2, 1, 2};
 
       // The expected key states at each step.
-      std::array<typename key_state_type, Steps> key0_expected = {
+      std::array<key_state_type, Steps> key0_expected = {
         key_state::Off,       key_state::Off,       key_state::Off,       key_state::Off,       key_state::Off,       key_state::Off,
         key_state::Off,       key_state::Pressed,   key_state::Pressed,   key_state::Pressed,   key_state::Pressed,   key_state::Held,
         key_state::Held,      key_state::Held,      key_state::Held,      key_state::Repeating, key_state::Repeating, key_state::Repeating,
         key_state::Repeating, key_state::Repeating, key_state::Repeating, key_state::Repeating, key_state::Repeating};
 
-      std::array<typename key_state_type, Steps> key1_expected = {
+      std::array<key_state_type, Steps> key1_expected = {
         key_state::Off,       key_state::Off,       key_state::Off,       key_state::Off,       key_state::Off,       key_state::Off,
         key_state::Off,       key_state::Off,       key_state::Pressed,   key_state::Pressed,   key_state::Pressed,   key_state::Pressed,
         key_state::Held,      key_state::Held,      key_state::Held,      key_state::Held,      key_state::Repeating, key_state::Repeating,
         key_state::Repeating, key_state::Repeating, key_state::Repeating, key_state::Repeating, key_state::Repeating};
 
-      std::array<typename key_state_type, Steps> key2_expected = {
+      std::array<key_state_type, Steps> key2_expected = {
         key_state::Off,     key_state::Off, key_state::Off, key_state::Off,     key_state::Off,     key_state::Off,
         key_state::Off,     key_state::Off, key_state::Off, key_state::Pressed, key_state::Pressed, key_state::Pressed,
         key_state::Pressed, key_state::Off, key_state::Off, key_state::Off,     key_state::Off,     key_state::Off,
         key_state::Off,     key_state::Off, key_state::Off, key_state::Off,     key_state::Off};
 
-      std::array<typename key_state_type, Steps> key3_expected = {
+      std::array<key_state_type, Steps> key3_expected = {
         key_state::Off,     key_state::Off,     key_state::Off,  key_state::Off,  key_state::Off,     key_state::Off,
         key_state::Off,     key_state::Off,     key_state::Off,  key_state::Off,  key_state::Pressed, key_state::Pressed,
         key_state::Pressed, key_state::Pressed, key_state::Held, key_state::Held, key_state::Held,    key_state::Held,
         key_state::Off,     key_state::Off,     key_state::Off,  key_state::Off,  key_state::Off};
 
-      std::array<typename key_state_type, Steps> key4_expected = {
+      std::array<key_state_type, Steps> key4_expected = {
         key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off, key_state::Off, key_state::Off,
         key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off, key_state::Off, key_state::Pressed,
         key_state::Pressed, key_state::Pressed, key_state::Pressed, key_state::Off, key_state::Off, key_state::Off,
         key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off, key_state::Off};
 
-      std::array<typename key_state_type, Steps> key5_expected = {
+      std::array<key_state_type, Steps> key5_expected = {
         key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off, key_state::Off,
         key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off, key_state::Off,
         key_state::Pressed, key_state::Pressed, key_state::Pressed, key_state::Pressed, key_state::Off, key_state::Off,
         key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off};
 
-      std::array<typename key_state_type, Steps> key6_expected = {
+      std::array<key_state_type, Steps> key6_expected = {
         key_state::Off, key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,
         key_state::Off, key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,
         key_state::Off, key_state::Pressed, key_state::Pressed, key_state::Pressed, key_state::Pressed, key_state::Off,
         key_state::Off, key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off};
 
-      std::array<typename key_state_type, Steps> key7_expected = {
+      std::array<key_state_type, Steps> key7_expected = {
         key_state::Off,  key_state::Off,  key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,
         key_state::Off,  key_state::Off,  key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,
         key_state::Off,  key_state::Off,  key_state::Pressed, key_state::Pressed, key_state::Pressed, key_state::Pressed,
         key_state::Held, key_state::Held, key_state::Held,    key_state::Held,    key_state::Off};
 
-      std::array<typename key_state_type, Steps> key8_expected = {
+      std::array<key_state_type, Steps> key8_expected = {
         key_state::Off,     key_state::Off, key_state::Off, key_state::Off,     key_state::Off,     key_state::Off,
         key_state::Off,     key_state::Off, key_state::Off, key_state::Off,     key_state::Off,     key_state::Off,
         key_state::Off,     key_state::Off, key_state::Off, key_state::Pressed, key_state::Pressed, key_state::Pressed,
         key_state::Pressed, key_state::Off, key_state::Off, key_state::Off,     key_state::Off};
 
-      std::array<typename key_state_type, Steps> key9_expected = {
+      std::array<key_state_type, Steps> key9_expected = {
         key_state::Off,     key_state::Off,     key_state::Off,  key_state::Off,  key_state::Off,     key_state::Off,
         key_state::Off,     key_state::Off,     key_state::Off,  key_state::Off,  key_state::Off,     key_state::Off,
         key_state::Off,     key_state::Off,     key_state::Off,  key_state::Off,  key_state::Pressed, key_state::Pressed,
         key_state::Pressed, key_state::Pressed, key_state::Held, key_state::Held, key_state::Held};
 
-      std::array<typename key_state_type, Steps> key10_expected = {
+      std::array<key_state_type, Steps> key10_expected = {
         key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off, key_state::Off, key_state::Off,
         key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off, key_state::Off, key_state::Off,
         key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off, key_state::Off, key_state::Pressed,
         key_state::Pressed, key_state::Pressed, key_state::Pressed, key_state::Off, key_state::Off};
 
-      std::array<typename key_state_type, Steps> key11_expected = {
+      std::array<key_state_type, Steps> key11_expected = {
         key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off, key_state::Off,
         key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off, key_state::Off,
         key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off,     key_state::Off, key_state::Off,
@@ -638,6 +638,92 @@ namespace
 
       CHECK_EQUAL(1, pad.number_of_key_events());
       CHECK_EQUAL(int(pad.Key0.id), int(pad.next_key_event().key));
+    }
+
+    //*************************************************************************
+    TEST(test_key_pad_no_event_queue)
+    {
+      key_pad_no_event_queue pad;
+
+      pad.set_all_keys_off();
+      pad.set_key_on(pad.Key0);
+      pad.set_key_on(pad.Key4);
+      pad.set_key_on(pad.Key8);
+      pad.set_key_on(pad.Key9);
+
+      for (size_t i = 0; i < Valid_Count; ++i)
+      {
+        pad.scan();
+      }
+
+      CHECK_EQUAL(0, pad.number_of_key_events());
+      CHECK_EQUAL(0, pad.max_number_of_key_events());
+      CHECK_FALSE(pad.has_key_events());
+      CHECK_TRUE(pad.invalid_key_event() == pad.next_key_event());
+    }
+
+    //*************************************************************************
+    TEST(test_clear_changed_keys_after_incremental_scan)
+    {
+      key_pad_no_ghost_check pad;
+
+      using key_event = key_pad_no_ghost_check::key_event;
+      using key_state = key_pad_no_ghost_check::key_state;
+
+      pad.set_all_keys_off();
+      pad.set_key_on(pad.Key0);
+      pad.set_key_on(pad.Key1);
+      pad.set_key_on(pad.Key3);
+      pad.set_key_on(pad.Key5);
+      pad.set_key_on(pad.Key6);
+      pad.set_key_on(pad.Key7);
+      pad.set_key_on(pad.Key9);
+      pad.set_key_on(pad.Key10);
+      pad.set_key_on(pad.Key11);
+
+      // Do all but the last valid scan.
+      for (size_t i = 0; i < Valid_Count - 1; ++i)
+      {
+        pad.scan();
+      }
+
+      key_event k0  = {0, key_state::Pressed};
+      key_event k1  = {1, key_state::Pressed};
+      key_event k3  = {3, key_state::Pressed};
+      key_event k5  = {5, key_state::Pressed};
+      key_event k6  = {6, key_state::Pressed};
+      key_event k7  = {7, key_state::Pressed};
+      key_event k9  = {9, key_state::Pressed};
+      key_event k10 = {10, key_state::Pressed};
+      key_event k11 = {11, key_state::Pressed};
+
+      pad.scan_incremental();
+      CHECK_EQUAL(2, pad.number_of_key_events());
+      CHECK_TRUE(k0 == pad.next_key_event());
+      CHECK_TRUE(k1 == pad.next_key_event());
+      CHECK_EQUAL(0b0000000000000011, pad.get_changed_keys());
+
+      pad.clear_changed_keys();
+      pad.scan_incremental();
+      CHECK_EQUAL(2, pad.number_of_key_events());
+      CHECK_TRUE(k3 == pad.next_key_event());
+      CHECK_TRUE(k5 == pad.next_key_event());
+      CHECK_EQUAL(0b0000000000101000, pad.get_changed_keys());
+
+      pad.clear_changed_keys();
+      pad.scan_incremental();
+      CHECK_EQUAL(2, pad.number_of_key_events());
+      CHECK_TRUE(k6 == pad.next_key_event());
+      CHECK_TRUE(k7 == pad.next_key_event());
+      CHECK_EQUAL(0b0000000011000000, pad.get_changed_keys());
+
+      pad.clear_changed_keys();
+      pad.scan_incremental();
+      CHECK_EQUAL(3, pad.number_of_key_events());
+      CHECK_TRUE(k9 == pad.next_key_event());
+      CHECK_TRUE(k10 == pad.next_key_event());
+      CHECK_TRUE(k11 == pad.next_key_event());
+      CHECK_EQUAL(0b0000111000000000, pad.get_changed_keys());
     }
   }
 } // namespace
