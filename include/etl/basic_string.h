@@ -235,8 +235,11 @@ namespace etl
     }
 
     //*************************************************************************
-    /// Returns whether the string was truncated by the last operation.
-    ///\return Whether the string was truncated by the last operation.
+    /// Returns whether the string is marked as truncated.
+    /// The flag is set by any operation that truncates, or that copies from a
+    /// truncated string, and remains set until the string is assigned from a
+    /// non-truncated source, cleared, or clear_truncated() is called.
+    ///\return Whether the string is marked as truncated.
     //*************************************************************************
     bool is_truncated() const
     {
@@ -248,9 +251,9 @@ namespace etl
     }
 
     //*************************************************************************
-    /// Returns whether the string was truncated by the last operation.
+    /// Returns whether the string is marked as truncated.
     /// Deprecated. Use is_truncated()
-    ///\return Whether the string was truncated by the last operation.
+    ///\return Whether the string is marked as truncated.
     //*************************************************************************
     ETL_DEPRECATED
     bool truncated() const
@@ -820,7 +823,7 @@ namespace etl
     //*********************************************************************
     ibasic_string& append(const ibasic_string& str)
     {
-      append_impl(end(), str.begin(), str.end(), str.is_truncated(), str.is_secure());
+      append_impl(end(), str.begin(), str.end(), str.is_truncated() || is_truncated(), str.is_secure());
 
       return *this;
     }
@@ -840,7 +843,7 @@ namespace etl
 
       ETL_ASSERT(subposition <= str.size(), ETL_ERROR(string_out_of_bounds));
 
-      append_impl(end(), str.begin() + subposition, str.begin() + subposition + sublength, str.is_truncated(), str.is_secure());
+      append_impl(end(), str.begin() + subposition, str.begin() + subposition + sublength, str.is_truncated() || is_truncated(), str.is_secure());
 
       return *this;
     }
@@ -853,7 +856,7 @@ namespace etl
     template <class TIterator>
     ibasic_string& append(TIterator first, TIterator last)
     {
-      append_impl(end(), first, last, false, false);
+      append_impl(end(), first, last, is_truncated(), false);
 
       return *this;
     }
@@ -864,7 +867,7 @@ namespace etl
     //*********************************************************************
     ibasic_string& append(const_pointer str)
     {
-      append_impl(end(), str, false, false);
+      append_impl(end(), str, is_truncated(), false);
 
       return *this;
     }
@@ -876,7 +879,7 @@ namespace etl
     //*********************************************************************
     ibasic_string& append(const_pointer str, size_type n)
     {
-      append_impl(end(), str, str + n, false, false);
+      append_impl(end(), str, str + n, is_truncated(), false);
 
       return *this;
     }
@@ -888,7 +891,7 @@ namespace etl
     template <typename TOtherTraits>
     ibasic_string& append(const etl::basic_string_view<T, TOtherTraits>& view)
     {
-      append_impl(end(), view.begin(), view.end(), false, false);
+      append_impl(end(), view.begin(), view.end(), is_truncated(), false);
 
       return *this;
     }
@@ -903,7 +906,7 @@ namespace etl
       size_type free_space = CAPACITY - current_size;
 
 #if ETL_HAS_STRING_TRUNCATION_CHECKS
-      set_truncated(n > free_space);
+      set_truncated((n > free_space) || is_truncated());
 
   #if ETL_HAS_ERROR_ON_STRING_TRUNCATION
       ETL_ASSERT(is_truncated() == false, ETL_ERROR(string_truncation));
@@ -2760,6 +2763,8 @@ namespace etl
     //*********************************************************************
     /// Common implementation for 'assign' and 'append' for non-pointer
     /// iterators.
+    /// 'truncated' is the flag value to carry in. The destination's current
+    /// flag is not consulted; append callers pass it in, assign callers do not.
     //*********************************************************************
     template <typename TIterator>
     typename etl::enable_if< !etl::is_pointer< typename etl::remove_reference<TIterator>::type>::value>::type
@@ -2774,7 +2779,7 @@ namespace etl
 #endif
 
 #if ETL_HAS_STRING_TRUNCATION_CHECKS
-      set_truncated((count > free_space) || this->is_truncated() || truncated);
+      set_truncated((count > free_space) || truncated);
 
   #if ETL_HAS_ERROR_ON_STRING_TRUNCATION
       ETL_ASSERT(is_truncated() == false, ETL_ERROR(string_truncation));
@@ -2803,6 +2808,7 @@ namespace etl
 
     //*********************************************************************
     /// Common implementation for 'assign' and 'append' for C string pointer.
+    /// 'truncated' is the flag value to carry in.
     //*********************************************************************
     void append_impl(iterator position, const_pointer src, bool truncated, bool secure)
     {
@@ -2817,6 +2823,8 @@ namespace etl
 
     //*********************************************************************
     /// Core non-template implementation for 'assign' and 'append'.
+    /// 'truncated' is the flag value to carry in. The destination's current
+    /// flag is not consulted; append callers pass it in, assign callers do not.
     //*********************************************************************
     void append_impl(iterator position, const_pointer src, size_t length, bool truncated, bool secure)
     {
@@ -2860,12 +2868,13 @@ namespace etl
 
     //*********************************************************************
     /// Common implementation for 'assign' and 'append' for pointer iterators.
+    /// 'truncated' is the flag value to carry in.
     //*********************************************************************
     template <typename TIterator>
     typename etl::enable_if< etl::is_pointer< typename etl::remove_reference<TIterator>::type>::value>::type
       append_impl(iterator position, TIterator first, TIterator last, bool truncated, bool secure)
     {
-      append_impl(position, first, size_t(etl::distance(first, last)), truncated || is_truncated(), secure);
+      append_impl(position, first, size_t(etl::distance(first, last)), truncated, secure);
     }
 
     //*************************************************************************
