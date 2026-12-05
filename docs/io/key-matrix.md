@@ -18,7 +18,7 @@ It is supplied with a port type that abstracts the hardware interface (reading f
 - **Scanning**  
   Drives a port object to read from and write to the matrix.
   - `scan_incremental()` scans one write line per call and returns `true` once a full matrix pass completes.  
-  - `scan()` scans the entire matrix in one call (loops over `scan_incremental()`) and returns `true`if any key has changed state.  
+  - `scan()` scans the entire matrix in one call (loops over `scan_incremental()`) and returns `true` if any key has changed state.  
 
 -	**Debouncing**  
 Each key is independently debounced for press/hold/repeat/release.  
@@ -28,7 +28,7 @@ When `Filter_Ghost_Keys` is enabled, the system detects and filters out "ghost" 
 This feature is unnecessary for diode-protected key matrices.
 
 - **Key events**  
-  Generates `key_event` objects (key id + key_state: Off/On/Hold/Repeat.) and stores them in an internal buffer.  
+  If a key event queue is enabled (`N_Key_Events > 0`), generates `key_event` objects (key id + key_state: `Off`/`Pressed`/`Hold`/`Repeat`.) and stores them in an internal queue.  
   Managed by the member functions:-
   - `has_key_events()`
   - `number_of_key_events()`
@@ -39,14 +39,13 @@ This feature is unnecessary for diode-protected key matrices.
   `get_key_state(size_t key)` returns the debounced state of an individual key from its ID.  
 
 -	**Reset**  
-`reset()` clears all debounce states, the event buffer, and resets scanning to the first write line.  
+`reset()` clears all debounce states, the event queue, and resets scanning to the first write line.  
 
 -	**Polarity**  
 Inputs must be supplied so that `0` represents the **Off** state and `1` represents the **On** state.  
-Outputs are present so that `0` represents the **Off** state and `1` represents the **On** state.
+Outputs are presented so that `0` represents the **Off** state and `1` represents the **On** state.
 
 ## Key event generation
-
 **Note**: Event generation timing changes when ghost-key filtering is enabled.  
 
 ### Ghost-key filtering disabled
@@ -56,12 +55,12 @@ Key state changes are validated and added to the event queue after each incremen
 Because ghost keys can only be identified and removed after scanning the entire matrix, the event queue is populated only after the final incremental scan completes.
 
 ## Key event queue
-
 The key event queue is a simple single threaded type.  
-It is expected to be read and cleared within the same thread or interrupt context as the key matrix scan.
+It is expected to be read and cleared within the same thread or interrupt context as the key matrix scan.  
+The key event queue can disabled by setting `N_Key_Events` to `0`.
 
 ## Typical Use Case
-You implement a small port/adaptor class with `write_key_matrix()` and `read_key_matrix()` methods for your hardware, then repeatedly call `scan()` or `scan_incremental()` in a polling loop, and call `next_key_event()` to get the current set of debounced key events.
+You implement a small port/adaptor class with `key_matrix_read()`, `key_matrix_write()`, and `key_matrix_settle()` methods for your hardware, then repeatedly call `scan()` or `scan_incremental()` in a polling loop, and call `next_key_event()` to get the current set of debounced key events.
 
 ## Typical key matrix layout
 
@@ -88,27 +87,50 @@ For most platforms that will be result in either 32 or 64 supported keys.
 The keys can use one of four sets of state transitions, dependant on the values of `Valid_Count`, `Hold_Count`, `Repeat_Count`.  
 Any state can transition directly to `Off`.
 
-| States                             |
-|------------------------------------|
-|`Off -> Valid`                      |
-|`Off -> Valid -> Held`              |
-|`Off -> Valid -> Repeating`         |
-|`Off -> Valid -> Held -> Repeating` |
+![Key Matrix States](key-matrix-states.png)
 
 ## Static asserts
 
-`etl::key_matrix` translates debounce states into key event states.
+`etl::key_matrix` translates `etl::debounce_multi` states into key event states.
 For efficiency, it uses a lookup table to do this.
-If the debounce states have been modified and are no longer compatible, then it will static assert.
+If the `etl::debounce_multi` states have been modified and are no longer compatible, then it will static assert.
 
 | Other static asserts |                                                         |
 |----------------------|---------------------------------------------------------|
 |`N_Read > 0`          | The number of read lines must be greater than 0.        | 
 |`N_Write > 0`         | The number of write lines must be greater than 0.       |  
 |`Valid_Count > 0`     | The valid count must be greater than 0.                 |
-|`N_Key_Events > 0`    | The number of queued key events must be greater than 0. |
+
+## Key matrix port interface
+The key matrix interfaces with the hardware through a supplied port object.
+It must supply three member functions.
+The key matrix expects inactive keys to return `0` and active keys `1`.
+If your key matrix hardware is 'active low' then invert the polarity of the bits in these functions.
+
+### key_matrix_write(write_index_type)
+```cpp
+void key_matrix_write(write_index_type)
+```
+Selects the matrix write line.  
+For `N` write lines the range is `[0, N)`.
+
+### key_matrix_read()
+```cpp
+read_type key_matrix_read() const
+```
+Reads the read lines and returns their value.  
+For 'N' read lines the value will be in the range `[0, 2<sup>N-1</sup>]`
+
+### key_matrix_settle()
+```cpp
+void key_matrix_settle()
+```
+Implement a delay to allow the write lines to settle, if required.  
+Called between each write line scan in `bool scan()`.
 
 ## key_matrix_traits
+
+This class defines the types, constants, and basic information related to the size of the key matrix.
 
 ```cpp
 template <size_t N_Read, size_t N_Write>
@@ -124,7 +146,8 @@ Defines the traits dependent on `N_Read` and `N_Write`.
 |`read_type`        | The type that holds the value read from the key matrix.              |
 |`write_index_type` | The type that holds a write index that selects the active write line.|
 |`key_type`         | The type that holds a key value.                                     |
-|`key_state`        | The type that holds the state of a key in the key matrix.            |
+|`key_state`        | The type defines the states for key in the key matrix.               |
+|`key_state_type`   | The type that holds the state of a key in the key matrix.            |
 |`key_event`        | The key event that is generated when a key changes state.            |
 
 ### Max_Key
@@ -167,7 +190,6 @@ Returns the maximum key ID that can be used with this key matrix (`Max_Key`).
 The range of supported keys is `[0, max_key()]`.
 
 ## key_state
-
 The state of a key in the key matrix.  
 A nested class of `etl::key_matrix_traits`.
 
@@ -189,8 +211,7 @@ Repeating
 Defines `type` as the type that can hold a key state value.
 
 ## key_event
-
-A key event that is pushed into the key event buffer when a key changes state.  
+A key event that is pushed into the key event queue when a key changes state.  
 A nested class of `etl::key_matrix_traits`.
 
 ```cpp
@@ -206,7 +227,7 @@ struct key_event
 ```cpp
 template <typename TMatrix_Port, size_t N_Read, size_t N_Write = 1, 
           uint32_t Valid_Count = 1, uint32_t Hold_Count = 0, 
-          uint32_t Repeat_Count = 0, size_t N_Key_Events = 1,
+          uint32_t Repeat_Count = 0, size_t N_Key_Events = 0,
           bool Filter_Ghost_Keys = false>
 class key_matrix
 ```
@@ -217,20 +238,20 @@ Inherits the implementation of `etl::key_matrix_traits`.
 ---
 
 | Parameter | Description |
-|--------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-|`TMatrix_Port`      | The type that interfaces with the key matrix hardware. Must implement `void write_key_matrix(write_index_type)` and `read_type read_key_matrix()`.|
-|`N_Read`            | The number of read lines in the key matrix.                                                                                                       |
-|`N_Write`           | The number of write lines in the key matrix.                                                                                                      |
-|`Valid_Count`       | The number of consecutive samples a bit must differ from its previous debounced state before the state changes (>= `1`). Default = 1.             |
-|`Hold_Count`        | The number of samples a bit must remain set (after becoming valid) before the 'held' state is reached. Default = `0`.                             |
-|`Repeat_Count`      | Once 'held', a 'repeat' state is generated every `Repeat_Count` samples. Default = `0`.                                                           |
-|`N_Key_Events`      | The maximum number of buffered key events (>= `1`). Default = `1`. Configure up to the number of physical keys.                                            |
-|`Filter_Ghost_Keys` | Set `true` for non-diode protected keys to remove ghost keys. Default = `false`                                                                   |
+|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|`TMatrix_Port`      | The type that interfaces with the key matrix hardware. <br> Must implement <br> `void _key_matrix_write(write_index_type)` <br> `read_type key_matrix_read()` <br> `void key_matrix_settle()`.|
+|`N_Read`            | The number of read lines in the key matrix.                                                                                                                                                   |
+|`N_Write`           | The number of write lines in the key matrix.                                                                                                                                                  |
+|`Valid_Count`       | The number of consecutive samples a bit must differ from its previous debounced state before the state changes (>= `1`). <br> Default = `1`.                                                  |
+|`Hold_Count`        | The number of samples a bit must remain set (after becoming valid) before the 'held' state is reached. <br> Default = `0`.                                                                    |
+|`Repeat_Count`      | Once 'held', a 'repeat' state is generated every `Repeat_Count` samples. <br> Default = `0`.                                                                                                  |
+|`N_Key_Events`      | The maximum number of queued key events. <br> Default = `0`.                                                                                                                                  |
+|`Filter_Ghost_Keys` | Set `true` for non-diode protected keys to remove ghost keys. <br> Default = `false`                                                                                                          |
 
 A value of `0` for `Hold_Count` or `Repeat_Count` will disable the corresponding functionality.  
+A value of `0` for `N_Key_Events` will disable the key event queue.  
 
 ## Member types
-    
 | Type              |                                                               |
 |-------------------|---------------------------------------------------------------|
 |`read_type`        | The type that holds the value read from the key matrix        |
@@ -239,13 +260,11 @@ A value of `0` for `Hold_Count` or `Repeat_Count` will disable the corresponding
 |`key_type`         | The type that holds a key value                               |
 
 ### key_state
-
 A nested type of `key_matrix`.  
 Defined in `etl::key_matrix_traits`.  
 [Go to definition](#key_state)
 
 ### key_event
-
 A nested type of `key_matrix`.  
 Defined in `etl::key_matrix_traits`.  
 [Go to definition](#key_event)
@@ -276,7 +295,7 @@ void reset()
 ```
 **Description**  
 Resets the key matrix.  
-Resets states and state timers and the key event buffer.  
+Resets states and state timers and the key event queue.  
 Selects write line `0`.  
 
 ### scan_incremental()
@@ -286,7 +305,11 @@ bool scan_incremental()
 **Description**  
 Scans one write line of the key matrix.  
 This function must be called repeatedly to scan the whole key matrix.  
-When the last write line has been scanned then any key changes are pushed to the key event buffer.  
+- When ghost filtering is **off**, any key events after each incremental scan are pushed to the key event queue.  
+  This allows the event queue and `get_changed_keys()` to be interrogated after *each* incremental scan.  
+  Call `clear_changed_keys()` after handling any changed keys.
+- When ghost filtering is **on**, any key events are pushed to the key event queue after the *final* `scan_incremental()` call.  
+  Do **not** call `clear_changed_keys()`.
 
 **Returns**  
 `true` if all of the write lines have been processed, otherwise `false`.
@@ -297,7 +320,7 @@ bool scan()
 ```
 **Description**  
 Scans the whole key matrix.  
-This function will scan all of the write lines and read lines in the key matrix.
+This function will scan all of the write lines and read lines in the key matrix and write events to the queue.
 
 **Returns**  
 `true` if any key events have been produced, otherwise `false`.  
@@ -323,41 +346,43 @@ key_mask_type get_changed_keys() const
 **Description**  
 Returns a mask of all keys that have changed state since the last scan.
 
-### max_number_of_key_events()
+### clear_changed_keys()
 ```cpp
-ETL_CONSTEXPR size_t max_number_of_key_events() const
+void clear_changed_keys()
 ```
 **Description**  
-Returns the maximum number of key events that can be buffered.
+Clears the mask of changed keys.  
+Usually invoked after calling `get_changed_keys()` after a `scan_incremental()`.
 
 ### number_of_key_events()
 ```cpp
 size_t number_of_key_events() const
 ```
 **Description**  
-Returns the number of key events that have been buffered.
+Returns the number of key events that have been queued.  
+If the `N_Key_Events` is `0`, then returns `0`.
 
 ### has_key_events()
 ```cpp
 bool has_key_events() const
 ```
 **Description**  
-Returns `true` if there are key events in the buffer.
+Returns `true` if there are key events in the queue.
 
 ### next_key_event()
 ```cpp
 key_event next_key_event()
 ```
 **Description**  
-Returns the next key event from the buffer.  
-If the buffer is empty then returns a `key_event` with key = `0` and state = `Invalid`.
+Returns the next key event from the queue.  
+If the queue is empty, or `N_Key_Events` is `0`, then returns a `key_event` with key = `0` and state = `Invalid`.
 
 ### clear_key_events()
 ```cpp
 void clear_key_events()
 ```
 **Description**  
-Clears the key event buffer.
+Clears the key event queue.
 
 ### max_number_of_key_events()
 ```cpp
@@ -377,8 +402,9 @@ Returns the *invalid* key event.
 
 You have a 4 write x 3 read matrix of keys.  
 The polarity for write outputs and read inputs is active-low.  
-The maximum number of events to be buffered is 3.  
+The maximum number of events to be queued is 3.  
 The key matrix supports *pressed* and *held* functionality, but not *repeating*.  
+Keys changes are handled after every incremental scan.  
 The matrix does not require anti-ghosting.  
 
 ```cpp
@@ -412,7 +438,7 @@ struct MatrixPort
   // Write the write index to the key matrix.
   // Active low so invert the value.
   //***************************************************************************
-  void write_key_matrix(write_index_type write_index)
+  void key_matrix_write(write_index_type write_index)
   {
     *write_port = static_cast<uint8_t>(~(1U << write_index));
   }
@@ -421,9 +447,17 @@ struct MatrixPort
   // Read a value from the key matrix.
   // Active low, so invert the value.
   //***************************************************************************
-  read_type read_key_matrix()
+  read_type key_matrix_read() const
   {
     return static_cast<read_type>(~(*read_port));
+  }
+
+  //***************************************************************************
+  // Implements write line settling time.
+  //***************************************************************************
+  void key_matrix_settle()
+  {
+    // Add any required settling time here.
   }
 
   // The matrix IO ports.
@@ -438,6 +472,7 @@ using KeyMatrix = etl::key_matrix<MatrixPort, N_Read, N_Write, Valid_Count, Hold
 using KeyEvent  = KeyMatrix::key_event;
 using KeyType   = KeyMatrix::key_type;
 using KeyState  = KeyMatrix::key_state;
+using KeyMask   = KeyMatrix::key_state;
 
 // The keyboard matrix.
 KeyMatrix keyMatrix(matrixPort);
@@ -461,12 +496,27 @@ void HandleKeyEvent(const KeyEvent& keyEvent)
 }
 
 //***************************************************************************
+// Function to handle changed keys.
+//***************************************************************************
+void HandleChangedKeys(KeyMask changed)
+{
+  printf("Changed : 0x%08x\n", changed);
+
+  // We've handled the changed key mask now.
+  keyMatrix.clear_changed_keys();
+}
+
+//***************************************************************************
 // Called regularly, usually from a timer interrupt.
 //***************************************************************************
 void KeyScanTick()
 {
   if (keyMatrix.scan_incremental())
   {
+    KeyMask changed_keys = keyMatrix.get_changed_keys();
+
+    HandleChangedKeys(changed_keys);
+    
     while (keyMatrix.has_key_events())
     {
       HandleKeyEvent(keyMatrix.next_key_event());

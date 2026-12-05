@@ -47,12 +47,11 @@ This is generally useful anywhere you need debounced, simultaneous multi-bit dig
 
 The debouncer can use one of four sets of state transitions, dependant on the values of `Valid_Count`, `Hold_Count`, `Repeat_Count`.  
 Any state can transition directly to `Off`.
-```cpp
-Off -> Valid
-Off -> Valid -> Held
-Off -> Valid -> Repeating
-Off -> Valid -> Held -> Repeating
-```
+
+The keys can use one of four sets of state transitions, dependant on the values of `Valid_Count`, `Hold_Count`, `Repeat_Count`.  
+Any state can transition directly to `Off`.
+
+![Key Matrix States](debounce-multi-states.png)
 
 The diagram below shows the effect of the various parameters.
 

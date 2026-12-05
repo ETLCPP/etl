@@ -72,6 +72,17 @@ namespace etl
     // Must be able to hold the largest of Valid_Count, Hold_Count and Repeat_Count.
     typedef typename etl::largest_type<valid_count_type, hold_count_type, repeat_count_type>::type count_type;
 
+    enum key_matric_mode
+    {
+      Off_On,
+      Off_On_Held,
+      Off_On_Repeat,
+      Off_On_Held_Repeat
+    };
+
+    static ETL_CONSTANT int Key_Matrix_Mode =
+      (Hold_Count == 0) ? ((Repeat_Count == 0) ? Off_On : Off_On_Repeat) : ((Repeat_Count == 0) ? Off_On_Held : Off_On_Held_Repeat);
+
   public:
 
     // clang-format off
@@ -178,7 +189,7 @@ namespace etl
       const bool       bit_has_changed = (changed_bits & bit) != 0;
       const bool       bit_is_set      = (next & bit) != 0;
 
-      update_bit<Hold_Count, Repeat_Count>(bit_has_changed, bit, pcount, bit_is_set);
+      update_bit<Key_Matrix_Mode>(bit_has_changed, bit, pcount, bit_is_set);
 
       ++bit_counter;
 
@@ -249,7 +260,7 @@ namespace etl
         const bool bit_is_set      = (bits & bit) != 0;
         const bool bit_has_changed = (changed_bits & bit) != 0;
 
-        update_bit<Hold_Count, Repeat_Count>(bit_has_changed, bit, pcount, bit_is_set);
+        update_bit<Key_Matrix_Mode>(bit_has_changed, bit, pcount, bit_is_set);
 
         ++pcount;
         bit <<= 1;
@@ -292,7 +303,7 @@ namespace etl
         const bool bit_has_changed = (changed_bits & bit) != 0;
         const bool bit_is_set      = (next & bit) != 0;
 
-        update_bit<Hold_Count, Repeat_Count>(bit_has_changed, bit, &counts[i], bit_is_set);
+        update_bit<Key_Matrix_Mode>(bit_has_changed, bit, &counts[i], bit_is_set);
 
         relevant = etl::clear_lowest_set_bit(relevant);
       }
@@ -405,6 +416,14 @@ namespace etl
       return changed;
     }
 
+    //***************************************************************************
+    /// Clears the current changed state of the bit field.
+    //***************************************************************************
+    void clear_changed()
+    {
+      changed = 0;
+    }
+
   private:
 
     //***************************************************************************
@@ -420,12 +439,12 @@ namespace etl
 
     //***************************************************************************
     /// Updates a bit.
-    /// Enabled when (HCount == 0) && (RCount == 0)
+    /// Enabled when Mode == Off_On
     /// Off -> On
     //***************************************************************************
-    template <count_type HCount, count_type RCount>
-    typename etl::enable_if<(HCount == 0) && (RCount == 0), void>::type update_bit(const bool bit_has_changed, const value_type bit,
-                                                                                   count_type* pcount, const bool bit_is_set)
+    template <int Mode>
+    typename etl::enable_if<(Mode == Off_On), void>::type update_bit(const bool bit_has_changed, const value_type bit, count_type* pcount,
+                                                                     const bool bit_is_set)
     {
       if (bit_has_changed)
       {
@@ -435,8 +454,8 @@ namespace etl
       // clang-format off
       static ETL_CONSTANT transition table[2][2] =
       {
-        /* Off       */ {{0,           bit_state::Off}, {Valid_Count, bit_state::On}},
-        /* On        */ {{Valid_Count, bit_state::Off}, {0,           bit_state::On}},
+        /* Off */ {{0,           bit_state::Off}, {Valid_Count, bit_state::On}},
+        /* On  */ {{Valid_Count, bit_state::Off}, {0,           bit_state::On}},
       };
       // clang-format on
 
@@ -451,12 +470,12 @@ namespace etl
 
     //***************************************************************************
     /// Updates a bit.
-    /// Enabled when (HCount > 0) && (RCount == 0)
+    /// Enabled when Mode == Off_On_Held
     /// Off -> On -> Held
     //***************************************************************************
-    template <count_type HCount, count_type RCount>
-    typename etl::enable_if<(HCount > 0) && (RCount == 0), void>::type update_bit(const bool bit_has_changed, const value_type bit,
-                                                                                  count_type* pcount, const bool bit_is_set)
+    template <int Mode>
+    typename etl::enable_if<(Mode == Off_On_Held), void>::type update_bit(const bool bit_has_changed, const value_type bit, count_type* pcount,
+                                                                          const bool bit_is_set)
     {
       if (bit_has_changed)
       {
@@ -466,9 +485,9 @@ namespace etl
       // clang-format off
       static ETL_CONSTANT transition table[3][2] =
       {
-        /* Off       */ {{0,           bit_state::Off}, {Valid_Count, bit_state::On}},
-        /* On        */ {{Valid_Count, bit_state::Off}, {Hold_Count,  bit_state::Held}},
-        /* Held      */ {{Valid_Count, bit_state::Off}, {0,           bit_state::Held}},
+        /* Off  */ {{0,           bit_state::Off}, {Valid_Count, bit_state::On}},
+        /* On   */ {{Valid_Count, bit_state::Off}, {Hold_Count,  bit_state::Held}},
+        /* Held */ {{Valid_Count, bit_state::Off}, {0,           bit_state::Held}},
       };
       // clang-format on
 
@@ -483,12 +502,12 @@ namespace etl
 
     //***************************************************************************
     /// Updates a bit.
-    /// Enabled when (HCount == 0) && (RCount > 0)
+    /// Enabled when Mode == Off_On_Repeat
     /// Off -> On -> Repeating
     //***************************************************************************
-    template <count_type HCount, count_type RCount>
-    typename etl::enable_if<(HCount == 0) && (RCount > 0), void>::type update_bit(const bool bit_has_changed, const value_type bit,
-                                                                                  count_type* pcount, const bool bit_is_set)
+    template <int Mode>
+    typename etl::enable_if<(Mode == Off_On_Repeat), void>::type update_bit(const bool bit_has_changed, const value_type bit, count_type* pcount,
+                                                                            const bool bit_is_set)
     {
       if (bit_has_changed)
       {
@@ -516,11 +535,11 @@ namespace etl
 
     //***************************************************************************
     /// Updates a bit.
-    /// Enabled when (HCount > 0) && (RCount > 0)
+    /// Enabled when Mode == Off_On_Held_Repeat
     /// Off -> On -> Held -> Repeating
     //***************************************************************************
-    template <count_type HCount, count_type RCount>
-    typename etl::enable_if<(HCount > 0) && (RCount > 0), void>::type update_bit(const bool bit_has_changed, const value_type bit, count_type* pcount,
+    template <int Mode>
+    typename etl::enable_if<(Mode == Off_On_Held_Repeat), void>::type update_bit(const bool bit_has_changed, const value_type bit, count_type* pcount,
                                                                                  const bool bit_is_set)
     {
       if (bit_has_changed)
