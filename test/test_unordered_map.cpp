@@ -711,7 +711,10 @@ namespace
       data.insert(DataNDC::value_type(K2, N2));  // Inserted
       data.insert(DataNDC::value_type(K1, N1));  // Inserted
       data.insert(DataNDC::value_type(K11, N1)); // Duplicate hash. Inserted
-      data.insert(DataNDC::value_type(K1, N3));  // Duplicate key.  Not inserted
+      ETL_OR_STD::pair<DataNDC::iterator, bool> result = data.insert(DataNDC::value_type(K1, N3));
+      CHECK_FALSE(result.second);
+      CHECK(result.first == data.find(K1));
+      CHECK(result.first->second == N1);
 
       CHECK_EQUAL(4U, data.size());
 
