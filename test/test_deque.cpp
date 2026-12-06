@@ -1104,6 +1104,124 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_insert_value_from_self)
+    {
+      const size_t Initial_Size = initial_data_small.size();
+
+      // Start the elements at every place in the buffer, so that some of them wrap around.
+      for (size_t start = 0UL; start <= SIZE; ++start)
+      {
+        for (size_t offset = 0UL; offset <= Initial_Size; ++offset)
+        {
+          for (size_t source = 0UL; source < Initial_Size; ++source)
+          {
+            DataNDC data;
+
+            for (size_t i = 0UL; i < start; ++i)
+            {
+              data.push_back(N999);
+              data.pop_front();
+            }
+
+            for (size_t i = 0UL; i < Initial_Size; ++i)
+            {
+              data.push_back(initial_data_small[i]);
+            }
+
+            Compare_Data compare_data(initial_data_small.begin(), initial_data_small.end());
+            NDC          value = compare_data[source];
+            compare_data.insert(compare_data.begin() + static_cast<ptrdiff_t>(offset), value);
+
+            DataNDC::iterator position = data.insert(data.cbegin() + static_cast<ptrdiff_t>(offset), data[source]);
+
+            CHECK_EQUAL(compare_data.size(), data.size());
+            CHECK(std::equal(compare_data.begin(), compare_data.end(), data.begin()));
+            CHECK_EQUAL(offset, static_cast<size_t>(std::distance(data.begin(), position)));
+          }
+        }
+      }
+    }
+
+    //*************************************************************************
+    TEST(test_insert_rvalue_from_self)
+    {
+      const std::vector<int> initial(int_data1.begin(), int_data1.begin() + 10);
+      const size_t           Initial_Size = initial.size();
+
+      // Start the elements at every place in the buffer, so that some of them wrap around.
+      for (size_t start = 0UL; start <= SIZE; ++start)
+      {
+        for (size_t offset = 0UL; offset <= Initial_Size; ++offset)
+        {
+          for (size_t source = 0UL; source < Initial_Size; ++source)
+          {
+            DataInt data;
+
+            for (size_t i = 0UL; i < start; ++i)
+            {
+              data.push_back(0);
+              data.pop_front();
+            }
+
+            for (size_t i = 0UL; i < Initial_Size; ++i)
+            {
+              data.push_back(initial[i]);
+            }
+
+            std::deque<int> compare_data(initial.begin(), initial.end());
+            int             value = compare_data[source];
+            compare_data.insert(compare_data.begin() + static_cast<ptrdiff_t>(offset), value);
+
+            DataInt::iterator position = data.insert(data.cbegin() + static_cast<ptrdiff_t>(offset), std::move(data[source]));
+
+            CHECK_EQUAL(compare_data.size(), data.size());
+            CHECK(std::equal(compare_data.begin(), compare_data.end(), data.begin()));
+            CHECK_EQUAL(offset, static_cast<size_t>(std::distance(data.begin(), position)));
+          }
+        }
+      }
+    }
+
+    //*************************************************************************
+    TEST(test_emplace_value_from_self)
+    {
+      const size_t Initial_Size = initial_data_small.size();
+
+      // Start the elements at every place in the buffer, so that some of them wrap around.
+      for (size_t start = 0UL; start <= SIZE; ++start)
+      {
+        for (size_t offset = 0UL; offset <= Initial_Size; ++offset)
+        {
+          for (size_t source = 0UL; source < Initial_Size; ++source)
+          {
+            DataNDC data;
+
+            for (size_t i = 0UL; i < start; ++i)
+            {
+              data.push_back(N999);
+              data.pop_front();
+            }
+
+            for (size_t i = 0UL; i < Initial_Size; ++i)
+            {
+              data.push_back(initial_data_small[i]);
+            }
+
+            Compare_Data compare_data(initial_data_small.begin(), initial_data_small.end());
+            NDC          value = compare_data[source];
+            compare_data.insert(compare_data.begin() + static_cast<ptrdiff_t>(offset), value);
+
+            DataNDC::iterator position = data.emplace(data.cbegin() + static_cast<ptrdiff_t>(offset), data[source].value);
+
+            CHECK_EQUAL(compare_data.size(), data.size());
+            CHECK(std::equal(compare_data.begin(), compare_data.end(), data.begin()));
+            CHECK_EQUAL(offset, static_cast<size_t>(std::distance(data.begin(), position)));
+          }
+        }
+      }
+    }
+
+    //*************************************************************************
     TEST(test_emplace_default)
     {
       const int Initial = 1;
