@@ -867,7 +867,7 @@ namespace etl
         long double scaled   = accumulator.value();
 
         // A zero mantissa stays zero, even when 10^exponent overflows.
-        if (scaled != 0)
+        if (!etl::is_zero(scaled))
         {
           if ((exponent >= etl::numeric_limits<double>::min_exponent10) && (exponent <= etl::numeric_limits<double>::max_exponent10))
           {
