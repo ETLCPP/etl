@@ -239,7 +239,11 @@ namespace etl
       //***************************************************
       friend difference_type operator-(const iterator& lhs, const iterator& rhs)
       {
-        return lhs.ptr - rhs.ptr;
+        if (lhs.element_size == 0)
+        {
+          return 0;
+        }
+        return (reinterpret_cast<const char*>(lhs.ptr) - reinterpret_cast<const char*>(rhs.ptr)) / difference_type(lhs.element_size);
       }
 
     private:
