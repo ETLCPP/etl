@@ -2358,9 +2358,9 @@ namespace etl
   {
   public:
 
-    typedef T  element_type;
-    typedef T* pointer;
-    typedef T& reference;
+    typedef T                                           element_type;
+    typedef T*                                          pointer;
+    typedef typename etl::add_lvalue_reference<T>::type reference;
 
     //*********************************
     ETL_CONSTEXPR unique_ptr() ETL_NOEXCEPT
@@ -2781,7 +2781,7 @@ namespace etl
   template <typename T1, typename TD1, typename T2, typename TD2>
   bool operator<(const etl::unique_ptr<T1, TD1>& lhs, const etl::unique_ptr<T2, TD2>& rhs)
   {
-    return reinterpret_cast<char*>(lhs.get()) < reinterpret_cast<char*>(rhs.get());
+    return reinterpret_cast<const volatile char*>(lhs.get()) < reinterpret_cast<const volatile char*>(rhs.get());
   }
 
   //*********************************
