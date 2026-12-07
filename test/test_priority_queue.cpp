@@ -221,6 +221,30 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_assign_range_excess)
+    {
+      int                            n[] = {3, 4, 1, 2, 5};
+      etl::priority_queue<int, SIZE> priority_queue;
+
+      priority_queue.push(7);
+      priority_queue.push(6);
+
+      CHECK_THROW(priority_queue.assign(std::begin(n), std::end(n)), etl::priority_queue_full);
+
+      // The priority queue is left unchanged.
+      CHECK_EQUAL(2U, priority_queue.size());
+      CHECK_EQUAL(7, priority_queue.top());
+    }
+
+    //*************************************************************************
+    TEST(test_constructor_range_excess)
+    {
+      int n[] = {3, 4, 1, 2, 5};
+
+      CHECK_THROW((etl::priority_queue<int, SIZE>(std::begin(n), std::end(n))), etl::priority_queue_full);
+    }
+
+    //*************************************************************************
     TEST(test_empty)
     {
       etl::priority_queue<int, SIZE> priority_queue;

@@ -239,7 +239,11 @@ namespace etl
       //***************************************************
       friend difference_type operator-(const iterator& lhs, const iterator& rhs)
       {
-        return lhs.ptr - rhs.ptr;
+        if (lhs.element_size == 0)
+        {
+          return 0;
+        }
+        return (reinterpret_cast<const char*>(lhs.ptr) - reinterpret_cast<const char*>(rhs.ptr)) / difference_type(lhs.element_size);
       }
 
     private:
@@ -384,11 +388,15 @@ namespace etl
     //*************************************************************************
     /// Copy constructor
     //*************************************************************************
+#if ETL_USING_CPP11
+    ETL_CONSTEXPR poly_span(const poly_span<TBase, Extent>& other) ETL_NOEXCEPT = default;
+#else
     ETL_CONSTEXPR poly_span(const poly_span<TBase, Extent>& other) ETL_NOEXCEPT
       : pbegin(other.pbegin)
       , element_size(other.element_size)
     {
     }
+#endif
 
     //*************************************************************************
     /// Copy constructor
@@ -491,12 +499,16 @@ namespace etl
     //*************************************************************************
     /// Assign from a poly_span.
     //*************************************************************************
+#if ETL_USING_CPP11
+    ETL_CONSTEXPR14 poly_span& operator=(const poly_span& other) ETL_NOEXCEPT = default;
+#else
     ETL_CONSTEXPR14 poly_span& operator=(const poly_span& other) ETL_NOEXCEPT
     {
       pbegin       = other.pbegin;
       element_size = other.element_size;
       return *this;
     }
+#endif
 
     //*************************************************************************
     /// Assign from a poly_span.
@@ -764,12 +776,16 @@ namespace etl
     //*************************************************************************
     /// Copy constructor
     //*************************************************************************
+#if ETL_USING_CPP11
+    ETL_CONSTEXPR poly_span(const poly_span<TBase, etl::dynamic_extent>& other) ETL_NOEXCEPT = default;
+#else
     ETL_CONSTEXPR poly_span(const poly_span<TBase, etl::dynamic_extent>& other) ETL_NOEXCEPT
       : pbegin(other.pbegin)
       , element_size(other.element_size)
       , span_extent(other.span_extent)
     {
     }
+#endif
 
     //*************************************************************************
     /// Copy constructor
@@ -873,6 +889,9 @@ namespace etl
     //*************************************************************************
     /// Assign from a poly_span.
     //*************************************************************************
+#if ETL_USING_CPP11
+    ETL_CONSTEXPR14 poly_span& operator=(const poly_span& other) ETL_NOEXCEPT = default;
+#else
     ETL_CONSTEXPR14 poly_span& operator=(const poly_span& other) ETL_NOEXCEPT
     {
       pbegin       = other.pbegin;
@@ -880,6 +899,7 @@ namespace etl
       span_extent  = other.span_extent;
       return *this;
     }
+#endif
 
     //*************************************************************************
     /// Assign from a poly_span.
@@ -1062,6 +1082,15 @@ namespace etl
                                                      reinterpret_cast<const uint8_t*>(view.data() + view.size()));
     }
   };
+#endif
+
+#if ETL_USING_CPP11
+  #if ETL_NOT_USING_STL && !ETL_USING_BUILTIN_IS_TRIVIALLY_COPYABLE
+  template <typename TBase, size_t Extent>
+  struct is_trivially_copyable<etl::poly_span<TBase, Extent>> : etl::true_type
+  {
+  };
+  #endif
 #endif
 } // namespace etl
 

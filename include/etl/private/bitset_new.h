@@ -46,6 +46,7 @@ SOFTWARE.
 #include "../span.h"
 #include "../static_assert.h"
 #include "../string.h"
+#include "../type_traits.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -1801,11 +1802,15 @@ namespace etl
     //*************************************************************************
     /// Copy constructor.
     //*************************************************************************
+#if ETL_USING_CPP11
+    bitset(const bitset<Active_Bits, TElement>& other) ETL_NOEXCEPT = default;
+#else
     ETL_CONSTEXPR14 bitset(const bitset<Active_Bits, TElement>& other) ETL_NOEXCEPT
       : buffer()
     {
       implementation::operator_assignment(buffer, other.buffer, Number_Of_Elements);
     }
+#endif
 
     //*************************************************************************
     /// Construct from a value.
@@ -1860,12 +1865,16 @@ namespace etl
     //*************************************************************************
     /// Assignment operator.
     //*************************************************************************
+#if ETL_USING_CPP11
+    bitset& operator=(const bitset<Active_Bits, TElement>& other) ETL_NOEXCEPT = default;
+#else
     ETL_CONSTEXPR14 bitset& operator=(const bitset<Active_Bits, TElement>& other) ETL_NOEXCEPT
     {
       implementation::operator_assignment(buffer, other.buffer, Number_Of_Elements);
 
       return *this;
     }
+#endif
 
     //*************************************************************************
     /// Set all of the bits.
@@ -3687,6 +3696,14 @@ namespace etl
     return !(lhs == rhs);
   }
 
+#if ETL_USING_CPP11
+  #if ETL_NOT_USING_STL && !ETL_USING_BUILTIN_IS_TRIVIALLY_COPYABLE
+  template <size_t Active_Bits, typename TElement>
+  struct is_trivially_copyable<etl::bitset<Active_Bits, TElement>> : etl::true_type
+  {
+  };
+  #endif
+#endif
 } // namespace etl
 
 #include "minmax_pop.h"
