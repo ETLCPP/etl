@@ -685,19 +685,21 @@ namespace etl
     //*********************************************************************
     void assign(const etl::ibasic_string<T>& other, size_type subposition, size_type sublength)
     {
+      const size_type source_size = other.size();
+
+      ETL_ASSERT_OR_RETURN(subposition <= source_size, ETL_ERROR(string_out_of_bounds));
+
+      sublength = etl::min(sublength, source_size - subposition);
+
+      const bool truncated = other.is_truncated();
+      const bool secure    = other.is_secure();
+
       if (&other != this)
       {
         clear();
-
-        if (sublength == npos)
-        {
-          sublength = other.size() - subposition;
-        }
-
-        ETL_ASSERT(subposition <= other.size(), ETL_ERROR(string_out_of_bounds));
-
-        append_impl(begin(), other.begin() + subposition, other.begin() + subposition + sublength, other.is_truncated(), other.is_secure());
       }
+
+      append_impl(begin(), other.begin() + subposition, other.begin() + subposition + sublength, truncated, secure);
     }
 
     //*********************************************************************
@@ -833,14 +835,16 @@ namespace etl
     //*********************************************************************
     ibasic_string& append(const ibasic_string& str, size_type subposition, size_type sublength = npos)
     {
-      if (sublength == npos)
-      {
-        sublength = str.size() - subposition;
-      }
+      const size_type source_size = str.size();
 
-      ETL_ASSERT(subposition <= str.size(), ETL_ERROR(string_out_of_bounds));
+      ETL_ASSERT_OR_RETURN_VALUE(subposition <= source_size, ETL_ERROR(string_out_of_bounds), *this);
 
-      append_impl(end(), str.begin() + subposition, str.begin() + subposition + sublength, str.is_truncated(), str.is_secure());
+      sublength = etl::min(sublength, source_size - subposition);
+
+      const bool truncated = str.is_truncated();
+      const bool secure    = str.is_secure();
+
+      append_impl(end(), str.begin() + subposition, str.begin() + subposition + sublength, truncated, secure);
 
       return *this;
     }

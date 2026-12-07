@@ -791,6 +791,215 @@ namespace
     }
 
     //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_assign_subrange)
+    {
+      TextBuffer buffer1{0};
+      Text       text(STR("Hello"), buffer1.data(), buffer1.size());
+
+      text.assign(text, 1, 3);
+
+      CHECK_EQUAL(size_t(3), text.size());
+      CHECK_EQUAL(STR('e'), text[0]);
+      CHECK_EQUAL(STR('l'), text[1]);
+      CHECK_EQUAL(STR('l'), text[2]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_assign_subrange_empty)
+    {
+      TextBuffer buffer1{0};
+      Text       zero_length(STR("Hello"), buffer1.data(), buffer1.size());
+      zero_length.assign(zero_length, 2, 0);
+      CHECK(zero_length.empty());
+
+      TextBuffer buffer2{0};
+      Text       at_end(STR("Hello"), buffer2.data(), buffer2.size());
+      at_end.assign(at_end, at_end.size(), 3);
+      CHECK(at_end.empty());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_assign_subrange_out_of_bounds)
+    {
+      TextBuffer buffer1{0};
+      Text       text(STR("Hello"), buffer1.data(), buffer1.size());
+
+      CHECK_THROW(text.assign(text, text.size() + 1, 1), etl::string_out_of_bounds);
+
+      CHECK_EQUAL(size_t(5), text.size());
+      CHECK_EQUAL(STR('H'), text[0]);
+      CHECK_EQUAL(STR('e'), text[1]);
+      CHECK_EQUAL(STR('l'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('o'), text[4]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assign_subrange_out_of_bounds)
+    {
+      TextBuffer buffer1{0};
+      Text       source(STR("Hello"), buffer1.data(), buffer1.size());
+      TextBuffer buffer2{0};
+      Text       text(STR("World"), buffer2.data(), buffer2.size());
+
+      CHECK_THROW(text.assign(source, source.size() + 1, 1), etl::string_out_of_bounds);
+
+      CHECK_EQUAL(size_t(5), text.size());
+      CHECK_EQUAL(STR('W'), text[0]);
+      CHECK_EQUAL(STR('o'), text[1]);
+      CHECK_EQUAL(STR('r'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('d'), text[4]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_assign_subrange_sublength_excess)
+    {
+      TextBuffer buffer1{0};
+      Text       text(STR("Hello"), buffer1.data(), buffer1.size());
+
+      text.assign(text, 2, 100);
+
+      CHECK_EQUAL(size_t(3), text.size());
+      CHECK_EQUAL(STR('l'), text[0]);
+      CHECK_EQUAL(STR('l'), text[1]);
+      CHECK_EQUAL(STR('o'), text[2]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assign_subrange_sublength_excess)
+    {
+      TextBuffer buffer1{0};
+      Text       source(STR("Hello"), buffer1.data(), buffer1.size());
+      TextBuffer buffer2{0};
+      Text       text(buffer2.data(), buffer2.size());
+
+      text.assign(source, 2, 100);
+
+      CHECK_EQUAL(size_t(3), text.size());
+      CHECK_EQUAL(STR('l'), text[0]);
+      CHECK_EQUAL(STR('l'), text[1]);
+      CHECK_EQUAL(STR('o'), text[2]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_append_subrange)
+    {
+      TextBuffer buffer1{0};
+      Text       text(STR("Hello"), buffer1.data(), buffer1.size());
+
+      text.append(text, 1, 3);
+
+      CHECK_EQUAL(size_t(8), text.size());
+      CHECK_EQUAL(STR('H'), text[0]);
+      CHECK_EQUAL(STR('e'), text[1]);
+      CHECK_EQUAL(STR('l'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('o'), text[4]);
+      CHECK_EQUAL(STR('e'), text[5]);
+      CHECK_EQUAL(STR('l'), text[6]);
+      CHECK_EQUAL(STR('l'), text[7]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_append_subrange_empty)
+    {
+      TextBuffer buffer1{0};
+      Text       zero_length(STR("Hello"), buffer1.data(), buffer1.size());
+      zero_length.append(zero_length, 2, 0);
+      CHECK_EQUAL(size_t(5), zero_length.size());
+      CHECK_EQUAL(STR('H'), zero_length[0]);
+      CHECK_EQUAL(STR('e'), zero_length[1]);
+      CHECK_EQUAL(STR('l'), zero_length[2]);
+      CHECK_EQUAL(STR('l'), zero_length[3]);
+      CHECK_EQUAL(STR('o'), zero_length[4]);
+
+      TextBuffer buffer2{0};
+      Text       at_end(STR("Hello"), buffer2.data(), buffer2.size());
+      at_end.append(at_end, at_end.size(), 3);
+      CHECK_EQUAL(size_t(5), at_end.size());
+      CHECK_EQUAL(STR('H'), at_end[0]);
+      CHECK_EQUAL(STR('e'), at_end[1]);
+      CHECK_EQUAL(STR('l'), at_end[2]);
+      CHECK_EQUAL(STR('l'), at_end[3]);
+      CHECK_EQUAL(STR('o'), at_end[4]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_append_subrange_out_of_bounds)
+    {
+      TextBuffer buffer1{0};
+      Text       text(STR("Hello"), buffer1.data(), buffer1.size());
+
+      CHECK_THROW(text.append(text, text.size() + 1, 1), etl::string_out_of_bounds);
+
+      CHECK_EQUAL(size_t(5), text.size());
+      CHECK_EQUAL(STR('H'), text[0]);
+      CHECK_EQUAL(STR('e'), text[1]);
+      CHECK_EQUAL(STR('l'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('o'), text[4]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_append_subrange_out_of_bounds)
+    {
+      TextBuffer buffer1{0};
+      Text       source(STR("Hello"), buffer1.data(), buffer1.size());
+      TextBuffer buffer2{0};
+      Text       text(STR("World"), buffer2.data(), buffer2.size());
+
+      CHECK_THROW(text.append(source, source.size() + 1, 1), etl::string_out_of_bounds);
+
+      CHECK_EQUAL(size_t(5), text.size());
+      CHECK_EQUAL(STR('W'), text[0]);
+      CHECK_EQUAL(STR('o'), text[1]);
+      CHECK_EQUAL(STR('r'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('d'), text[4]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_append_subrange_sublength_excess)
+    {
+      TextBuffer buffer1{0};
+      Text       text(STR("Hello"), buffer1.data(), buffer1.size());
+
+      text.append(text, 2, 100);
+
+      CHECK_EQUAL(size_t(8), text.size());
+      CHECK_EQUAL(STR('H'), text[0]);
+      CHECK_EQUAL(STR('e'), text[1]);
+      CHECK_EQUAL(STR('l'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('o'), text[4]);
+      CHECK_EQUAL(STR('l'), text[5]);
+      CHECK_EQUAL(STR('l'), text[6]);
+      CHECK_EQUAL(STR('o'), text[7]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_append_subrange_sublength_excess)
+    {
+      TextBuffer buffer1{0};
+      Text       source(STR("Hello"), buffer1.data(), buffer1.size());
+      TextBuffer buffer2{0};
+      Text       text(STR("World"), buffer2.data(), buffer2.size());
+
+      text.append(source, 2, 100);
+
+      CHECK_EQUAL(size_t(8), text.size());
+      CHECK_EQUAL(STR('W'), text[0]);
+      CHECK_EQUAL(STR('o'), text[1]);
+      CHECK_EQUAL(STR('r'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('d'), text[4]);
+      CHECK_EQUAL(STR('l'), text[5]);
+      CHECK_EQUAL(STR('l'), text[6]);
+      CHECK_EQUAL(STR('o'), text[7]);
+    }
+
+    //*************************************************************************
     TEST_FIXTURE(SetupFixture, test_self_assignment_excess)
     {
       TextBuffer buffer{0};
