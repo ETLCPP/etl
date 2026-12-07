@@ -1480,6 +1480,11 @@ namespace etl
     //*********************************************************************
     size_type find(T c, size_type position = 0) const
     {
+      if (position >= size())
+      {
+        return npos;
+      }
+
       const_iterator i = etl::find(begin() + position, end(), c);
 
       if (i != end())
@@ -1508,7 +1513,7 @@ namespace etl
     ///\param pos  The position to start searching from.
     //*********************************************************************
     template <typename TOtherTraits>
-    size_type rfind(const etl::basic_string_view<T, TOtherTraits>& view, size_type pos = 0) const
+    size_type rfind(const etl::basic_string_view<T, TOtherTraits>& view, size_type pos = npos) const
     {
       return rfind_impl(view.rbegin(), view.rend(), view.size(), pos);
     }
@@ -1548,12 +1553,8 @@ namespace etl
     //*********************************************************************
     size_type rfind(T c, size_type position = npos) const
     {
-      if (position >= size())
-      {
-        position = size();
-      }
-
-      position = size() - position;
+      // Reverse offset of the first character to check, which is 'position' itself.
+      position = (position >= size()) ? 0 : (size() - position - 1);
 
       const_reverse_iterator i = etl::find(rbegin() + static_cast<difference_type>(position), rend(), c);
 
@@ -1814,11 +1815,12 @@ namespace etl
 
     //*********************************************************************
     /// Replace characters from 'first'  'last' with pointed to literal string.
+    /// The length is that of the null terminated text, limited to the array size.
     //*********************************************************************
     template <size_t Size>
     ibasic_string& replace(const_iterator first, const_iterator last, const value_type (&literal)[Size])
     {
-      return replace_impl(first, last, literal, Size, false);
+      return replace_impl(first, last, literal, etl::strlen(literal, Size), false);
     }
 
     //*********************************************************************
@@ -1928,6 +1930,11 @@ namespace etl
     template <typename TOtherTraits>
     int compare(size_type position, size_type length_, const etl::basic_string_view<T, TOtherTraits>& view) const
     {
+      ETL_ASSERT(position <= size(), ETL_ERROR(string_out_of_bounds));
+
+      // Limit the length.
+      length_ = etl::min(length_, size() - position);
+
       return compare(p_buffer + position, p_buffer + position + length_, view.data(), view.data() + view.size());
     }
 
@@ -1977,6 +1984,11 @@ namespace etl
     //*************************************************************************
     int compare(size_type position, size_type length_, const_pointer s) const
     {
+      ETL_ASSERT(position <= size(), ETL_ERROR(string_out_of_bounds));
+
+      // Limit the length.
+      length_ = etl::min(length_, size() - position);
+
       return compare(p_buffer + position, p_buffer + position + length_, s, s + etl::strlen(s));
     }
 
@@ -1985,6 +1997,11 @@ namespace etl
     //*************************************************************************
     int compare(size_type position, size_type length_, const_pointer s, size_type n) const
     {
+      ETL_ASSERT(position <= size(), ETL_ERROR(string_out_of_bounds));
+
+      // Limit the length.
+      length_ = etl::min(length_, size() - position);
+
       return compare(p_buffer + position, p_buffer + position + length_, s, s + n);
     }
 
@@ -2576,7 +2593,10 @@ namespace etl
       {
         // Shrink: overwrite then shift tail left.
         // Copy new data.
-        etl::mem_copy(s, insert_length, &p_buffer[remove_index]);
+        if (insert_length > 0)
+        {
+          etl::mem_copy(s, insert_length, &p_buffer[remove_index]);
+        }
 
         // Move tail left.
         etl::mem_move(&p_buffer[tail_index], tail_length, &p_buffer[remove_index + insert_length]);
@@ -2729,7 +2749,7 @@ namespace etl
                                iterator>::type
       copy_characters(TIterator1 from, size_t n, iterator to)
     {
-#include "etl/private/diagnostic_stringop_overflow_push.h"
+#include "private/diagnostic_stringop_overflow_push.h"
       size_t count = 0;
 
       while (count != n)
@@ -2738,7 +2758,7 @@ namespace etl
         ++count;
       }
 
-#include "etl/private/diagnostic_pop.h"
+#include "private/diagnostic_pop.h"
       return to;
     }
 
@@ -2811,9 +2831,13 @@ namespace etl
 
 #if ETL_IS_DEBUG_BUILD
       ETL_ASSERT(start <= CAPACITY, ETL_ERROR(string_iterator));
+      ETL_ASSERT(src != ETL_NULLPTR || count == 0, ETL_ERROR(string_iterator));
 #endif
 
-      etl::mem_move(src, count, position);
+      if (count > 0)
+      {
+        etl::mem_move(src, count, position);
+      }
 
       current_size           = start + count;
       p_buffer[current_size] = 0;
@@ -2855,9 +2879,14 @@ namespace etl
     template <typename TIterator>
     size_type find_impl(TIterator first, TIterator last, size_type sz, size_type pos = 0) const
     {
-      if ((pos + sz) > size())
+      if ((pos > size()) || (sz > (size() - pos)))
       {
         return npos;
+      }
+
+      if (sz == 0)
+      {
+        return pos;
       }
 
       const_iterator iposition = etl::search(begin() + pos, end(), first, last);
@@ -2883,12 +2912,18 @@ namespace etl
         return npos;
       }
 
-      if (pos >= size())
+      if (pos > (size() - sz))
       {
-        pos = size();
+        pos = size() - sz;
       }
 
-      pos = size() - pos;
+      if (sz == 0)
+      {
+        return pos;
+      }
+
+      // Reverse offset of the last character of a match starting at 'pos'.
+      pos = size() - (pos + sz);
 
       const_reverse_iterator iposition = etl::search(rbegin() + static_cast<difference_type>(pos), rend(), rfirst, rlast);
 
