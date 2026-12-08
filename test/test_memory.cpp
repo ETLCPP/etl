@@ -1050,6 +1050,42 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_unique_ptr_void)
+    {
+      struct Deleter
+      {
+        int count = 0;
+
+        void operator()(void* p)
+        {
+          ++count;
+          delete static_cast<int*>(p);
+        }
+      };
+
+      CHECK((std::is_same<void, etl::unique_ptr<void, Deleter&>::reference>::value));
+      CHECK((std::is_same<void*, etl::unique_ptr<void, Deleter&>::pointer>::value));
+
+      Deleter d;
+
+      {
+        int*                            p = new int(1);
+        etl::unique_ptr<void, Deleter&> up1(p, d);
+        etl::unique_ptr<void, Deleter&> up2(std::move(up1));
+
+        CHECK(!bool(up1));
+        CHECK(bool(up2));
+        CHECK(up2.get() == p);
+        CHECK_EQUAL(1, *static_cast<int*>(up2.get()));
+
+        up2.reset(new int(2));
+        CHECK_EQUAL(1, d.count);
+      }
+
+      CHECK_EQUAL(2, d.count);
+    }
+
+    //*************************************************************************
     TEST(test_unique_ptr_release)
     {
       auto                 buffer = new int;
@@ -1193,6 +1229,34 @@ namespace
       CHECK(!(up1 >= up3));
       CHECK(up2 >= up1);
       CHECK(up3 >= up1);
+    }
+
+    //*************************************************************************
+    TEST(test_unique_ptr_const_comparison_tests)
+    {
+      const int* p1 = (const int*)1U;
+      const int* p2 = (const int*)2U;
+
+      etl::unique_ptr<const int, NoDelete<const int>> up1(p1);
+      etl::unique_ptr<const int, NoDelete<const int>> up2(p1);
+      etl::unique_ptr<const int, NoDelete<const int>> up3(p2);
+      etl::unique_ptr<int, NoDelete<int>>             up4((int*)2U);
+
+      CHECK(up1 == up2);
+      CHECK(up1 != up3);
+      CHECK(!(up1 < up2));
+      CHECK(up1 < up3);
+      CHECK(up1 <= up2);
+      CHECK(!(up3 <= up1));
+      CHECK(up3 > up1);
+      CHECK(!(up1 > up2));
+      CHECK(up2 >= up1);
+      CHECK(!(up1 >= up3));
+
+      // Mixed const and non-const element types.
+      CHECK(up3 == up4);
+      CHECK(up1 < up4);
+      CHECK(up4 > up1);
     }
 
     //*************************************************************************
