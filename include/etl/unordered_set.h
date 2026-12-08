@@ -750,6 +750,10 @@ namespace etl
           result.first  = iterator(pbuckets + number_of_buckets, pbucket, inode_previous);
           result.second = true;
         }
+        else
+        {
+          result.first = iterator(pbuckets + number_of_buckets, pbucket, inode);
+        }
       }
 
       return result;
@@ -840,6 +844,10 @@ namespace etl
           result.first  = iterator(pbuckets + number_of_buckets, pbucket, inode_previous);
           result.second = true;
         }
+        else
+        {
+          result.first = iterator(pbuckets + number_of_buckets, pbucket, inode);
+        }
       }
 
       return result;
@@ -929,6 +937,10 @@ namespace etl
 
           result.first  = iterator(pbuckets + number_of_buckets, pbucket, inode_previous);
           result.second = true;
+        }
+        else
+        {
+          result.first = iterator(pbuckets + number_of_buckets, pbucket, inode);
         }
       }
 

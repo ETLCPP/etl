@@ -688,19 +688,21 @@ namespace etl
     //*********************************************************************
     void assign(const etl::ibasic_string<T>& other, size_type subposition, size_type sublength)
     {
+      const size_type source_size = other.size();
+
+      ETL_ASSERT_OR_RETURN(subposition <= source_size, ETL_ERROR(string_out_of_bounds));
+
+      sublength = etl::min(sublength, source_size - subposition);
+
+      const bool truncated = other.is_truncated();
+      const bool secure    = other.is_secure();
+
       if (&other != this)
       {
         clear();
-
-        if (sublength == npos)
-        {
-          sublength = other.size() - subposition;
-        }
-
-        ETL_ASSERT(subposition <= other.size(), ETL_ERROR(string_out_of_bounds));
-
-        append_impl(begin(), other.begin() + subposition, other.begin() + subposition + sublength, other.is_truncated(), other.is_secure());
       }
+
+      append_impl(begin(), other.begin() + subposition, other.begin() + subposition + sublength, truncated, secure);
     }
 
     //*********************************************************************
@@ -836,12 +838,14 @@ namespace etl
     //*********************************************************************
     ibasic_string& append(const ibasic_string& str, size_type subposition, size_type sublength = npos)
     {
-      if (sublength == npos)
-      {
-        sublength = str.size() - subposition;
-      }
+      const size_type source_size = str.size();
 
-      ETL_ASSERT(subposition <= str.size(), ETL_ERROR(string_out_of_bounds));
+      ETL_ASSERT_OR_RETURN_VALUE(subposition <= source_size, ETL_ERROR(string_out_of_bounds), *this);
+
+      sublength = etl::min(sublength, source_size - subposition);
+
+      const bool truncated = str.is_truncated();
+      const bool secure    = str.is_secure();
 
       append_impl(end(), str.begin() + subposition, str.begin() + subposition + sublength, str.is_truncated() || is_truncated(), str.is_secure());
 
@@ -1814,11 +1818,12 @@ namespace etl
 
     //*********************************************************************
     /// Replace characters from 'first'  'last' with pointed to literal string.
+    /// The length is that of the null terminated text, limited to the array size.
     //*********************************************************************
     template <size_t Size>
     ibasic_string& replace(const_iterator first, const_iterator last, const value_type (&literal)[Size])
     {
-      return replace_impl(first, last, literal, Size, false);
+      return replace_impl(first, last, literal, etl::strlen(literal, Size), false);
     }
 
     //*********************************************************************
@@ -2591,7 +2596,10 @@ namespace etl
       {
         // Shrink: overwrite then shift tail left.
         // Copy new data.
-        etl::mem_copy(s, insert_length, &p_buffer[remove_index]);
+        if (insert_length > 0)
+        {
+          etl::mem_copy(s, insert_length, &p_buffer[remove_index]);
+        }
 
         // Move tail left.
         etl::mem_move(&p_buffer[tail_index], tail_length, &p_buffer[remove_index + insert_length]);
@@ -2831,9 +2839,13 @@ namespace etl
 
 #if ETL_IS_DEBUG_BUILD
       ETL_ASSERT(start <= CAPACITY, ETL_ERROR(string_iterator));
+      ETL_ASSERT(src != ETL_NULLPTR || count == 0, ETL_ERROR(string_iterator));
 #endif
 
-      etl::mem_move(src, count, position);
+      if (count > 0)
+      {
+        etl::mem_move(src, count, position);
+      }
 
       current_size           = start + count;
       p_buffer[current_size] = 0;
