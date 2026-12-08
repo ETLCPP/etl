@@ -971,21 +971,18 @@ namespace etl
     {
       ETL_OR_STD::pair<iterator, bool> result(end(), false);
 
+      const key_type& key = key_value_pair.first;
+
       if (full())
       {
-        // An existing key does not require a free node, so inserting it is
-        // not a capacity failure.
-        iterator iter = find(key_value_pair.first);
+        iterator iter = find(key);
         if (iter == end())
         {
           ETL_ASSERT_FAIL(ETL_ERROR(unordered_map_full));
         }
-
         result.first = iter;
         return result;
       }
-
-      const key_type& key = key_value_pair.first;
 
       // Get the hash index.
       size_t index = get_bucket_index(key);
@@ -1046,6 +1043,10 @@ namespace etl
           result.first  = iterator((pbuckets + number_of_buckets), pbucket, inode_previous);
           result.second = true;
         }
+        else
+        {
+          result.first = iterator((pbuckets + number_of_buckets), pbucket, inode);
+        }
       }
 
       return result;
@@ -1062,21 +1063,18 @@ namespace etl
     {
       ETL_OR_STD::pair<iterator, bool> result(end(), false);
 
+      const key_type& key = key_value_pair.first;
+
       if (full())
       {
-        // An existing key does not require a free node, so inserting it is
-        // not a capacity failure.
-        iterator iter = find(key_value_pair.first);
+        iterator iter = find(key);
         if (iter == end())
         {
           ETL_ASSERT_FAIL(ETL_ERROR(unordered_map_full));
         }
-
         result.first = iter;
         return result;
       }
-
-      const key_type& key = key_value_pair.first;
 
       // Get the hash index.
       size_t index = get_bucket_index(key);
@@ -1136,6 +1134,10 @@ namespace etl
 
           result.first  = iterator((pbuckets + number_of_buckets), pbucket, inode_previous);
           result.second = true;
+        }
+        else
+        {
+          result.first = iterator((pbuckets + number_of_buckets), pbucket, inode);
         }
       }
 
