@@ -844,9 +844,6 @@ namespace etl
 
       sublength = etl::min(sublength, source_size - subposition);
 
-      const bool truncated = str.is_truncated();
-      const bool secure    = str.is_secure();
-
       append_impl(end(), str.begin() + subposition, str.begin() + subposition + sublength, str.is_truncated() || is_truncated(), str.is_secure());
 
       return *this;
