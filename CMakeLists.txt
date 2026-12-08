@@ -54,6 +54,9 @@ else()
     set(ETL_INSTALL_INCLUDEDIR include)
 endif()
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/generate_headers.cmake")
+etl_generate_headers()
+
 target_include_directories(${PROJECT_NAME} ${INCLUDE_SPECIFIER} INTERFACE
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:${ETL_INSTALL_INCLUDEDIR}>
