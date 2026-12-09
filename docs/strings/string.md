@@ -105,7 +105,7 @@ A string may become marked as truncated if it is assigned characters or construc
 
 The truncation flag is cleared if the string is assigned from a string that does not exceed the capacity or a non-truncated string. It can also be forcibly cleared by calling `clear_truncated()`.  
 
-If  it is required that truncation be an error then define `ETL_STRING_TRUNCATION_IS_ERROR`.
+If it is required that truncation be an error then define `ETL_ENABLE_ERROR_ON_STRING_TRUNCATION`.
 
 ---
 
@@ -126,7 +126,7 @@ Clears the internal truncated flag.
 ---
 
 **Example**  
-Assuming `ETL_STRING_TRUNCATION_IS_ERROR` is not defined.  
+Assuming `ETL_ENABLE_ERROR_ON_STRING_TRUNCATION` is not defined.  
 
 ```cpp
 etl::string<11> text1 = "Hello";     // Not truncated.

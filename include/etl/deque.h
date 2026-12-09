@@ -998,8 +998,13 @@ namespace etl
       }
       else
       {
+        // value may refer to an element that is about to be moved.
+        const_pointer         p_value      = etl::addressof(value);
+        const difference_type value_index  = element_index(p_value);
+        const difference_type insert_index = etl::distance(_begin, position);
+
         // Are we closer to the front?
-        if (etl::distance(_begin, position) < etl::distance(position, _end - 1))
+        if (insert_index < etl::distance(position, _end - 1))
         {
           // Construct the _begin.
           create_element_front(*_begin);
@@ -1007,8 +1012,14 @@ namespace etl
           // Move the values.
           etl::move(_begin + 1, position, _begin);
 
+          // Elements before the insert position have moved one place towards the front.
+          if ((value_index >= 0) && (value_index < insert_index))
+          {
+            p_value = etl::addressof(_begin[value_index]);
+          }
+
           // Write the new value.
-          *--position = value;
+          *--position = *p_value;
         }
         else
         {
@@ -1018,8 +1029,14 @@ namespace etl
           // Move the values.
           etl::move_backward(position, _end - 2, _end - 1);
 
+          // Elements at or after the insert position have moved one place towards the back.
+          if (value_index >= insert_index)
+          {
+            p_value = etl::addressof(_begin[value_index + 1]);
+          }
+
           // Write the new value.
-          *position = value;
+          *position = *p_value;
         }
       }
 
@@ -1052,8 +1069,13 @@ namespace etl
       }
       else
       {
+        // value may refer to an element that is about to be moved.
+        pointer               p_value      = etl::addressof(value);
+        const difference_type value_index  = element_index(p_value);
+        const difference_type insert_index = etl::distance(_begin, position);
+
         // Are we closer to the front?
-        if (etl::distance(_begin, position) < etl::distance(position, _end - 1))
+        if (insert_index < etl::distance(position, _end - 1))
         {
           // Construct the _begin.
           create_element_front(etl::move(*_begin));
@@ -1061,8 +1083,14 @@ namespace etl
           // Move the values.
           etl::move(_begin + 1, position, _begin);
 
+          // Elements before the insert position have moved one place towards the front.
+          if ((value_index >= 0) && (value_index < insert_index))
+          {
+            p_value = etl::addressof(_begin[value_index]);
+          }
+
           // Write the new value.
-          *--position = etl::move(value);
+          *--position = etl::move(*p_value);
         }
         else
         {
@@ -1072,8 +1100,14 @@ namespace etl
           // Move the values.
           etl::move_backward(position, _end - 2, _end - 1);
 
+          // Elements at or after the insert position have moved one place towards the back.
+          if (value_index >= insert_index)
+          {
+            p_value = etl::addressof(_begin[value_index + 1]);
+          }
+
           // Write the new value.
-          *position = etl::move(value);
+          *position = etl::move(*p_value);
         }
       }
 
@@ -1095,19 +1129,17 @@ namespace etl
 
       ETL_ASSERT(!full(), ETL_ERROR(deque_full));
 
-      void* p;
-
       if (insert_position == begin())
       {
         --_begin;
-        p = etl::addressof(*_begin);
+        ::new (etl::addressof(*_begin)) T(etl::forward<Args>(args)...);
         ++current_size;
         ETL_INCREMENT_DEBUG_COUNT;
         position = _begin;
       }
       else if (insert_position == end())
       {
-        p = etl::addressof(*_end);
+        ::new (etl::addressof(*_end)) T(etl::forward<Args>(args)...);
         ++_end;
         ++current_size;
         ETL_INCREMENT_DEBUG_COUNT;
@@ -1115,6 +1147,9 @@ namespace etl
       }
       else
       {
+        // args may refer to elements that are about to be moved, so construct the value first.
+        T value(etl::forward<Args>(args)...);
+
         // Are we closer to the front?
         if (etl::distance(_begin, position) < etl::distance(position, _end - 1))
         {
@@ -1125,9 +1160,7 @@ namespace etl
           etl::move(_begin + 1, position, _begin);
 
           // Write the new value.
-          --position;
-          (*position).~T();
-          p = etl::addressof(*position);
+          *--position = etl::move(value);
         }
         else
         {
@@ -1138,12 +1171,9 @@ namespace etl
           etl::move_backward(position, _end - 2, _end - 1);
 
           // Write the new value.
-          (*position).~T();
-          p = etl::addressof(*position);
+          *position = etl::move(value);
         }
       }
-
-      ::new (p) T(etl::forward<Args>(args)...);
 
       return position;
     }
@@ -1163,19 +1193,17 @@ namespace etl
 
       ETL_ASSERT(!full(), ETL_ERROR(deque_full));
 
-      void* p;
-
       if (insert_position == begin())
       {
         --_begin;
-        p = etl::addressof(*_begin);
+        ::new (etl::addressof(*_begin)) T(value1);
         ++current_size;
         ETL_INCREMENT_DEBUG_COUNT;
         position = _begin;
       }
       else if (insert_position == end())
       {
-        p = etl::addressof(*_end);
+        ::new (etl::addressof(*_end)) T(value1);
         ++_end;
         ++current_size;
         ETL_INCREMENT_DEBUG_COUNT;
@@ -1183,6 +1211,9 @@ namespace etl
       }
       else
       {
+        // The values may refer to elements that are about to be moved, so construct the value first.
+        T value(value1);
+
         // Are we closer to the front?
         if (etl::distance(_begin, position) < etl::distance(position, _end - 1))
         {
@@ -1193,9 +1224,7 @@ namespace etl
           etl::move(_begin + 1, position, _begin);
 
           // Write the new value.
-          --position;
-          (*position).~T();
-          p = etl::addressof(*position);
+          *--position = value;
         }
         else
         {
@@ -1206,12 +1235,9 @@ namespace etl
           etl::move_backward(position, _end - 2, _end - 1);
 
           // Write the new value.
-          (*position).~T();
-          p = etl::addressof(*position);
+          *position = value;
         }
       }
-
-      ::new (p) T(value1);
 
       return position;
     }
@@ -1229,19 +1255,17 @@ namespace etl
 
       ETL_ASSERT(!full(), ETL_ERROR(deque_full));
 
-      void* p;
-
       if (insert_position == begin())
       {
         --_begin;
-        p = etl::addressof(*_begin);
+        ::new (etl::addressof(*_begin)) T(value1, value2);
         ++current_size;
         ETL_INCREMENT_DEBUG_COUNT;
         position = _begin;
       }
       else if (insert_position == end())
       {
-        p = etl::addressof(*_end);
+        ::new (etl::addressof(*_end)) T(value1, value2);
         ++_end;
         ++current_size;
         ETL_INCREMENT_DEBUG_COUNT;
@@ -1249,6 +1273,9 @@ namespace etl
       }
       else
       {
+        // The values may refer to elements that are about to be moved, so construct the value first.
+        T value(value1, value2);
+
         // Are we closer to the front?
         if (etl::distance(_begin, position) < etl::distance(position, _end - 1))
         {
@@ -1259,9 +1286,7 @@ namespace etl
           etl::move(_begin + 1, position, _begin);
 
           // Write the new value.
-          --position;
-          (*position).~T();
-          p = etl::addressof(*position);
+          *--position = value;
         }
         else
         {
@@ -1272,12 +1297,9 @@ namespace etl
           etl::move_backward(position, _end - 2, _end - 1);
 
           // Write the new value.
-          (*position).~T();
-          p = etl::addressof(*position);
+          *position = value;
         }
       }
-
-      ::new (p) T(value1, value2);
 
       return position;
     }
@@ -1295,19 +1317,17 @@ namespace etl
 
       ETL_ASSERT(!full(), ETL_ERROR(deque_full));
 
-      void* p;
-
       if (insert_position == begin())
       {
         --_begin;
-        p = etl::addressof(*_begin);
+        ::new (etl::addressof(*_begin)) T(value1, value2, value3);
         ++current_size;
         ETL_INCREMENT_DEBUG_COUNT;
         position = _begin;
       }
       else if (insert_position == end())
       {
-        p = etl::addressof(*_end);
+        ::new (etl::addressof(*_end)) T(value1, value2, value3);
         ++_end;
         ++current_size;
         ETL_INCREMENT_DEBUG_COUNT;
@@ -1315,6 +1335,9 @@ namespace etl
       }
       else
       {
+        // The values may refer to elements that are about to be moved, so construct the value first.
+        T value(value1, value2, value3);
+
         // Are we closer to the front?
         if (etl::distance(_begin, position) < etl::distance(position, _end - 1))
         {
@@ -1325,9 +1348,7 @@ namespace etl
           etl::move(_begin + 1, position, _begin);
 
           // Write the new value.
-          --position;
-          (*position).~T();
-          p = etl::addressof(*position);
+          *--position = value;
         }
         else
         {
@@ -1338,12 +1359,9 @@ namespace etl
           etl::move_backward(position, _end - 2, _end - 1);
 
           // Write the new value.
-          (*position).~T();
-          p = etl::addressof(*position);
+          *position = value;
         }
       }
-
-      ::new (p) T(value1, value2, value3);
 
       return position;
     }
@@ -1361,19 +1379,17 @@ namespace etl
 
       ETL_ASSERT(!full(), ETL_ERROR(deque_full));
 
-      void* p;
-
       if (insert_position == begin())
       {
         --_begin;
-        p = etl::addressof(*_begin);
+        ::new (etl::addressof(*_begin)) T(value1, value2, value3, value4);
         ++current_size;
         ETL_INCREMENT_DEBUG_COUNT;
         position = _begin;
       }
       else if (insert_position == end())
       {
-        p = etl::addressof(*_end);
+        ::new (etl::addressof(*_end)) T(value1, value2, value3, value4);
         ++_end;
         ++current_size;
         ETL_INCREMENT_DEBUG_COUNT;
@@ -1381,6 +1397,9 @@ namespace etl
       }
       else
       {
+        // The values may refer to elements that are about to be moved, so construct the value first.
+        T value(value1, value2, value3, value4);
+
         // Are we closer to the front?
         if (etl::distance(_begin, position) < etl::distance(position, _end - 1))
         {
@@ -1391,9 +1410,7 @@ namespace etl
           etl::move(_begin + 1, position, _begin);
 
           // Write the new value.
-          --position;
-          (*position).~T();
-          p = etl::addressof(*position);
+          *--position = value;
         }
         else
         {
@@ -1404,12 +1421,9 @@ namespace etl
           etl::move_backward(position, _end - 2, _end - 1);
 
           // Write the new value.
-          (*position).~T();
-          p = etl::addressof(*position);
+          *position = value;
         }
       }
-
-      ::new (p) T(value1, value2, value3, value4);
 
       return position;
     }
@@ -2173,6 +2187,22 @@ namespace etl
     pointer  p_buffer; /// The buffer for the deque.
 
   private:
+
+    //*********************************************************************
+    /// Returns the index in the deque of the element that p points to, or -1
+    /// if p does not point into the deque's buffer.
+    //*********************************************************************
+    difference_type element_index(const_pointer p) const
+    {
+      if ((p >= p_buffer) && (p < (p_buffer + Buffer_Size)))
+      {
+        difference_type index = (p - p_buffer) - _begin.index;
+
+        return (index < 0) ? index + static_cast<difference_type>(Buffer_Size) : index;
+      }
+
+      return -1;
+    }
 
     //*********************************************************************
     /// Create a new element with a default value at the front.
