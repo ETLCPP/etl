@@ -337,11 +337,9 @@ namespace etl
     template <typename TIterator>
     void assign(TIterator first, TIterator last)
     {
-#if ETL_IS_DEBUG_BUILD
       difference_type d = etl::distance(first, last);
-      ETL_ASSERT(d >= 0, ETL_ERROR(etl::priority_queue_iterator));
-      ETL_ASSERT(static_cast<size_t>(d) <= max_size(), ETL_ERROR(etl::priority_queue_full));
-#endif
+      ETL_ASSERT_OR_RETURN(d >= 0, ETL_ERROR(etl::priority_queue_iterator));
+      ETL_ASSERT_OR_RETURN(static_cast<size_t>(d) <= max_size(), ETL_ERROR(etl::priority_queue_full));
 
       clear();
       container.assign(first, last);
@@ -476,9 +474,9 @@ namespace etl
     //*************************************************************************
     void clone(const ipriority_queue& other)
     {
-#include "etl/private/diagnostic_uninitialized_push.h"
+#include "private/diagnostic_uninitialized_push.h"
       assign(other.container.cbegin(), other.container.cend());
-#include "etl/private/diagnostic_pop.h"
+#include "private/diagnostic_pop.h"
     }
 
 #if ETL_USING_CPP11
