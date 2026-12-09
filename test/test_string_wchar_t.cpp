@@ -358,6 +358,17 @@ namespace
     }
 
     //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_constructor_from_empty_etl_string_view)
+    {
+      View view;
+      Text text(view);
+
+      CHECK(text.empty());
+      CHECK(text.size() == 0U);
+      CHECK_FALSE(text.is_truncated());
+    }
+
+    //*************************************************************************
     TEST_FIXTURE(SetupFixture, test_copy_constructor)
     {
       Text text(initial_text.c_str());
@@ -551,6 +562,197 @@ namespace
     }
 
     //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_assign_subrange)
+    {
+      Text text(STR("Hello"));
+
+      text.assign(text, 1, 3);
+
+      CHECK_EQUAL(size_t(3), text.size());
+      CHECK_EQUAL(STR('e'), text[0]);
+      CHECK_EQUAL(STR('l'), text[1]);
+      CHECK_EQUAL(STR('l'), text[2]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_assign_subrange_empty)
+    {
+      Text zero_length(STR("Hello"));
+      zero_length.assign(zero_length, 2, 0);
+      CHECK(zero_length.empty());
+
+      Text at_end(STR("Hello"));
+      at_end.assign(at_end, at_end.size(), 3);
+      CHECK(at_end.empty());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_assign_subrange_out_of_bounds)
+    {
+      Text text(STR("Hello"));
+
+      CHECK_THROW(text.assign(text, text.size() + 1, 1), etl::string_out_of_bounds);
+
+      CHECK_EQUAL(size_t(5), text.size());
+      CHECK_EQUAL(STR('H'), text[0]);
+      CHECK_EQUAL(STR('e'), text[1]);
+      CHECK_EQUAL(STR('l'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('o'), text[4]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assign_subrange_out_of_bounds)
+    {
+      Text source(STR("Hello"));
+      Text text(STR("World"));
+
+      CHECK_THROW(text.assign(source, source.size() + 1, 1), etl::string_out_of_bounds);
+
+      CHECK_EQUAL(size_t(5), text.size());
+      CHECK_EQUAL(STR('W'), text[0]);
+      CHECK_EQUAL(STR('o'), text[1]);
+      CHECK_EQUAL(STR('r'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('d'), text[4]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_assign_subrange_sublength_excess)
+    {
+      Text text(STR("Hello"));
+
+      text.assign(text, 2, 100);
+
+      CHECK_EQUAL(size_t(3), text.size());
+      CHECK_EQUAL(STR('l'), text[0]);
+      CHECK_EQUAL(STR('l'), text[1]);
+      CHECK_EQUAL(STR('o'), text[2]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assign_subrange_sublength_excess)
+    {
+      Text source(STR("Hello"));
+      Text text;
+
+      text.assign(source, 2, 100);
+
+      CHECK_EQUAL(size_t(3), text.size());
+      CHECK_EQUAL(STR('l'), text[0]);
+      CHECK_EQUAL(STR('l'), text[1]);
+      CHECK_EQUAL(STR('o'), text[2]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_append_subrange)
+    {
+      Text text(STR("Hello"));
+
+      text.append(text, 1, 3);
+
+      CHECK_EQUAL(size_t(8), text.size());
+      CHECK_EQUAL(STR('H'), text[0]);
+      CHECK_EQUAL(STR('e'), text[1]);
+      CHECK_EQUAL(STR('l'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('o'), text[4]);
+      CHECK_EQUAL(STR('e'), text[5]);
+      CHECK_EQUAL(STR('l'), text[6]);
+      CHECK_EQUAL(STR('l'), text[7]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_append_subrange_empty)
+    {
+      Text zero_length(STR("Hello"));
+      zero_length.append(zero_length, 2, 0);
+      CHECK_EQUAL(size_t(5), zero_length.size());
+      CHECK_EQUAL(STR('H'), zero_length[0]);
+      CHECK_EQUAL(STR('e'), zero_length[1]);
+      CHECK_EQUAL(STR('l'), zero_length[2]);
+      CHECK_EQUAL(STR('l'), zero_length[3]);
+      CHECK_EQUAL(STR('o'), zero_length[4]);
+
+      Text at_end(STR("Hello"));
+      at_end.append(at_end, at_end.size(), 3);
+      CHECK_EQUAL(size_t(5), at_end.size());
+      CHECK_EQUAL(STR('H'), at_end[0]);
+      CHECK_EQUAL(STR('e'), at_end[1]);
+      CHECK_EQUAL(STR('l'), at_end[2]);
+      CHECK_EQUAL(STR('l'), at_end[3]);
+      CHECK_EQUAL(STR('o'), at_end[4]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_append_subrange_out_of_bounds)
+    {
+      Text text(STR("Hello"));
+
+      CHECK_THROW(text.append(text, text.size() + 1, 1), etl::string_out_of_bounds);
+
+      CHECK_EQUAL(size_t(5), text.size());
+      CHECK_EQUAL(STR('H'), text[0]);
+      CHECK_EQUAL(STR('e'), text[1]);
+      CHECK_EQUAL(STR('l'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('o'), text[4]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_append_subrange_out_of_bounds)
+    {
+      Text source(STR("Hello"));
+      Text text(STR("World"));
+
+      CHECK_THROW(text.append(source, source.size() + 1, 1), etl::string_out_of_bounds);
+
+      CHECK_EQUAL(size_t(5), text.size());
+      CHECK_EQUAL(STR('W'), text[0]);
+      CHECK_EQUAL(STR('o'), text[1]);
+      CHECK_EQUAL(STR('r'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('d'), text[4]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_self_append_subrange_sublength_excess)
+    {
+      Text text(STR("Hello"));
+
+      text.append(text, 2, 100);
+
+      CHECK_EQUAL(size_t(8), text.size());
+      CHECK_EQUAL(STR('H'), text[0]);
+      CHECK_EQUAL(STR('e'), text[1]);
+      CHECK_EQUAL(STR('l'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('o'), text[4]);
+      CHECK_EQUAL(STR('l'), text[5]);
+      CHECK_EQUAL(STR('l'), text[6]);
+      CHECK_EQUAL(STR('o'), text[7]);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_append_subrange_sublength_excess)
+    {
+      Text source(STR("Hello"));
+      Text text(STR("World"));
+
+      text.append(source, 2, 100);
+
+      CHECK_EQUAL(size_t(8), text.size());
+      CHECK_EQUAL(STR('W'), text[0]);
+      CHECK_EQUAL(STR('o'), text[1]);
+      CHECK_EQUAL(STR('r'), text[2]);
+      CHECK_EQUAL(STR('l'), text[3]);
+      CHECK_EQUAL(STR('d'), text[4]);
+      CHECK_EQUAL(STR('l'), text[5]);
+      CHECK_EQUAL(STR('l'), text[6]);
+      CHECK_EQUAL(STR('o'), text[7]);
+    }
+
+    //*************************************************************************
     TEST_FIXTURE(SetupFixture, test_self_assignment_excess)
     {
       Text text(longer_text.begin(), longer_text.end());
@@ -637,6 +839,18 @@ namespace
 
       bool is_equal = Equal(TextSTD(STR("Hello World")), text);
       CHECK(is_equal);
+      CHECK_FALSE(text.is_truncated());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assignment_from_empty_view)
+    {
+      Text text(initial_text.c_str());
+
+      text = View();
+
+      CHECK(text.empty());
+      CHECK(text.size() == 0U);
       CHECK_FALSE(text.is_truncated());
     }
 
@@ -1127,6 +1341,19 @@ namespace
 
       bool is_equal = Equal(compare_text, text);
       CHECK(is_equal);
+      CHECK_FALSE(text.is_truncated());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assign_empty_view)
+    {
+      Text text(initial_text.c_str());
+      View view;
+
+      text.assign(view);
+
+      CHECK(text.empty());
+      CHECK(text.size() == 0U);
       CHECK_FALSE(text.is_truncated());
     }
 
@@ -1913,6 +2140,33 @@ namespace
     }
 
     //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_append_empty_view)
+    {
+      TextSTD compare_text(short_text.c_str());
+      Text    text(short_text.c_str());
+      View    view;
+
+      // Non-full.
+      compare_text.append(TextSTD());
+      text.append(view);
+
+      bool is_equal = Equal(compare_text, text);
+      CHECK(is_equal);
+      CHECK_FALSE(text.is_truncated());
+
+      // Full.
+      compare_text.assign(initial_text.c_str());
+      text.assign(initial_text.c_str());
+
+      compare_text.append(TextSTD());
+      text.append(view);
+
+      is_equal = Equal(compare_text, text);
+      CHECK(is_equal);
+      CHECK_FALSE(text.is_truncated());
+    }
+
+    //*************************************************************************
     TEST_FIXTURE(SetupFixture, test_append_truncated_string)
     {
       // #include "etl/private/diagnostic_array_bounds_push.h"
@@ -2355,6 +2609,49 @@ namespace
     }
 
     //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_replace_position_length_empty_view)
+    {
+      // Remove some.
+      TextSTD compare_text(initial_text.c_str());
+      Text    text(initial_text.c_str());
+
+      compare_text.replace(2, 4, TextSTD());
+      text.replace(2, 4, View());
+
+      bool is_equal = Equal(compare_text, text);
+      CHECK(is_equal);
+#if ETL_HAS_STRING_TRUNCATION_CHECKS
+      CHECK_FALSE(text.is_truncated());
+#endif
+
+      // Remove nothing.
+      compare_text.assign(initial_text.c_str());
+      text.assign(initial_text.c_str());
+
+      compare_text.replace(2, 0, TextSTD());
+      text.replace(2, 0, View());
+
+      is_equal = Equal(compare_text, text);
+      CHECK(is_equal);
+#if ETL_HAS_STRING_TRUNCATION_CHECKS
+      CHECK_FALSE(text.is_truncated());
+#endif
+
+      // Remove to the end.
+      compare_text.assign(initial_text.c_str());
+      text.assign(initial_text.c_str());
+
+      compare_text.replace(2, TextSTD::npos, TextSTD());
+      text.replace(2, Text::npos, View());
+
+      is_equal = Equal(compare_text, text);
+      CHECK(is_equal);
+#if ETL_HAS_STRING_TRUNCATION_CHECKS
+      CHECK_FALSE(text.is_truncated());
+#endif
+    }
+
+    //*************************************************************************
     TEST_FIXTURE(SetupFixture, test_replace_first_last_string)
     {
       // Non-overflow short text.
@@ -2478,6 +2775,22 @@ namespace
 #if ETL_HAS_STRING_TRUNCATION_CHECKS
       CHECK_TRUE(text.is_truncated());
 #else
+      CHECK_FALSE(text.is_truncated());
+#endif
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_replace_first_last_empty_view)
+    {
+      TextSTD compare_text(initial_text.c_str());
+      Text    text(initial_text.c_str());
+
+      compare_text.replace(compare_text.begin() + 2, compare_text.begin() + 6, TextSTD());
+      text.replace(text.begin() + 2, text.begin() + 6, View());
+
+      bool is_equal = Equal(compare_text, text);
+      CHECK(is_equal);
+#if ETL_HAS_STRING_TRUNCATION_CHECKS
       CHECK_FALSE(text.is_truncated());
 #endif
     }
@@ -2731,6 +3044,22 @@ namespace
     }
 
     //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_replace_position_length_empty_view_subposition_sublength)
+    {
+      TextSTD compare_text(initial_text.c_str());
+      Text    text(initial_text.c_str());
+
+      compare_text.replace(2, 4, TextSTD(), 0, 0);
+      text.replace(2, 4, View(), 0, 0);
+
+      bool is_equal = Equal(compare_text, text);
+      CHECK(is_equal);
+#if ETL_HAS_STRING_TRUNCATION_CHECKS
+      CHECK_FALSE(text.is_truncated());
+#endif
+    }
+
+    //*************************************************************************
     TEST_FIXTURE(SetupFixture, test_replace_position_length_pointer)
     {
       // Non-overflow short text.
@@ -2908,6 +3237,68 @@ namespace
       compare_text.replace(compare_text.begin() + 2, compare_text.begin() + 4, TextSTD(STR("Replace with some text")).c_str());
       compare_text.resize(std::min(compare_text.size(), SIZE));
       text.replace(text.begin() + 2, text.begin() + 4, TextL(STR("Replace with some text")).c_str());
+
+      is_equal = Equal(compare_text, text);
+      CHECK(is_equal);
+#if ETL_HAS_STRING_TRUNCATION_CHECKS
+      CHECK_TRUE(text.is_truncated());
+#else
+      CHECK_FALSE(text.is_truncated());
+#endif
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_replace_first_last_literal)
+    {
+      TextSTD compare_text(short_text.c_str());
+      Text    text(short_text.c_str());
+
+      // Non-overflow short text.
+      compare_text.replace(compare_text.begin() + 2, compare_text.begin() + 4, STR("Replace"));
+      compare_text.resize(std::min(compare_text.size(), SIZE));
+      text.replace(text.begin() + 2, text.begin() + 4, STR("Replace"));
+
+      bool is_equal = Equal(compare_text, text);
+      CHECK(is_equal);
+#if ETL_HAS_STRING_TRUNCATION_CHECKS
+      CHECK_FALSE(text.is_truncated());
+#endif
+
+      // Non-overflow short text, same length.
+      compare_text.assign(short_text.c_str());
+      text.assign(short_text.c_str());
+
+      compare_text.replace(compare_text.begin() + 2, compare_text.begin() + 4, STR("XY"));
+      compare_text.resize(std::min(compare_text.size(), SIZE));
+      text.replace(text.begin() + 2, text.begin() + 4, STR("XY"));
+
+      is_equal = Equal(compare_text, text);
+      CHECK(is_equal);
+#if ETL_HAS_STRING_TRUNCATION_CHECKS
+      CHECK_FALSE(text.is_truncated());
+#endif
+
+      // Non-overflow short text, single character with longer replacement.
+      compare_text.assign(short_text.c_str());
+      text.assign(short_text.c_str());
+
+      compare_text.replace(compare_text.begin(), compare_text.begin() + 1, STR("XY"));
+      compare_text.resize(std::min(compare_text.size(), SIZE));
+      text.replace(text.begin(), text.begin() + 1, STR("XY"));
+
+      is_equal = Equal(compare_text, text);
+      CHECK(is_equal);
+#if ETL_HAS_STRING_TRUNCATION_CHECKS
+      CHECK_FALSE(text.is_truncated());
+#endif
+
+      // Overflow.
+      compare_text.assign(initial_text.c_str());
+      text.assign(initial_text.c_str());
+
+      compare_text.replace(compare_text.begin() + 2, compare_text.begin() + 4, STR("Replace with some text"));
+      compare_text.resize(std::min(compare_text.size(), SIZE));
+      text.replace(text.begin() + 2, text.begin() + 4, STR("Replace with some text"));
 
       is_equal = Equal(compare_text, text);
       CHECK(is_equal);
@@ -4064,6 +4455,11 @@ namespace
       position2 = haystack.rfind(needle_view, haystack.size() - 10);
       CHECK_EQUAL(position1, position2);
 
+      // The default position searches the whole string.
+      position1 = compare_haystack.rfind(compare_needle);
+      position2 = haystack.rfind(needle_view);
+      CHECK_EQUAL(position1, position2);
+
       View pin_view(STR("pin"));
       position2 = haystack.rfind(pin_view);
       CHECK_EQUAL(TextL::npos, position2);
@@ -4319,6 +4715,18 @@ namespace
       compare_result = compare_text.compare(3, 6, TextSTD(STR("ABCDEFG")));
       result         = text.compare(3, 6, View(STR("ABCDEFG")));
       CHECK(compares_agree(compare_result, result));
+
+      // Length past the end.
+      compare_text = STR("xxxABC");
+      text         = STR("xxxABC");
+
+      compare_result = compare_text.compare(3, 6, TextSTD(STR("ABC")));
+      result         = text.compare(3, 6, View(STR("ABC")));
+      CHECK(compares_agree(compare_result, result));
+
+      compare_result = compare_text.compare(3, TextSTD::npos, TextSTD(STR("ABC")));
+      result         = text.compare(3, Text::npos, View(STR("ABC")));
+      CHECK(compares_agree(compare_result, result));
     }
 
     //*************************************************************************
@@ -4459,6 +4867,18 @@ namespace
       compare_result = compare_text.compare(3, 6, STR("ABCDEFG"));
       result         = text.compare(3, 6, STR("ABCDEFG"));
       CHECK(compares_agree(compare_result, result));
+
+      // Length past the end.
+      compare_text = STR("xxxABC");
+      text         = STR("xxxABC");
+
+      compare_result = compare_text.compare(3, 6, STR("ABC"));
+      result         = text.compare(3, 6, STR("ABC"));
+      CHECK(compares_agree(compare_result, result));
+
+      compare_result = compare_text.compare(3, TextSTD::npos, STR("ABC"));
+      result         = text.compare(3, Text::npos, STR("ABC"));
+      CHECK(compares_agree(compare_result, result));
     }
 
     //*************************************************************************
@@ -4493,6 +4913,18 @@ namespace
       // Longer.
       compare_result = compare_text.compare(3, 6, STR("ABCDEFGbb"), 7);
       result         = text.compare(3, 6, STR("ABCDEFGbb"), 7);
+      CHECK(compares_agree(compare_result, result));
+
+      // Length past the end.
+      compare_text = STR("xxxABC");
+      text         = STR("xxxABC");
+
+      compare_result = compare_text.compare(3, 6, STR("ABCbb"), 3);
+      result         = text.compare(3, 6, STR("ABCbb"), 3);
+      CHECK(compares_agree(compare_result, result));
+
+      compare_result = compare_text.compare(3, TextSTD::npos, STR("ABCbb"), 3);
+      result         = text.compare(3, Text::npos, STR("ABCbb"), 3);
       CHECK(compares_agree(compare_result, result));
     }
 
