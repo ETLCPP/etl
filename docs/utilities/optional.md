@@ -4,7 +4,8 @@ title: "optional"
 
 {{< callout type="info">}}
   Header: `optional.h`  
-  Similar to: `std::optional`
+  Similar to: `std::optional`  
+  Trivially copyable: C++11 and later (for fundamental / trivially copyable types)
 {{< /callout >}}
 
 A class where the value is optional.  
@@ -15,7 +16,7 @@ template <typename T>
 etl::optional<T>
 ```
 
-If `_DEBUG` is defined then accesses to invalid data is detected either by throwing (`ETL_THROW_EXCEPTIONS` defined) or calling the error handler.
+Accessing the value of an empty optional through `value()`, `operator*` or `operator->` is reported as `etl::optional_invalid` through the configured error handling, in release builds as well as debug builds, in the same way as `etl::expected`. An exception is thrown if `ETL_THROW_EXCEPTIONS` is defined, and the error handler is called if `ETL_LOG_ERRORS` is defined. If neither is defined, `assert` is used in debug builds and nothing is reported in release builds. If execution continues after the error is reported, `operator->` returns `nullptr`.
 
 ## Template deduction guides
 C++17 and above
@@ -201,7 +202,8 @@ const T* operator->() const
 T* operator->()
 ```
 **Description**  
-Returns a pointer to the contained value.
+Returns a pointer to the contained value.  
+If the optional is empty, `etl::optional_invalid` is reported and, if execution continues, `nullptr` is returned.
 
 ---
 

@@ -32,6 +32,8 @@ SOFTWARE.
 
 #include "etl/iterator.h"
 
+#include <cmath>
+
 #if ETL_USING_CPP11
 
 namespace
@@ -572,12 +574,14 @@ namespace
       if (sizeof(uintptr_t) == 8)
       {
         p = reinterpret_cast<void*>(0x123456789abcdef0ULL);
+        CHECK_EQUAL("0x123456789abcdef0", test_format(s, "{}", p));
         CHECK_EQUAL("0x123456789abcdef0", test_format(s, "{:p}", p));
         CHECK_EQUAL("0X123456789ABCDEF0", test_format(s, "{:P}", p));
       }
       else if (sizeof(uintptr_t) == 4)
       {
         p = reinterpret_cast<void*>(0x1abcdef0ULL);
+        CHECK_EQUAL("0x1abcdef0", test_format(s, "{}", p));
         CHECK_EQUAL("0x1abcdef0", test_format(s, "{:p}", p));
         CHECK_EQUAL("0X1ABCDEF0", test_format(s, "{:P}", p));
       }
