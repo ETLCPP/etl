@@ -455,17 +455,14 @@ namespace etl
       const size_type other_length  = view.size();
       const size_type common_length = etl::min(length, other_length);
 
-      if (common_length != 0)
-      {
-        const int result = TTraits::compare(data(), view.data(), common_length);
+      const int result = TTraits::compare(data(), view.data(), common_length);
 
-        if (result != 0)
-        {
-          return (result < 0) ? -1 : 1;
-        }
+      if (result != 0)
+      {
+        return result;
       }
 
-      return (length == other_length) ? 0 : ((length < other_length) ? -1 : 1);
+      return (length > other_length) - (length < other_length);
     }
 
     ETL_CONSTEXPR14 int compare(size_type position, size_type count, basic_string_view view) const ETL_NOEXCEPT
