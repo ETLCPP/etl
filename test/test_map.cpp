@@ -857,6 +857,31 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_insert_duplicate_when_full)
+    {
+      typedef etl::map<int, int, 1> Data;
+      Data                          data;
+      data.insert(Data::value_type(1, 10));
+
+      const Data::value_type                 duplicate(1, 20);
+      ETL_OR_STD::pair<Data::iterator, bool> result = data.insert(duplicate);
+      CHECK_FALSE(result.second);
+      CHECK(result.first == data.begin());
+      CHECK_EQUAL(10, result.first->second);
+
+      result = data.insert(Data::value_type(1, 30));
+      CHECK_FALSE(result.second);
+      CHECK(result.first == data.begin());
+
+      Data::iterator hint = data.begin();
+      CHECK(data.insert(hint, duplicate) == data.begin());
+      CHECK(data.insert(hint, Data::value_type(1, 50)) == data.begin());
+      CHECK_EQUAL(1U, data.size());
+
+      CHECK_THROW(data.insert(Data::value_type(2, 20)), etl::map_full);
+    }
+
+    //*************************************************************************
     TEST_FIXTURE(SetupFixture, test_emplace_value)
     {
       Compare_Data compare_data;
