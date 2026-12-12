@@ -618,7 +618,8 @@ namespace etl
 
       position = etl::min(position, size() - view.size());
 
-      const_iterator iposition = etl::find_end(begin(), begin() + position + view.size(), view.begin(), view.end(), TTraits::eq);
+      const_iterator search_end = begin() + position + view.size();
+      const_iterator iposition   = etl::find_end(begin(), search_end, view.begin(), view.end(), TTraits::eq);
 
       // find_end returns the end of the searched range when there is no match.
       if ((iposition == search_end) && !view.empty())
