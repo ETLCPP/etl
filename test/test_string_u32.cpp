@@ -2319,6 +2319,37 @@ namespace
     }
 
     //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_append_c_string_nullptr)
+    {
+      const value_t* pnull = ETL_NULLPTR;
+
+      TextSTD compare_text(short_text.c_str());
+      Text    text(short_text.c_str());
+
+      // A null pointer appends nothing.
+      text.append(pnull);
+
+      bool is_equal = Equal(compare_text, text);
+      CHECK(is_equal);
+
+      text += pnull;
+
+      is_equal = Equal(compare_text, text);
+      CHECK(is_equal);
+
+#if ETL_HAS_STRING_TRUNCATION_CHECKS
+      // The truncation flag is unchanged.
+      text.assign(longer_text.c_str());
+      CHECK_TRUE(text.is_truncated());
+
+      text.append(pnull);
+
+      CHECK_EQUAL(SIZE, text.size());
+      CHECK_TRUE(text.is_truncated());
+#endif
+    }
+
+    //*************************************************************************
     TEST_FIXTURE(SetupFixture, test_append_n_c)
     {
       // Non-overflow.
