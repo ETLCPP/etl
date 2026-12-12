@@ -294,19 +294,6 @@ namespace etl
     }
 
     //*************************************************************************
-    /// Copy constructor
-    //*************************************************************************
-#if ETL_USING_CPP11
-    ETL_CONSTEXPR array_view(const array_view& other) ETL_NOEXCEPT = default;
-#else
-    ETL_CONSTEXPR array_view(const array_view& other) ETL_NOEXCEPT
-      : mbegin(other.mbegin)
-      , mend(other.mend)
-    {
-    }
-#endif
-
-    //*************************************************************************
     /// Returns a reference to the first element.
     /// If asserts or exceptions are enabled, throws an etl::array_view_empty if
     /// the view is empty.
@@ -485,20 +472,6 @@ namespace etl
     {
       return size();
     }
-
-    //*************************************************************************
-    /// Assign from a view.
-    //*************************************************************************
-#if ETL_USING_CPP11
-    ETL_CONSTEXPR14 array_view& operator=(const array_view& other) ETL_NOEXCEPT = default;
-#else
-    array_view& operator=(const array_view& other) ETL_NOEXCEPT
-    {
-      mbegin = other.mbegin;
-      mend   = other.mend;
-      return *this;
-    }
-#endif
 
     //*************************************************************************
     /// Assign from iterators

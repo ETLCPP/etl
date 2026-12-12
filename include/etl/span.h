@@ -389,19 +389,6 @@ namespace etl
 
     //*************************************************************************
     /// Copy constructor
-    /// Defaulted for C++11 and above, so that span is trivially copyable.
-    //*************************************************************************
-#if ETL_USING_CPP11
-    ETL_CONSTEXPR span(const span& other) ETL_NOEXCEPT = default;
-#else
-    ETL_CONSTEXPR span(const span& other) ETL_NOEXCEPT
-      : pbegin(other.pbegin)
-    {
-    }
-#endif
-
-    //*************************************************************************
-    /// Copy constructor
     /// From fixed extent span.
     //*************************************************************************
     template <typename U, size_t Size>
@@ -587,20 +574,6 @@ namespace etl
     {
       return size();
     }
-
-    //*************************************************************************
-    /// Assign from a span.
-    /// Defaulted for C++11 and above, so that span is trivially copyable.
-    //*************************************************************************
-#if ETL_USING_CPP11
-    ETL_CONSTEXPR14 span& operator=(const span& other) ETL_NOEXCEPT = default;
-#else
-    ETL_CONSTEXPR14 span& operator=(const span& other) ETL_NOEXCEPT
-    {
-      pbegin = other.pbegin;
-      return *this;
-    }
-#endif
 
     //*************************************************************************
     /// Returns a reference to the value at index 'i'.
@@ -991,20 +964,6 @@ namespace etl
 
     //*************************************************************************
     /// Copy constructor
-    /// Defaulted for C++11 and above, so that span is trivially copyable.
-    //*************************************************************************
-#if ETL_USING_CPP11
-    ETL_CONSTEXPR span(const span& other) ETL_NOEXCEPT = default;
-#else
-    ETL_CONSTEXPR span(const span& other) ETL_NOEXCEPT
-      : pbegin(other.pbegin)
-      , pend(other.pend)
-    {
-    }
-#endif
-
-    //*************************************************************************
-    /// Copy constructor
     //*************************************************************************
     template <typename U, size_t Size>
     ETL_CONSTEXPR span(const etl::span<U, Size>& other) ETL_NOEXCEPT
@@ -1160,21 +1119,6 @@ namespace etl
     {
       return size();
     }
-
-    //*************************************************************************
-    /// Assign from a span.
-    /// Defaulted for C++11 and above, so that span is trivially copyable.
-    //*************************************************************************
-#if ETL_USING_CPP11
-    ETL_CONSTEXPR14 span& operator=(const span& other) ETL_NOEXCEPT = default;
-#else
-    ETL_CONSTEXPR14 span& operator=(const span& other) ETL_NOEXCEPT
-    {
-      pbegin = other.pbegin;
-      pend   = other.pend;
-      return *this;
-    }
-#endif
 
     //*************************************************************************
     /// Returns a reference to the value at index 'i'.
