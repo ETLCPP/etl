@@ -765,18 +765,6 @@ namespace etl
     //*************************************************************************
     /// Copy constructor
     //*************************************************************************
-#if ETL_USING_CPP11
-    ETL_CONSTEXPR14 unaligned_type(const unaligned_type&) ETL_NOEXCEPT = default;
-#else
-    ETL_CONSTEXPR14 unaligned_type(const unaligned_type<T, Endian>& other)
-    {
-      unaligned_copy::copy_store_to_store(other.data(), Endian, this->storage);
-    }
-#endif
-
-    //*************************************************************************
-    /// Copy constructor
-    //*************************************************************************
     template <int Endian_Other>
     ETL_CONSTEXPR14 unaligned_type(const unaligned_type<T, Endian_Other>& other)
     {
@@ -792,20 +780,6 @@ namespace etl
 
       return *this;
     }
-
-    //*************************************************************************
-    /// Assignment operator.
-    //*************************************************************************
-#if ETL_USING_CPP11
-    ETL_CONSTEXPR14 unaligned_type& operator=(const unaligned_type&) ETL_NOEXCEPT = default;
-#else
-    ETL_CONSTEXPR14 unaligned_type& operator=(const unaligned_type<T, Endian_>& other)
-    {
-      unaligned_copy::copy_store_to_store(other.data(), Endian_, this->storage);
-
-      return *this;
-    }
-#endif
 
     //*************************************************************************
     /// Assignment operator from other endianness.
@@ -1074,18 +1048,6 @@ namespace etl
     }
 
     //*************************************************************************
-    /// Copy constructor
-    //*************************************************************************
-#if ETL_USING_CPP11
-    ETL_CONSTEXPR14 unaligned_uint_type(const unaligned_uint_type&) ETL_NOEXCEPT = default;
-#else
-    ETL_CONSTEXPR14 unaligned_uint_type(const unaligned_uint_type<Size_, Endian>& other)
-    {
-      unaligned_copy::copy_store_to_store(other.data(), Endian, this->storage);
-    }
-#endif
-
-    //*************************************************************************
     /// Copy constructor from other endianness.
     //*************************************************************************
     template <int Endian_Other>
@@ -1103,20 +1065,6 @@ namespace etl
 
       return *this;
     }
-
-    //*************************************************************************
-    /// Assignment operator.
-    //*************************************************************************
-#if ETL_USING_CPP11
-    ETL_CONSTEXPR14 unaligned_uint_type& operator=(const unaligned_uint_type&) ETL_NOEXCEPT = default;
-#else
-    ETL_CONSTEXPR14 unaligned_uint_type& operator=(const unaligned_uint_type<Size_, Endian_>& other)
-    {
-      unaligned_copy::copy_store_to_store(other.data(), Endian_, this->storage);
-
-      return *this;
-    }
-#endif
 
     //*************************************************************************
     /// Assignment operator from other endianness.
@@ -1257,18 +1205,6 @@ namespace etl
     }
 
     //*************************************************************************
-    /// Copy constructor
-    //*************************************************************************
-#if ETL_USING_CPP11
-    ETL_CONSTEXPR14 unaligned_int_type(const unaligned_int_type&) ETL_NOEXCEPT = default;
-#else
-    ETL_CONSTEXPR14 unaligned_int_type(const unaligned_int_type<Size_, Endian>& other)
-    {
-      unaligned_copy::copy_store_to_store(other.data(), Endian, this->storage);
-    }
-#endif
-
-    //*************************************************************************
     /// Copy constructor from other endianness.
     //*************************************************************************
     template <int Endian_Other>
@@ -1286,20 +1222,6 @@ namespace etl
 
       return *this;
     }
-
-    //*************************************************************************
-    /// Assignment operator.
-    //*************************************************************************
-#if ETL_USING_CPP11
-    ETL_CONSTEXPR14 unaligned_int_type& operator=(const unaligned_int_type&) ETL_NOEXCEPT = default;
-#else
-    ETL_CONSTEXPR14 unaligned_int_type& operator=(const unaligned_int_type<Size_, Endian_>& other)
-    {
-      unaligned_copy::copy_store_to_store(other.data(), Endian_, this->storage);
-
-      return *this;
-    }
-#endif
 
     //*************************************************************************
     /// Assignment operator from other endianness.

@@ -447,23 +447,12 @@ namespace etl
     {
     }
 
-    /// Copy constructor
 #if ETL_USING_CPP11
-    ETL_CONSTEXPR pair(const pair<T1, T2>& other) ETL_NOEXCEPT = default;
-
     /// Move constructor
-    ETL_CONSTEXPR14 pair(pair<T1, T2>&& other) ETL_NOEXCEPT = default;
-
     template <typename U1, typename U2>
     ETL_CONSTEXPR14 pair(pair<U1, U2>&& other)
       : first(etl::forward<U1>(other.first))
       , second(etl::forward<U2>(other.second))
-    {
-    }
-#else
-    ETL_CONSTEXPR pair(const pair<T1, T2>& other)
-      : first(other.first)
-      , second(other.second)
     {
     }
 #endif
@@ -502,20 +491,6 @@ namespace etl
       swap(first, other.first);
       swap(second, other.second);
     }
-
-#if ETL_USING_CPP11
-    ETL_CONSTEXPR14 pair<T1, T2>& operator=(const pair<T1, T2>& other) ETL_NOEXCEPT = default;
-
-    ETL_CONSTEXPR14 pair<T1, T2>& operator=(pair<T1, T2>&& other) ETL_NOEXCEPT = default;
-#else
-    pair<T1, T2>& operator=(const pair<T1, T2>& other)
-    {
-      first  = other.first;
-      second = other.second;
-
-      return *this;
-    }
-#endif
 
     template <typename U1, typename U2>
     pair<U1, U2>& operator=(const pair<U1, U2>& other)
