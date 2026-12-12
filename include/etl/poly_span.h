@@ -239,7 +239,11 @@ namespace etl
       //***************************************************
       friend difference_type operator-(const iterator& lhs, const iterator& rhs)
       {
-        return lhs.ptr - rhs.ptr;
+        if (lhs.element_size == 0)
+        {
+          return 0;
+        }
+        return (reinterpret_cast<const char*>(lhs.ptr) - reinterpret_cast<const char*>(rhs.ptr)) / difference_type(lhs.element_size);
       }
 
     private:
@@ -1078,6 +1082,15 @@ namespace etl
                                                      reinterpret_cast<const uint8_t*>(view.data() + view.size()));
     }
   };
+#endif
+
+#if ETL_USING_CPP11
+  #if ETL_NOT_USING_STL && !ETL_USING_BUILTIN_IS_TRIVIALLY_COPYABLE
+  template <typename TBase, size_t Extent>
+  struct is_trivially_copyable<etl::poly_span<TBase, Extent>> : etl::true_type
+  {
+  };
+  #endif
 #endif
 } // namespace etl
 
