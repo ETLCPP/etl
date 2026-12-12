@@ -460,7 +460,18 @@ namespace etl
     //*************************************************************************
     ETL_CONSTEXPR14 int compare(basic_string_view<T, TTraits> view) const ETL_NOEXCEPT
     {
-      return (*this == view) ? 0 : ((*this > view) ? 1 : -1);
+      const size_type length        = size();
+      const size_type other_length  = view.size();
+      const size_type common_length = etl::min(length, other_length);
+
+      const int result = TTraits::compare(data(), view.data(), common_length);
+
+      if (result != 0)
+      {
+        return result;
+      }
+
+      return (length > other_length) - (length < other_length);
     }
 
     ETL_CONSTEXPR14 int compare(size_type position, size_type count, basic_string_view view) const ETL_NOEXCEPT
@@ -481,11 +492,11 @@ namespace etl
 
       while (view_itr != mend && *text_itr != T(0))
       {
-        if (*view_itr < *text_itr)
+        if (TTraits::lt(*view_itr, *text_itr))
         {
           return -1;
         }
-        else if (*view_itr > *text_itr)
+        else if (TTraits::lt(*text_itr, *view_itr))
         {
           return 1;
         }
@@ -527,7 +538,7 @@ namespace etl
 
     ETL_CONSTEXPR14 bool starts_with(T c) const ETL_NOEXCEPT
     {
-      return !empty() && (front() == c);
+      return !empty() && TTraits::eq(front(), c);
     }
 
     ETL_CONSTEXPR14 bool starts_with(const T* text) const ETL_NOEXCEPT
@@ -547,7 +558,7 @@ namespace etl
 
     ETL_CONSTEXPR14 bool ends_with(T c) const
     {
-      return !empty() && (back() == c);
+      return !empty() && TTraits::eq(back(), c);
     }
 
     ETL_CONSTEXPR14 bool ends_with(const T* text) const
@@ -573,7 +584,7 @@ namespace etl
         return position;
       }
 
-      const_iterator iposition = etl::search(begin() + position, end(), view.begin(), view.end());
+      const_iterator iposition = etl::search(begin() + position, end(), view.begin(), view.end(), TTraits::eq);
 
       if (iposition == end())
       {
@@ -613,7 +624,7 @@ namespace etl
       position = etl::min(position, size() - view.size());
 
       const_iterator search_end = begin() + position + view.size();
-      const_iterator iposition  = etl::find_end(begin(), search_end, view.begin(), view.end());
+      const_iterator iposition  = etl::find_end(begin(), search_end, view.begin(), view.end(), TTraits::eq);
 
       // find_end returns the end of the searched range when there is no match.
       if ((iposition == search_end) && !view.empty())
@@ -656,7 +667,7 @@ namespace etl
 
           for (size_type j = 0UL; j < length_view; ++j)
           {
-            if (mbegin[i] == view[j])
+            if (TTraits::eq(mbegin[i], view[j]))
             {
               return i;
             }
@@ -702,7 +713,7 @@ namespace etl
 
         for (size_type j = 0UL; j < view_length; ++j)
         {
-          if (mbegin[position] == view[j])
+          if (TTraits::eq(mbegin[position], view[j]))
           {
             return position;
           }
@@ -747,7 +758,7 @@ namespace etl
 
           for (size_type j = 0UL; j < view_length; ++j)
           {
-            if (mbegin[i] == view[j])
+            if (TTraits::eq(mbegin[i], view[j]))
             {
               found = true;
               break;
@@ -801,7 +812,7 @@ namespace etl
 
         for (size_type j = 0UL; j < view_length; ++j)
         {
-          if (mbegin[position] == view[j])
+          if (TTraits::eq(mbegin[position], view[j]))
           {
             found = true;
             break;
@@ -864,7 +875,7 @@ namespace etl
     //*************************************************************************
     friend ETL_CONSTEXPR14 bool operator==(const etl::basic_string_view<T, TTraits>& lhs, const etl::basic_string_view<T, TTraits>& rhs)
     {
-      return (lhs.size() == rhs.size()) && etl::equal(lhs.begin(), lhs.end(), rhs.begin());
+      return (lhs.size() == rhs.size()) && (lhs.compare(rhs) == 0);
     }
 
     //*************************************************************************
@@ -880,7 +891,7 @@ namespace etl
     //*************************************************************************
     friend ETL_CONSTEXPR14 bool operator<(const etl::basic_string_view<T, TTraits>& lhs, const etl::basic_string_view<T, TTraits>& rhs)
     {
-      return etl::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
+      return lhs.compare(rhs) < 0;
     }
 
     //*************************************************************************
