@@ -579,6 +579,11 @@ namespace etl
         return npos;
       }
 
+      if (view.empty())
+      {
+        return position;
+      }
+
       const_iterator iposition = etl::search(begin() + position, end(), view.begin(), view.end(), TTraits::eq);
 
       if (iposition == end())
