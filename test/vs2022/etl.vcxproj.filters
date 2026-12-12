@@ -1515,15 +1515,6 @@
     <ClInclude Include="..\..\include\etl\generators\message_packet_generator.h">
       <Filter>ETL\Messaging</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\etl\print.h">
-      <Filter>UnitTest++\Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\etl\private\ranges_mini_variant.h">
-      <Filter>UnitTest++\Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\etl\ranges.h">
-      <Filter>UnitTest++\Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\etl\generators\fsm_cpp03_generator.h">
       <Filter>ETL\Frameworks\Generators</Filter>
     </ClInclude>
@@ -1563,9 +1554,6 @@
     <ClInclude Include="..\..\include\etl\generators\message_router_cpp03_generator.h">
       <Filter>ETL\Messaging\Generators</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\etl\format.h">
-      <Filter>UnitTest++\Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\etl\debounce.h">
       <Filter>ETL\I/O</Filter>
     </ClInclude>
@@ -1580,6 +1568,18 @@
     </ClInclude>
     <ClInclude Include="..\..\include\etl\intrusive_timer.h">
       <Filter>ETL\Frameworks</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\etl\private\ranges_mini_variant.h">
+      <Filter>ETL\Private</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\etl\print.h">
+      <Filter>ETL\Strings</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\etl\format.h">
+      <Filter>ETL\Strings</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\etl\ranges.h">
+      <Filter>ETL\Utilities</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\etl\key_matrix.h">
       <Filter>ETL\I/O</Filter>
@@ -2424,9 +2424,6 @@
       <Filter>Tests\Memory &amp; Iterators</Filter>
     </ClCompile>
     <ClCompile Include="..\test_buffer_descriptors.cpp">
-      <Filter>Tests\Memory &amp; Iterators</Filter>
-    </ClCompile>
-    <ClCompile Include="..\test_io_port.cpp">
       <Filter>Tests\Memory &amp; Iterators</Filter>
     </ClCompile>
     <ClCompile Include="..\test_quantize.cpp">
@@ -3875,6 +3872,9 @@
     <ClCompile Include="..\test_key_matrix.cpp">
       <Filter>Tests\I/O</Filter>
     </ClCompile>
+    <ClCompile Include="..\test_io_port.cpp">
+      <Filter>Tests\I/O</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\library.properties">
@@ -4054,8 +4054,6 @@
     <None Include="..\..\.github\workflows\gcc-c++23.yml">
       <Filter>Resource Files\CI\Github</Filter>
     </None>
-    <None Include="..\..\.github\workflows\clang-format.yaml" />
-    <None Include="..\..\.github\workflows\clang-format_update.yaml" />
     <None Include="..\run-coverage.sh">
       <Filter>Tests\Scripts</Filter>
     </None>
@@ -4096,6 +4094,12 @@
       <Filter>Resource Files\CI\Github</Filter>
     </None>
     <None Include="..\..\.github\workflows\meson-gcc-c++23-no-stl.yml">
+      <Filter>Resource Files\CI\Github</Filter>
+    </None>
+    <None Include="..\..\.github\workflows\clang-format.yaml">
+      <Filter>Resource Files\CI\Github</Filter>
+    </None>
+    <None Include="..\..\.github\workflows\clang-format_update.yaml">
       <Filter>Resource Files\CI\Github</Filter>
     </None>
   </ItemGroup>
@@ -4139,7 +4143,9 @@
     <Text Include="..\..\Converting header guards.txt">
       <Filter>Resource Files</Filter>
     </Text>
-    <Text Include="..\..\meson_options.txt" />
+    <Text Include="..\..\meson_options.txt">
+      <Filter>Resource Files</Filter>
+    </Text>
   </ItemGroup>
   <ItemGroup>
     <Image Include="..\..\etl.ico">

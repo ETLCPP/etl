@@ -253,7 +253,7 @@ namespace etl
       /// Push an event to the queue.
       /// Does nothing, as the queue is disabled.
       //***************************************************************************
-      void push(const key_event& event)
+      void push(const key_event&)
       {
         // Nothing to do, as there is no queue.
       }

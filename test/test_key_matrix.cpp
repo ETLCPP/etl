@@ -701,21 +701,21 @@ namespace
       CHECK_EQUAL(2, pad.number_of_key_events());
       CHECK_TRUE(k0 == pad.next_key_event());
       CHECK_TRUE(k1 == pad.next_key_event());
-      CHECK_EQUAL(0b0000000000000011, pad.get_changed_keys());
+      CHECK_EQUAL(0x03, pad.get_changed_keys());
 
       pad.clear_changed_keys();
       pad.scan_incremental();
       CHECK_EQUAL(2, pad.number_of_key_events());
       CHECK_TRUE(k3 == pad.next_key_event());
       CHECK_TRUE(k5 == pad.next_key_event());
-      CHECK_EQUAL(0b0000000000101000, pad.get_changed_keys());
+      CHECK_EQUAL(0x28, pad.get_changed_keys());
 
       pad.clear_changed_keys();
       pad.scan_incremental();
       CHECK_EQUAL(2, pad.number_of_key_events());
       CHECK_TRUE(k6 == pad.next_key_event());
       CHECK_TRUE(k7 == pad.next_key_event());
-      CHECK_EQUAL(0b0000000011000000, pad.get_changed_keys());
+      CHECK_EQUAL(0xC0, pad.get_changed_keys());
 
       pad.clear_changed_keys();
       pad.scan_incremental();
@@ -723,7 +723,7 @@ namespace
       CHECK_TRUE(k9 == pad.next_key_event());
       CHECK_TRUE(k10 == pad.next_key_event());
       CHECK_TRUE(k11 == pad.next_key_event());
-      CHECK_EQUAL(0b0000111000000000, pad.get_changed_keys());
+      CHECK_EQUAL(0x0E00, pad.get_changed_keys());
     }
   }
 } // namespace
