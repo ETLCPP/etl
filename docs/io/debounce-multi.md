@@ -141,7 +141,7 @@ bool update_incremental(value_type bits, const size_t offset, size_t count)
 Updates a contiguous group of bits, starting at `offset`, using the least significant `count` bits of `bits` as the new sample values for that group.
 This allows the full Width of bits to be supplied over several calls, e.g. a 9 bit field may be updated 3 bits at a time over 3 calls.  
 
-The supplied groups must not overlap and, taken together over a full cycle, must over every bit in `[0, Width)` exactly once. The order in which groups are supplied within a cycle does not matter, but a full cycle must complete (return `true`) before starting another, and the non-group_count bits of 'bits' are ignored.  
+The supplied groups must not overlap and, taken together over a full cycle, must cover every bit in `[0, Width)` exactly once. The order in which groups are supplied within a cycle does not matter, but a full cycle must complete (return `true`) before starting another, and the non-group_count bits of 'bits' are ignored.  
 
 Do not call `update()` or the single-bit `update_incremental()` on the same instance unless this has completed a full cycle (returned `true`).  
 

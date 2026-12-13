@@ -13,37 +13,32 @@ title: "key_matrix"
 
 It is supplied with a port type that abstracts the hardware interface (reading from and writing to the matrix).
 
-## Key features
-
+### Core features
 - **Scanning**  
-  Drives a port object to read from and write to the matrix.
-  - `scan_incremental()` scans one write line per call and returns `true` once a full matrix pass completes.  
-  - `scan()` scans the entire matrix in one call (loops over `scan_incremental()`) and returns `true` if any key has changed state.  
+	`scan_incremental()` - scans one write line per call ; returns `true` once a full cycle completes.  
+	`scan()` - scans the entire matrix in one call, inserting `port.key_matrix_settle()` delays between write-line transitions; returns `true` if any key events were produced.  
+- **Debouncing**  
+  Internally uses `etl::debounce_multi<key_mask_type, Matrix_Size, Valid_Count, Hold_Count, Repeat_Count>` to track per-key state transitions across the whole matrix as a single bitmask operation.
+- **Key states**  
+  Each key can be `Invalid`, `Off`, `Pressed`, `Held`, or `Repeating`.
+- **Key event queue**  
+	Optional, fixed-capacity queue of `key_event`.
+	API: `next_key_event()`, `has_key_events()`, `number_of_key_events()`, `clear_key_events()`, `max_number_of_key_events()`.  
+	key_event struct holds a key code and state.  
+- **Ghost-key filtering**  
+  When `Filter_Ghost_Keys` is true, detects columns with 2+ simultaneously active rows and suppresses all keys on that column.
+- **Query API**  
+	`get_key_state(key)` - current debounced state of a specific key.  
+	`get_active_keys()` - bitmask of all currently active (pressed+) keys.  
+	`get_changed_keys()` / `clear_changed_keys()` - bitmask of keys that changed since last scan.  
+	`matrix_size()`, `max_key()`, `read_size()`, `write_size()` - matrix geometry queries.  
+- **Lifecycle**  
+	Constructor takes a reference to the hardware port and initialises the first write line.  
+	`reset()` resets the write index, debouncer state, and clears the event queue.
+	Copying is explicitly disabled.
 
--	**Debouncing**  
-Each key is independently debounced for press/hold/repeat/release.  
-
--	**Ghost-key filtering**  
-When `Filter_Ghost_Keys` is enabled, the system detects and filters out "ghost" keys (false positives caused by multiple simultaneous key presses in a matrix), after each full scan cycle.  
-This feature is unnecessary for diode-protected key matrices.
-
-- **Key events**  
-  If a key event queue is enabled (`N_Key_Events > 0`), generates `key_event` objects (key id + key_state: `Off`/`Pressed`/`Hold`/`Repeat`.) and stores them in an internal queue.  
-  Managed by the member functions:-
-  - `has_key_events()`
-  - `number_of_key_events()`
-  - `next_key_event()`
-  - `clear_key_events()`.  
-
--	**State queries**  
-  `get_key_state(size_t key)` returns the debounced state of an individual key from its ID.  
-
--	**Reset**  
-`reset()` clears all debounce states, the event queue, and resets scanning to the first write line.  
-
--	**Polarity**  
-Inputs must be supplied so that `0` represents the **Off** state and `1` represents the **On** state.  
-Outputs are presented so that `0` represents the **Off** state and `1` represents the **On** state.
+All matrix state is represented as bitmasks over a single integer type (key_mask_type), making debounce updates and ghost detection efficient bitwise operations rather than per-key loops.  
+Use of compile-time dispatch ensures unused features (ghost filtering, event queue) impose zero runtime/code-size cost when disabled.
 
 ## Key event generation
 **Note**: Event generation timing changes when ghost-key filtering is enabled.  
@@ -237,6 +232,7 @@ Inherits the implementation of `etl::key_matrix_traits`.
 
 ---
 
+### Template parameters
 | Parameter | Description |
 |--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 |`TMatrix_Port`      | The type that interfaces with the key matrix hardware. <br> Must implement <br> `void _key_matrix_write(write_index_type)` <br> `read_type key_matrix_read()` <br> `void key_matrix_settle()`.|
