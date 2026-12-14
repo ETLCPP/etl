@@ -1,5 +1,6 @@
 ---
-title: "Key matrix traits"
+title: "key_matrix_traits"
+weight: 2
 ---
 
 {{< callout type="info">}}
