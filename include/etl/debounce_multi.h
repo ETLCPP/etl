@@ -140,6 +140,27 @@ namespace etl
     }
 
     //***************************************************************************
+    /// Clear the bits states according to a mask.
+    /// The bits that are cleared will be set to the 'Off' state.
+    ///\param mask The mask of bits to clear. A set bit in the mask will be cleared.
+    //***************************************************************************
+    void clear(value_type mask)
+    {
+      sample     = sample & ~mask;
+      state_low  = state_low & ~mask;
+      state_high = state_high & ~mask;
+      changed    = changed & ~mask;
+
+      // Clear the timers for masked bits.
+      while (mask != 0)
+      {
+        size_t index  = etl::count_trailing_zeros(mask);
+        counts[index] = 0;
+        mask          = etl::clear_lowest_set_bit(mask);
+      }
+    }
+
+    //***************************************************************************
     /// Resets a bit to the 'Off' state.
     /// \param n The bit number [0, Width). An 'n' that is out of range is ignored.
     /// \param initial The initial port value for this bit. Default is 'false'. The state is set to 'Off' and the count is reset to 0.

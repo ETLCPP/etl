@@ -599,6 +599,8 @@ namespace etl
         mask <<= N_Read;
       }
 
+      debouncer.clear(ghost_mask);
+
       return static_cast<key_mask_type>(debouncer.get_changed() & ~ghost_mask);
     }
 
