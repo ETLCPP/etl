@@ -170,6 +170,12 @@ namespace etl
     }
   };
 
+  template <size_t N_Read, size_t N_Write>
+  ETL_CONSTANT size_t key_matrix_traits<N_Read, N_Write>::Matrix_Size;
+
+  template <size_t N_Read, size_t N_Write>
+  ETL_CONSTANT typename key_matrix_traits<N_Read, N_Write>::key_type key_matrix_traits<N_Read, N_Write>::Max_Key;
+
   namespace private_key_matrix
   {
     //***************************************************************************
@@ -376,7 +382,7 @@ namespace etl
 
       debouncer.reset();
 
-      key_event_queue.clear();
+      key_event_queue.clear_key_events();
     }
 
     //***************************************************************************
@@ -596,7 +602,10 @@ namespace etl
           ghost_mask = static_cast<key_mask_type>(ghost_mask | active_line);
         }
 
-        mask <<= N_Read;
+        if (N_Write > 1)
+        {
+          mask <<= N_Read;
+        }
       }
 
       debouncer.clear(ghost_mask);

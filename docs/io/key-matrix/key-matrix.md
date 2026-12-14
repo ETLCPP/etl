@@ -137,7 +137,7 @@ Inherits the implementation of `etl::key_matrix_traits`.
 - `TMatrix_Port`  
 The type that interfaces with the key matrix hardware.  
 Must implement:-  
-`void _key_matrix_write(write_index_type)`  
+`void key_matrix_write(write_index_type)`  
 `read_type key_matrix_read()`  
 `void key_matrix_settle()`
 
@@ -328,6 +328,7 @@ The matrix does not require anti-ghosting.
 ```cpp
 #include <stdio.h>
 
+#include "etl/vector.h"
 #include "etl/key_matrix.h"
 
 const size_t   N_Read                = 3;
@@ -347,8 +348,8 @@ struct MatrixPort
   using write_index_type = etl::key_matrix_traits<N_Read, N_Write>::write_index_type;
 
   MatrixPort()
-  : read_port((uint8_t*)0x100000)
-  , write_port((uint8_t*)0x100001)
+    : read_port((uint8_t*)0x100000)
+    , write_port((uint8_t*)0x100001)
   {
   }
 
@@ -386,14 +387,17 @@ struct MatrixPort
 // The port to interface with the hardware.
 MatrixPort matrixPort;
 
-using KeyMatrix = etl::key_matrix<MatrixPort, N_Read, N_Write, Valid_Count, Hold_Count, Repeat_Count, N_Key_Events, Filter_Ghost_Keys_Off>;
-using KeyEvent  = KeyMatrix::key_event;
-using KeyType   = KeyMatrix::key_type;
-using KeyState  = KeyMatrix::key_state;
-using KeyMask   = KeyMatrix::key_state;
+using KeyMatrix     = etl::key_matrix<MatrixPort, N_Read, N_Write, Valid_Count, Hold_Count, Repeat_Count, N_Key_Events, Filter_Ghost_Keys_Off>;
+using KeyEvent      = KeyMatrix::key_event;
+using KeyType       = KeyMatrix::key_type;
+using KeyState      = KeyMatrix::key_state;
+using KeyStateType  = KeyMatrix::key_state_type;
+using KeyMask       = KeyMatrix::key_mask_type;
 
 // The keyboard matrix.
 KeyMatrix keyMatrix(matrixPort);
+
+etl::vector<uint8_t, keyMatrix.max_number_of_key_events()> keys;
 
 //***************************************************************************
 // Function to handle key events.
@@ -401,12 +405,14 @@ KeyMatrix keyMatrix(matrixPort);
 void HandleKeyEvent(const KeyEvent& keyEvent)
 {
   KeyType  key   = keyEvent.key;
-  KeyState state = keyEvent.state;
+  KeyStateType state = keyEvent.state;
 
-  switch (state.value())
+  keys.push_back(key);
+
+  switch (state)
   {
     case KeyState::Off: printf("%d : Off\n", key); break;
-    case KeyState::On: printf("%d : On\n", key); break;
+    case KeyState::Pressed: printf("%d : On\n", key); break;
     case KeyState::Held: printf("%d : Held\n", key); break;
     case KeyState::Repeating: printf("%d : Repeating\n", key); break;
     default: break;
@@ -418,10 +424,13 @@ void HandleKeyEvent(const KeyEvent& keyEvent)
 //***************************************************************************
 void HandleChangedKeys(KeyMask changed)
 {
-  printf("Changed : 0x%08x\n", changed);
+  if (changed != 0)
+  {
+    printf("Changed : 0x%08x\n", changed);
 
-  // We've handled the changed key mask now.
-  keyMatrix.clear_changed_keys();
+    // We've handled the changed key mask now.
+    keyMatrix.clear_changed_keys();
+  }
 }
 
 //***************************************************************************
@@ -434,7 +443,7 @@ void KeyScanTick()
     KeyMask changed_keys = keyMatrix.get_changed_keys();
 
     HandleChangedKeys(changed_keys);
-    
+
     while (keyMatrix.has_key_events())
     {
       HandleKeyEvent(keyMatrix.next_key_event());

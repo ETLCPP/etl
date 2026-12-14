@@ -94,6 +94,24 @@ namespace
   };
 
   //*************************************************************************
+  /// A port with a single write line and N read lines.
+  //*************************************************************************
+  template <size_t N_Read_Lines>
+  struct SingleWriteLinePort
+  {
+    typedef typename etl::key_matrix_traits<N_Read_Lines, 1>::read_type        read_type;
+    typedef typename etl::key_matrix_traits<N_Read_Lines, 1>::write_index_type write_index_type;
+
+    SingleWriteLinePort() : read_lines(0) {}
+
+    void      key_matrix_write(write_index_type) {}
+    read_type key_matrix_read() const { return read_lines; }
+    void      key_matrix_settle() {}
+
+    read_type read_lines;
+  };
+
+  //*************************************************************************
   // A key pad base class for testing.
   // N_Read            = 3
   // N_Write           = 4
@@ -224,6 +242,76 @@ namespace
       CHECK_EQUAL(0, pad.number_of_key_events());
       CHECK_EQUAL(false, pad.has_key_events());
       CHECK_TRUE(key_pad_no_ghost_check::key_state::Invalid == pad.next_key_event().state);
+    }
+
+    //*************************************************************************
+    TEST(test_key_matrix_reset_with_event_queue)
+    {
+      key_pad_no_ghost_check pad;
+
+      pad.set_all_keys_off();
+      pad.set_key_on(pad.Key0);
+      pad.set_key_on(pad.Key1);
+      pad.set_key_on(pad.Key2);
+      pad.set_key_on(pad.Key3);
+      pad.set_key_on(pad.Key4);
+      pad.set_key_on(pad.Key5);
+      pad.set_key_on(pad.Key6);
+      pad.set_key_on(pad.Key7);
+      pad.set_key_on(pad.Key8);
+      pad.set_key_on(pad.Key9);
+      pad.set_key_on(pad.Key10);
+      pad.set_key_on(pad.Key11);
+
+      for (size_t i = 0; i < Valid_Count; ++i)
+      {
+        pad.scan();
+      }
+
+      CHECK_EQUAL(N_Key_Events, pad.number_of_key_events());
+      CHECK_EQUAL(0x0FFF, pad.get_active_keys());
+      CHECK_EQUAL(0x0FFF, pad.get_changed_keys());
+
+      pad.reset();
+
+      CHECK_EQUAL(0, pad.number_of_key_events());
+      CHECK_EQUAL(0x0000, pad.get_active_keys());
+      CHECK_EQUAL(0x0000, pad.get_changed_keys());
+    }
+
+    //*************************************************************************
+    TEST(test_key_matrix_reset_with_no_event_queue)
+    {
+      key_pad_no_event_queue pad;
+
+      pad.set_all_keys_off();
+      pad.set_key_on(pad.Key0);
+      pad.set_key_on(pad.Key1);
+      pad.set_key_on(pad.Key2);
+      pad.set_key_on(pad.Key3);
+      pad.set_key_on(pad.Key4);
+      pad.set_key_on(pad.Key5);
+      pad.set_key_on(pad.Key6);
+      pad.set_key_on(pad.Key7);
+      pad.set_key_on(pad.Key8);
+      pad.set_key_on(pad.Key9);
+      pad.set_key_on(pad.Key10);
+      pad.set_key_on(pad.Key11);
+
+      for (size_t i = 0; i < Valid_Count; ++i)
+      {
+        pad.scan();
+      }
+
+      CHECK_EQUAL(0, pad.number_of_key_events());
+      CHECK_EQUAL(0x0FFF, pad.get_active_keys());
+      CHECK_EQUAL(0x0FFF, pad.get_changed_keys());
+
+      pad.reset();
+
+      CHECK_EQUAL(0, pad.number_of_key_events());
+      CHECK_EQUAL(0x0000, pad.get_active_keys());
+      CHECK_EQUAL(0x0000, pad.get_changed_keys());
     }
 
     //*************************************************************************
@@ -742,5 +830,43 @@ namespace
       CHECK_TRUE(k11 == pad.next_key_event());
       CHECK_EQUAL(0x0E00, pad.get_changed_keys());
     }
+
+    //*************************************************************************
+    // 32 read lines x 1 write line, ghost filter on.
+    // key_mask_type is 32 bits, so the filter must not shift the read mask by N_Read.
+    //*************************************************************************
+    TEST(test_key_matrix_ghost_filter_32_read_lines_1_write_line)
+    {
+      typedef SingleWriteLinePort<32>                         Port;
+      typedef etl::key_matrix<Port, 32, 1, 1, 0, 0, 4, true> KeyMatrix;
+
+      Port      port;
+      KeyMatrix km(port);
+
+      port.read_lines = UINT32_C(0x80000000); // Key 31
+      km.scan();
+
+      CHECK_EQUAL(UINT32_C(0x80000000), km.get_active_keys());
+      CHECK_EQUAL(1U, km.number_of_key_events());
+      CHECK_EQUAL(31, int(km.next_key_event().key));
+    }
+
+#if ETL_USING_64BIT_TYPES
+    TEST(test_key_matrix_ghost_filter_64_read_lines_1_write_line)
+    {
+      typedef SingleWriteLinePort<64>                         Port;
+      typedef etl::key_matrix<Port, 64, 1, 1, 0, 0, 4, true> KeyMatrix;
+
+      Port      port;
+      KeyMatrix km(port);
+
+      port.read_lines = UINT64_C(0x8000000000000000); // Key 63
+      km.scan();
+
+      CHECK_EQUAL(UINT64_C(0x8000000000000000), km.get_active_keys());
+      CHECK_EQUAL(1U, km.number_of_key_events());
+      CHECK_EQUAL(63, int(km.next_key_event().key));
+    }
+#endif
   }
 } // namespace

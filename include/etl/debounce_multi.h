@@ -72,7 +72,7 @@ namespace etl
     // Must be able to hold the largest of Valid_Count, Hold_Count and Repeat_Count.
     typedef typename etl::largest_type<valid_count_type, hold_count_type, repeat_count_type>::type count_type;
 
-    enum key_matric_mode
+    enum key_matrix_mode
     {
       Off_On,
       Off_On_Held,
