@@ -118,6 +118,16 @@ The state is set to `Off` and the count is reset to `0`.
 `n` : The bit number `[0, Width)`. If `n` is out of range then it is ignored.  
 `initial` : The default initial value is 'inactive'. The value is the physical state of the input.  
 
+### clear(value_type)
+```cpp
+void clear(value_type mask)
+```
+**Description**  
+Clears the state of all set bits in the mask.
+
+**Parameters**  
+`mask` : The bits states to clear.
+
 ### bool update_incremental(value_type)
 ```cpp
 bool update_incremental(value_type next)
