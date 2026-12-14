@@ -929,6 +929,48 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_invalid_access_non_fundamental)
+    {
+      etl::optional<Data>       data;
+      const etl::optional<Data> cdata;
+
+      CHECK_THROW(data.operator->(), etl::optional_invalid);
+      CHECK_THROW(cdata.operator->(), etl::optional_invalid);
+      CHECK_THROW(*data, etl::optional_invalid);
+      CHECK_THROW(*cdata, etl::optional_invalid);
+      CHECK_THROW(data.value(), etl::optional_invalid);
+      CHECK_THROW(cdata.value(), etl::optional_invalid);
+
+#if ETL_USING_CPP11
+      CHECK_THROW(*etl::move(data), etl::optional_invalid);
+      CHECK_THROW(*static_cast<const etl::optional<Data>&&>(cdata), etl::optional_invalid);
+      CHECK_THROW(etl::move(data).value(), etl::optional_invalid);
+      CHECK_THROW(static_cast<const etl::optional<Data>&&>(cdata).value(), etl::optional_invalid);
+#endif
+    }
+
+    //*************************************************************************
+    TEST(test_invalid_access_fundamental)
+    {
+      etl::optional<int>       data;
+      const etl::optional<int> cdata;
+
+      CHECK_THROW(data.operator->(), etl::optional_invalid);
+      CHECK_THROW(cdata.operator->(), etl::optional_invalid);
+      CHECK_THROW(*data, etl::optional_invalid);
+      CHECK_THROW(*cdata, etl::optional_invalid);
+      CHECK_THROW(data.value(), etl::optional_invalid);
+      CHECK_THROW(cdata.value(), etl::optional_invalid);
+
+#if ETL_USING_CPP11
+      CHECK_THROW(*etl::move(data), etl::optional_invalid);
+      CHECK_THROW(*static_cast<const etl::optional<int>&&>(cdata), etl::optional_invalid);
+      CHECK_THROW(etl::move(data).value(), etl::optional_invalid);
+      CHECK_THROW(static_cast<const etl::optional<int>&&>(cdata).value(), etl::optional_invalid);
+#endif
+    }
+
+    //*************************************************************************
     TEST(test_swap)
     {
       const etl::optional<Data> original1(Data("1"));
@@ -1393,7 +1435,7 @@ namespace
     // because ETL_NOEXCEPT_IF expands to nothing otherwise.
     // The etl::is_nothrow_* traits only work with STL or builtins.
     //*************************************************************************
-#if ETL_USING_CPP11 && ETL_USING_EXCEPTIONS && (defined(ETL_USE_TYPE_TRAITS_BUILTINS) || (ETL_USING_STL && !defined(ETL_USER_DEFINED_TYPE_TRAITS)))
+#if ETL_USING_CPP11 && ETL_USING_EXCEPTIONS && ETL_USING_STL
     struct NothrowAtAll
     {
       NothrowAtAll() noexcept {}
@@ -1951,6 +1993,20 @@ namespace
       auto from_empty = empty.or_else(f);
       CHECK_TRUE(from_empty.has_value());
       CHECK_EQUAL(99, from_empty.value());
+    }
+
+    //*************************************************************************
+    TEST(test_is_trivially_copyable)
+    {
+      CHECK_TRUE(etl::is_trivially_copyable<etl::optional<int>>::value);
+      CHECK_TRUE(etl::is_trivially_copyable<etl::optional<double>>::value);
+      CHECK_TRUE(etl::is_trivially_copyable<etl::optional<char>>::value);
+
+  #if ETL_USING_STL
+      CHECK_TRUE(std::is_trivially_copyable<etl::optional<int>>::value);
+      CHECK_TRUE(std::is_trivially_copyable<etl::optional<double>>::value);
+      CHECK_TRUE(std::is_trivially_copyable<etl::optional<char>>::value);
+  #endif
     }
 #endif
   }

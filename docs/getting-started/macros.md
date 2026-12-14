@@ -20,6 +20,8 @@ These may be defined in the project settings or the user created `etl_profile.h`
 | `ETL_LOG_ERRORS`                              | `ETL_ASSERT` calls the error handler then asserts.               |
 | `ETL_LOG_ERRORS` + `NDEBUG`                   | `ETL_ASSERT` calls the error handler.                            |
 | `ETL_CHECK_PUSH_POP`                            | Pushes and pops to containers are checked for bounds.
+| `ETL_CHECK_INDEX_OPERATOR`                      | If defined, then the index operator of containers that support it is checked for bounds.<br/>An out of range index emits the container's own index error.
+| `ETL_CHECK_EXTRA`                               | If defined, then additional checks are made on containers, such as `front` and `back` on an empty container and iterator checks.<br/>This is independent of `ETL_CHECK_PUSH_POP` and `ETL_CHECK_INDEX_OPERATOR`.
 | `ETL_VERBOSE_ERRORS`                            | If this is defined then error messages are output in their long form. |
 | `ETL_BITSET_ELEMENT_TYPE`                       | If this is defined, then it will become the type used for elements in the `bitset` class.<br/>Default is `uint_least8_t` |
 | `ETL_FSM_STATE_ID_TYPE`                         | If this is defined, then it will become the type used for FSM state id numbers.<br/>`Default is uint_least8_t`.
@@ -31,8 +33,8 @@ These may be defined in the project settings or the user created `etl_profile.h`
 | `ETL_STLPORT`                                   | This must be defined in the user library profile when using STLPort as the standard library implementation.|
 | `ETL_NO_STL`                                    | If defined, the ETL will not use definitions from the STL.<br/>Instead it will use its own reverse engineered versions.|
 | `ETL_FORCE_EXPLICIT_STRING_CONVERSION_FROM_CHAR` | If defined, the ETL will force `string`, `wstring`, `u8string`, `u16string`, `u32string`, and `string_view` to have explicit construction from a character pointer.|
-| `ETL_STRING_TRUNCATION_IS_ERROR`                | If defined, then a string truncation will result in an `etl::string_truncation` error being emitted.|
-| `ETL_ENABLE_ERROR_ON_STRING_TRUNCATION`      | See above. |
+| `ETL_STRING_TRUNCATION_IS_ERROR`                | Removed in 20.26.0. Use `ETL_ENABLE_ERROR_ON_STRING_TRUNCATION`.|
+| `ETL_ENABLE_ERROR_ON_STRING_TRUNCATION`      | If defined, then a string truncation will result in an `etl::string_truncation` error being emitted.|
 | `ETL_ARRAY_VIEW_IS_MUTABLE`                    | If defined, then `etl::array_view` is mutable. |
 | `ETL_POLYMORPHIC_BITSET`                     | Defining any one of these will make the corresponding container polymorphic, turning the protected non-virtual destructor to public virtual.|
 | `ETL_POLYMORPHIC_DEQUE`        | |                   
@@ -64,13 +66,15 @@ These may be defined in the project settings or the user created `etl_profile.h`
 | `ETL_MESSAGES_ARE_VIRTUAL` | `ETL_MESSAGES_ARE_VIRTUAL` is deprecated and may be removed.<br/>Only valid before 19.4.1<br/>Messages are virtual, by default, from 19.4.1|
 | `ETL_USE_TYPE_TRAITS_BUILTINS` | Forces the ETL to use calls compiler built-ins.<br/>Sets all of them to be 1 if not already defined.<br/>If not defined `ETL_USE_BUILTIN_IS_ASSIGNABLE` then<br/>`ETL_USE_BUILTIN_IS_ASSIGNABLE = 1`<br/><br/>If not defined ETL_USE_BUILTIN_IS_CONSTRUCTIBLE then<br/>`ETL_USE_BUILTIN_IS_CONSTRUCTIBLE = 1`<br/><br/>If not `ETL_USE_BUILTIN_IS_TRIVIALLY_CONSTRUCTIBLE` then<br/>`ETL_USE_BUILTIN_IS_TRIVIALLY_CONSTRUCTIBLE = 1`<br/><br/>If not defined `ETL_USE_BUILTIN_IS_TRIVIALLY_DESTRUCTIBLE` then<br/>`ETL_USE_BUILTIN_IS_TRIVIALLY_DESTRUCTIBLE = 1`<br/><br/>If not defined `ETL_USE_BUILTIN_IS_TRIVIALLY_COPYABLE` then<br/>`ETL_USE_BUILTIN_IS_TRIVIALLY_COPYABLE = 1`<br/><br/>`ETL_TARGET_DEVICE_GENERIC`<br/>Only `ETL_TARGET_DEVICE_ARM_CORTEX_M0` and `ETL_TARGET_DEVICE_ARM` and `ETL_TARGET_DEVICE_ARM_CORTEX_M0_PLUS` are currently used in the ETL code to disable `etl::atomic`.|
 | `ETL_NO_LIBC_WCHAR_H` | Define if the libc++ used has not been compiled for `wchar_t` support.|
+| `ETL_FORCE_INCLUDE_MATH_H` | When `ETL_NO_STL` is defined and the compiler is GCC or clang, the ETL does not include `<math.h>`, but uses the equivalent compiler built-ins instead (GCC's `<math.h>` may drag in large parts of the C++ standard library).<br/>Define this to always include the environment's `<math.h>` instead.|
+| `ETL_FLOAT_IS_IEC559`<br/>`ETL_DOUBLE_IS_IEC559`<br/>`ETL_LONG_DOUBLE_IS_IEC559` | Used when `ETL_NO_STL` is defined. Set the value of `etl::numeric_limits<T>::is_iec559` for `float`, `double` and `long double`.<br/>If not defined, they are detected from the compiler's `__FLT_HAS_INFINITY__`, `__FLT_HAS_QUIET_NAN__` and `__FLT_HAS_DENORM__` (and the `__DBL_` / `__LDBL_` equivalents), as libstdc++ does, and are `false` if the ETL cannot supply a NaN.<br/>For MSVC, which does not supply those macros, they are `true` if the ETL can supply a NaN. Otherwise, if those macros are not available, `false` is assumed.<br/>Define as `true` or `false` to override. The override is used as is.|
 
 ## ETL defined
 **Defined in platform.h**  
 
 | Macro                                |Description                                                     |
 | ------------------------------------ | -------------------------------------------------------------- |
-| `ETL_DEBUG`                          | This is defined as `1` if `DEBUG` or `_DEBUG` is defined. Otherwise `0`.|
+| `ETL_DEBUG`                          | This is defined (as an empty macro) if `DEBUG` or `_DEBUG` is defined. It may also be defined directly. Otherwise it is not defined.|
 | `ETL_8BIT_SUPPORT`                   | This is defined as `1` if the platform supports 8 bit char types, otherwise 0.<br/>Deprecated.|
 | `ETL_CONSTEXPR`                      | If `ETL_CPP11_SUPPORTED` is defined as `1` then this macro is defined as `constexpr`, otherwise defined as blank.|
 | `ETL_CONSTEXPR11`                    | If `ETL_CPP11_SUPPORTED` is defined as `1` then this macro is defined as `constexpr`, otherwise defined as blank.|
@@ -100,8 +104,9 @@ These may be defined in the project settings or the user created `etl_profile.h`
 | `ETL_HAS_ISTRING_REPAIR`             | Set to `1` if the repair functionality for `etl::istring` is enabled, otherwise `0`.|
 | `ETL_HAS_IVECTOR_REPAIR`             | Set to `1` if the repair functionality for `etl::ivector` is enabled, otherwise `0`.|
 | `ETL_HAS_IDEQUE_REPAIR`              | Set to `1` if the repair functionality for `etl::ideque` is enabled, otherwise `0`.|
-| `ETL_IS_DEBUG_BUILD`                 | Set to `1` if in a debug build, otherwise `0`.|
+| `ETL_IS_DEBUG_BUILD`                 | Defined as `1` if `ETL_DEBUG` is defined, otherwise `0`.<br/>`ETL_DEBUG` is defined automatically if `DEBUG` or `_DEBUG` is defined, and may also be defined directly.|
 | `ETL_HAS_POLYMORPHIC_MESSAGES`       | Set to `1` if messages are polymorphic, otherwise `0`.|
+| `ETL_HAS_REFLECTION`                 | Defined by `etl/meta.h`. Set to `1` if the compiler supports C++26 static reflection (P2996) and `etl::meta` is available, otherwise `0`.|
 | `ETL_HAS_ERROR_ON_STRING_TRUNCATION` | Set to `1` if truncated strings are an error, otherwise `0`.|
 | `ETL_USING_LIBC_WCHAR_H`             | These macros will be defined as `0` & `1` depending on whether `ETL_NO_LIBC_WCHAR_H` is defined or not.|
 | `ETL_NOT_USING_LIBC_WCHAR_H`         | Inversion of `ETL_USING_LIBC_WCHAR_H`.|
