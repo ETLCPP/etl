@@ -619,6 +619,7 @@ namespace
     TEST(test_key_matrix_check_ghost_suppression)
     {
       key_pad_ghost_check pad;
+      using key_state = key_pad_ghost_check::key_state;
 
       pad.set_all_keys_off();
 
@@ -635,6 +636,22 @@ namespace
       {
         pad.scan();
       }
+
+      CHECK_EQUAL(0x0001, pad.get_active_keys());
+      CHECK_EQUAL(0x0001, pad.get_changed_keys());
+
+      CHECK_EQUAL(key_state::Pressed, pad.get_key_state(pad.Key0.id));
+      CHECK_EQUAL(key_state::Off, pad.get_key_state(pad.Key1.id));
+      CHECK_EQUAL(key_state::Off, pad.get_key_state(pad.Key2.id));
+      CHECK_EQUAL(key_state::Off, pad.get_key_state(pad.Key3.id));
+      CHECK_EQUAL(key_state::Off, pad.get_key_state(pad.Key4.id));
+      CHECK_EQUAL(key_state::Off, pad.get_key_state(pad.Key5.id));
+      CHECK_EQUAL(key_state::Off, pad.get_key_state(pad.Key6.id));
+      CHECK_EQUAL(key_state::Off, pad.get_key_state(pad.Key7.id));
+      CHECK_EQUAL(key_state::Off, pad.get_key_state(pad.Key8.id));
+      CHECK_EQUAL(key_state::Off, pad.get_key_state(pad.Key9.id));
+      CHECK_EQUAL(key_state::Off, pad.get_key_state(pad.Key10.id));
+      CHECK_EQUAL(key_state::Off, pad.get_key_state(pad.Key11.id));
 
       CHECK_EQUAL(1, pad.number_of_key_events());
       CHECK_EQUAL(int(pad.Key0.id), int(pad.next_key_event().key));
