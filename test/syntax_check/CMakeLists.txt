@@ -266,6 +266,7 @@ target_sources(tests PRIVATE
 		ireference_counted_message_pool.h.t.cpp
 		iterator.h.t.cpp
 		jenkins.h.t.cpp
+		key_matrix.h.t.cpp
 		largest.h.t.cpp
 		lcm.h.t.cpp
 		limiter.h.t.cpp
@@ -292,7 +293,7 @@ target_sources(tests PRIVATE
 		message_timer_interrupt.h.t.cpp
 		message_timer_locked.h.t.cpp
 		message_types.h.t.cpp
-                meta.h.t.cpp
+        meta.h.t.cpp
 		multimap.h.t.cpp
 		multiset.h.t.cpp
 		multi_array.h.t.cpp
