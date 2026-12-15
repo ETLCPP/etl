@@ -101,11 +101,29 @@ namespace etl
       typedef typename key_matrix_traits::key_state::type key_state_type;
 
       //***************************************************************************
+      /// Default constructor.
+      //***************************************************************************
+      key_event()
+        : key(0)
+        , state(key_state::Invalid)
+      {
+      }
+
+      //***************************************************************************
+      /// Construct from arguments.
+      //***************************************************************************
+      key_event(key_type k, key_state_type s)
+        : key(k)
+        , state(s)
+      {
+      }
+
+      //***************************************************************************
       /// Returns an invalid key event with key = 0 and state = Invalid.
       //***************************************************************************
       static ETL_CONSTEXPR key_event invalid_key_event()
       {
-        return key_event{0, key_state::Invalid};
+        return key_event(0, key_state::Invalid);
       }
 
       //***************************************************************************
@@ -225,7 +243,7 @@ namespace etl
       //***************************************************************************
       key_event next_key_event()
       {
-        key_event event{0, key_event::key_state::Invalid};
+        key_event event;
 
         if (!queue.empty())
         {
@@ -293,7 +311,7 @@ namespace etl
       //***************************************************************************
       key_event next_key_event()
       {
-        return key_event{0, key_event::key_state::Invalid};
+        return key_event::invalid_key_event();
       }
 
       //***************************************************************************
@@ -472,7 +490,14 @@ namespace etl
     //***************************************************************************
     key_state_type get_key_state(size_t key) const
     {
-      return translate_key_state(debouncer.get_state(key));
+      switch (debouncer.get_state(key))
+      {
+        case debouncer_type::bit_state::Off: return key_state::Off;
+        case debouncer_type::bit_state::On: return key_state::Pressed;
+        case debouncer_type::bit_state::Held: return key_state::Held;
+        case debouncer_type::bit_state::Repeating: return key_state::Repeating;
+        default: return key_state::Invalid;
+      }
     }
 
     //***************************************************************************
@@ -627,36 +652,12 @@ namespace etl
       while ((changed != 0) && !key_event_queue.full())
       {
         key_type       key   = static_cast<key_type>(etl::count_trailing_zeros(changed));
-        key_state_type state = translate_key_state(debouncer.get_state(key));
+        key_state_type state = get_key_state(key);
 
-        key_event_queue.push(key_event{key, state});
+        key_event_queue.push(key_event(key, state));
 
         changed = etl::clear_lowest_set_bit(changed);
       }
-    }
-
-    //***************************************************************************
-    /// Translate from debouncer bit_state to key_state
-    //***************************************************************************
-    key_state_type translate_key_state(typename debouncer_type::bit_state::type state) const
-    {
-      // clang-format off
-      // Check that the debouncer bit_state values are still compatible with the key_state values.
-      ETL_STATIC_ASSERT((debouncer_type::bit_state::Off       == 0) &&
-                        (debouncer_type::bit_state::On        == 1) &&
-                        (debouncer_type::bit_state::Held      == 2) &&
-                        (debouncer_type::bit_state::Repeating == 3),
-                        "Debouncer bit_state values are not compatible");
-      // clang-format on
-
-      static ETL_CONSTANT key_state_type state_translation[] = {
-        key_state::Off,       // debouncer_type::bit_state::Off
-        key_state::Pressed,   // debouncer_type::bit_state::On
-        key_state::Held,      // debouncer_type::bit_state::Held
-        key_state::Repeating, // debouncer_type::bit_state::Repeating
-      };
-
-      return key_state_type(state_translation[state]);
     }
 
     // Disable copy construction and assignment.

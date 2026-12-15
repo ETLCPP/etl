@@ -102,11 +102,17 @@ namespace
     typedef typename etl::key_matrix_traits<N_Read_Lines, 1>::read_type        read_type;
     typedef typename etl::key_matrix_traits<N_Read_Lines, 1>::write_index_type write_index_type;
 
-    SingleWriteLinePort() : read_lines(0) {}
+    SingleWriteLinePort()
+      : read_lines(0)
+    {
+    }
 
     void      key_matrix_write(write_index_type) {}
-    read_type key_matrix_read() const { return read_lines; }
-    void      key_matrix_settle() {}
+    read_type key_matrix_read() const
+    {
+      return read_lines;
+    }
+    void key_matrix_settle() {}
 
     read_type read_lines;
   };
@@ -332,18 +338,18 @@ namespace
         std::make_pair(pad.Key5, pad.Key6), std::make_pair(pad.Key6, pad.Key7),  std::make_pair(pad.Key7, pad.Key8),
         std::make_pair(pad.Key8, pad.Key9), std::make_pair(pad.Key9, pad.Key10), std::make_pair(pad.Key10, pad.Key11)};
 
-      std::array<key_output, 12> expected = {key_output{1, {key_event{0, key_state::Pressed}, key_event{0, key_state::Invalid}}},
-                                             key_output{2, {key_event{0, key_state::Off}, key_event{1, key_state::Pressed}}},
-                                             key_output{2, {key_event{1, key_state::Off}, key_event{2, key_state::Pressed}}},
-                                             key_output{2, {key_event{2, key_state::Off}, key_event{3, key_state::Pressed}}},
-                                             key_output{2, {key_event{3, key_state::Off}, key_event{4, key_state::Pressed}}},
-                                             key_output{2, {key_event{4, key_state::Off}, key_event{5, key_state::Pressed}}},
-                                             key_output{2, {key_event{5, key_state::Off}, key_event{6, key_state::Pressed}}},
-                                             key_output{2, {key_event{6, key_state::Off}, key_event{7, key_state::Pressed}}},
-                                             key_output{2, {key_event{7, key_state::Off}, key_event{8, key_state::Pressed}}},
-                                             key_output{2, {key_event{8, key_state::Off}, key_event{9, key_state::Pressed}}},
-                                             key_output{2, {key_event{9, key_state::Off}, key_event{10, key_state::Pressed}}},
-                                             key_output{2, {key_event{10, key_state::Off}, key_event{11, key_state::Pressed}}}};
+      std::array<key_output, 12> expected = {key_output{1, {key_event(0, key_state::Pressed), key_event(0, key_state::Invalid)}},
+                                             key_output{2, {key_event(0, key_state::Off), key_event(1, key_state::Pressed)}},
+                                             key_output{2, {key_event(1, key_state::Off), key_event(2, key_state::Pressed)}},
+                                             key_output{2, {key_event(2, key_state::Off), key_event(3, key_state::Pressed)}},
+                                             key_output{2, {key_event(3, key_state::Off), key_event(4, key_state::Pressed)}},
+                                             key_output{2, {key_event(4, key_state::Off), key_event(5, key_state::Pressed)}},
+                                             key_output{2, {key_event(5, key_state::Off), key_event(6, key_state::Pressed)}},
+                                             key_output{2, {key_event(6, key_state::Off), key_event(7, key_state::Pressed)}},
+                                             key_output{2, {key_event(7, key_state::Off), key_event(8, key_state::Pressed)}},
+                                             key_output{2, {key_event(8, key_state::Off), key_event(9, key_state::Pressed)}},
+                                             key_output{2, {key_event(9, key_state::Off), key_event(10, key_state::Pressed)}},
+                                             key_output{2, {key_event(10, key_state::Off), key_event(11, key_state::Pressed)}}};
 
       pad.set_all_keys_off();
 
@@ -837,7 +843,7 @@ namespace
     //*************************************************************************
     TEST(test_key_matrix_ghost_filter_32_read_lines_1_write_line)
     {
-      typedef SingleWriteLinePort<32>                         Port;
+      typedef SingleWriteLinePort<32>                        Port;
       typedef etl::key_matrix<Port, 32, 1, 1, 0, 0, 4, true> KeyMatrix;
 
       Port      port;
@@ -854,7 +860,7 @@ namespace
 #if ETL_USING_64BIT_TYPES
     TEST(test_key_matrix_ghost_filter_64_read_lines_1_write_line)
     {
-      typedef SingleWriteLinePort<64>                         Port;
+      typedef SingleWriteLinePort<64>                        Port;
       typedef etl::key_matrix<Port, 64, 1, 1, 0, 0, 4, true> KeyMatrix;
 
       Port      port;
