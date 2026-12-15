@@ -103,12 +103,6 @@ Any state can transition directly to `Off`.
 
 ## Static asserts
 
-`etl::key_matrix` translates `etl::debounce_multi` states into key event states.
-For efficiency, it uses a lookup table to do this.
-If the `etl::debounce_multi` states have been modified and are no longer compatible, then it will static assert.
-
-Other static asserts.  
-
 `N_Read > 0`  
 The number of read lines must be greater than 0.
 
