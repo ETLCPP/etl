@@ -2808,6 +2808,42 @@ namespace
     };
 
     //*************************************************************************
+    struct CountingEquality : public etl::binary_function<int, int, bool>
+    {
+      explicit CountingEquality(int& count_)
+        : count(count_)
+      {
+      }
+
+      bool operator()(int a, int b) const
+      {
+        ++count;
+        return a == b;
+      }
+
+      int& count;
+    };
+
+    //*************************************************************************
+    TEST(is_permutation_matching_prefix)
+    {
+      int data[]      = {1, 2, 3, 4, 5, 6, 7, 8};
+      int other[]     = {1, 2, 3, 4, 5, 6, 7, 8};
+      int comparisons = 0;
+
+      CHECK(etl::is_permutation(data, data + 8, other, CountingEquality(comparisons)));
+      CHECK_EQUAL(8, comparisons);
+
+      comparisons = 0;
+      CHECK(etl::is_permutation(data, data + 8, other, other + 8, CountingEquality(comparisons)));
+      CHECK_EQUAL(8, comparisons);
+
+      other[7] = 7;
+      CHECK_FALSE(etl::is_permutation(data, data + 8, other));
+      CHECK_FALSE(etl::is_permutation(data, data + 8, other, other + 8));
+    }
+
+    //*************************************************************************
     TEST(is_permutation)
     {
       int data1[]           = {1, 2, 3, 4, 5, 6, 7, 8};

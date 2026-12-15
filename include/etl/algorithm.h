@@ -1809,6 +1809,12 @@ namespace etl
   template <typename TIterator1, typename TIterator2>
   ETL_NODISCARD ETL_CONSTEXPR14 bool is_permutation(TIterator1 begin1, TIterator1 end1, TIterator2 begin2)
   {
+    while (begin1 != end1 && (*begin1 == *begin2))
+    {
+      ++begin1;
+      ++begin2;
+    }
+
     if (begin1 != end1)
     {
       TIterator2 end2 = begin2;
@@ -1840,6 +1846,12 @@ namespace etl
   template <typename TIterator1, typename TIterator2, typename TBinaryPredicate>
   ETL_NODISCARD ETL_CONSTEXPR14 bool is_permutation(TIterator1 begin1, TIterator1 end1, TIterator2 begin2, TBinaryPredicate predicate)
   {
+    while (begin1 != end1 && predicate(*begin1, *begin2))
+    {
+      ++begin1;
+      ++begin2;
+    }
+
     if (begin1 != end1)
     {
       TIterator2 end2 = begin2;
@@ -1877,6 +1889,12 @@ namespace etl
       return false;
     }
 
+    while (begin1 != end1 && (*begin1 == *begin2))
+    {
+      ++begin1;
+      ++begin2;
+    }
+
     if (begin1 != end1)
     {
       for (TIterator1 i = begin1; i != end1; ++i)
@@ -1907,6 +1925,12 @@ namespace etl
     if (etl::distance(begin1, end1) != etl::distance(begin2, end2))
     {
       return false;
+    }
+
+    while (begin1 != end1 && predicate(*begin1, *begin2))
+    {
+      ++begin1;
+      ++begin2;
     }
 
     if (begin1 != end1)
