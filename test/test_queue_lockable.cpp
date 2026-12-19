@@ -299,6 +299,21 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_move_push_pop_unlocked)
+    {
+      QueueItemM queue;
+      ItemM      item(42);
+      ItemM      result(0);
+
+      CHECK(queue.push_unlocked(std::move(item)));
+      CHECK(!bool(item));
+      CHECK(queue.pop_unlocked(result));
+      CHECK_EQUAL(42, result.value);
+      CHECK(!queue.called_lock);
+      CHECK(!queue.called_unlock);
+    }
+
+    //*************************************************************************
     TEST(test_move_push_pop)
     {
       QueueItemM queue;
