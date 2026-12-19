@@ -1303,6 +1303,96 @@ namespace
       CHECK(is_equal);
     }
 
+#if ETL_USING_CPP11
+    //*************************************************************************
+    // An element whose move assignment has no self-assignment check:
+    // a self move leaves it in the moved-from state.
+    struct SelfMoveUnsafe
+    {
+      SelfMoveUnsafe(int value_ = 0)
+        : value(value_)
+      {
+      }
+
+      SelfMoveUnsafe(const SelfMoveUnsafe& other)
+        : value(other.value)
+      {
+      }
+
+      SelfMoveUnsafe(SelfMoveUnsafe&& other)
+        : value(other.value)
+      {
+        other.value = -1;
+      }
+
+      SelfMoveUnsafe& operator=(const SelfMoveUnsafe& other)
+      {
+        value = other.value;
+        return *this;
+      }
+
+      SelfMoveUnsafe& operator=(SelfMoveUnsafe&& other)
+      {
+        value       = other.value;
+        other.value = -1;
+        return *this;
+      }
+
+      int value;
+    };
+
+    //*************************************************************************
+    TEST(test_erase_empty_range_does_not_self_move)
+    {
+      etl::vector<SelfMoveUnsafe, 5> data;
+      data.push_back(SelfMoveUnsafe(3));
+      data.push_back(SelfMoveUnsafe(4));
+      data.push_back(SelfMoveUnsafe(5));
+
+      etl::vector<SelfMoveUnsafe, 5>::iterator itr = data.erase(data.cbegin() + 1, data.cbegin() + 1);
+
+      CHECK(itr == data.begin() + 1);
+      CHECK_EQUAL(3U, data.size());
+      CHECK_EQUAL(3, data[0].value);
+      CHECK_EQUAL(4, data[1].value);
+      CHECK_EQUAL(5, data[2].value);
+    }
+
+    //*************************************************************************
+    TEST(test_insert_position_empty_range_does_not_self_move)
+    {
+      etl::vector<SelfMoveUnsafe, 5> data;
+      data.push_back(SelfMoveUnsafe(3));
+      data.push_back(SelfMoveUnsafe(4));
+      data.push_back(SelfMoveUnsafe(5));
+
+      const SelfMoveUnsafe source[1] = {SelfMoveUnsafe(9)};
+
+      data.insert(data.cbegin() + 1, source, source);
+
+      CHECK_EQUAL(3U, data.size());
+      CHECK_EQUAL(3, data[0].value);
+      CHECK_EQUAL(4, data[1].value);
+      CHECK_EQUAL(5, data[2].value);
+    }
+
+    //*************************************************************************
+    TEST(test_insert_position_zero_values_does_not_self_move)
+    {
+      etl::vector<SelfMoveUnsafe, 5> data;
+      data.push_back(SelfMoveUnsafe(3));
+      data.push_back(SelfMoveUnsafe(4));
+      data.push_back(SelfMoveUnsafe(5));
+
+      data.insert(data.cbegin() + 1, 0U, SelfMoveUnsafe(9));
+
+      CHECK_EQUAL(3U, data.size());
+      CHECK_EQUAL(3, data[0].value);
+      CHECK_EQUAL(4, data[1].value);
+      CHECK_EQUAL(5, data[2].value);
+    }
+#endif
+
     //*************************************************************************
     TEST_FIXTURE(SetupFixture, test_erase_range_outofbounds)
     {

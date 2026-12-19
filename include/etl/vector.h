@@ -824,6 +824,11 @@ namespace etl
       ETL_ASSERT_OR_RETURN((size() + n) <= CAPACITY, ETL_ERROR(vector_full));
       ETL_ASSERT_CHECK_EXTRA(cbegin() <= position && position <= cend(), ETL_ERROR(vector_out_of_bounds));
 
+      if (n == 0)
+      {
+        return;
+      }
+
       iterator position_ = to_iterator(position);
 
       size_t insert_n     = n;
@@ -893,6 +898,11 @@ namespace etl
 
       ETL_ASSERT_OR_RETURN((size() + count) <= CAPACITY, ETL_ERROR(vector_full));
       ETL_ASSERT_CHECK_EXTRA(cbegin() <= position && position <= cend(), ETL_ERROR(vector_out_of_bounds));
+
+      if (count == 0)
+      {
+        return;
+      }
 
       size_t insert_n     = count;
       size_t insert_begin = static_cast<size_t>(etl::distance(cbegin(), position));
@@ -985,6 +995,11 @@ namespace etl
 
       iterator first_ = to_iterator(first);
       iterator last_  = to_iterator(last);
+
+      if (first == last)
+      {
+        return first_;
+      }
 
       if (first == begin() && last == end())
       {
