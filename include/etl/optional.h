@@ -336,9 +336,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       T* operator->()
       {
-#if ETL_IS_DEBUG_BUILD
-        ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
+        ETL_ASSERT_OR_RETURN_VALUE(has_value(), ETL_ERROR(optional_invalid), ETL_NULLPTR);
 
         return &storage.u.value;
       }
@@ -349,9 +347,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       const T* operator->() const
       {
-#if ETL_IS_DEBUG_BUILD
-        ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
+        ETL_ASSERT_OR_RETURN_VALUE(has_value(), ETL_ERROR(optional_invalid), ETL_NULLPTR);
 
         return &storage.u.value;
       }
@@ -362,9 +358,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       T& operator*() ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.u.value;
       }
@@ -375,9 +369,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       const T& operator*() const ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.u.value;
       }
@@ -389,9 +381,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       T&& operator*() &&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.u.value);
       }
@@ -402,9 +392,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       const T&& operator*() const&&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.u.value);
       }
@@ -433,9 +421,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       T& value() ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.u.value;
       }
@@ -446,9 +432,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       const T& value() const ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.u.value;
       }
@@ -469,9 +453,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       T&& value() &&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.u.value);
       }
@@ -482,9 +464,7 @@ namespace etl
       ETL_CONSTEXPR20_STL
       const T&& value() const&&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.u.value);
       }
@@ -769,32 +749,7 @@ namespace etl
       {
       }
 
-#include "private/diagnostic_uninitialized_push.h"
-
-      //***************************************************************************
-      /// Copy constructor.
-      //***************************************************************************
-      ETL_CONSTEXPR14 optional_impl(const optional_impl& other) ETL_NOEXCEPT
-      {
-        if (other.has_value())
-        {
-          storage.construct(other.value());
-        }
-      }
-#include "private/diagnostic_pop.h"
-
 #if ETL_USING_CPP11
-      //***************************************************************************
-      /// Move constructor.
-      //***************************************************************************
-      ETL_CONSTEXPR14 optional_impl(optional_impl&& other) ETL_NOEXCEPT
-      {
-        if (other.has_value())
-        {
-          storage.construct(etl::move(other.value()));
-        }
-      }
-
       //***************************************************************************
       /// Constructor from value type.
       //***************************************************************************
@@ -846,48 +801,6 @@ namespace etl
       }
 
       //***************************************************************************
-      /// Assignment operator from optional_impl.
-      //***************************************************************************
-      ETL_CONSTEXPR14 optional_impl& operator=(const optional_impl& other) ETL_NOEXCEPT
-      {
-        if (this != &other)
-        {
-          if (other.has_value())
-          {
-            storage.construct(other.value());
-          }
-          else
-          {
-            storage.destroy();
-          }
-        }
-
-        return *this;
-      }
-
-#if ETL_USING_CPP11
-      //***************************************************************************
-      /// Assignment operator from optional_impl.
-      //***************************************************************************
-      ETL_CONSTEXPR14 optional_impl& operator=(optional_impl&& other) ETL_NOEXCEPT
-      {
-        if (this != &other)
-        {
-          if (other.has_value())
-          {
-            storage.construct(etl::move(other.value()));
-          }
-          else
-          {
-            storage.destroy();
-          }
-        }
-
-        return *this;
-      }
-#endif
-
-      //***************************************************************************
       /// Assignment operator from value type.
       //***************************************************************************
       ETL_CONSTEXPR14 optional_impl& operator=(const T& value_) ETL_NOEXCEPT
@@ -916,9 +829,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 T* operator->()
       {
-#if ETL_IS_DEBUG_BUILD
-        ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
+        ETL_ASSERT_OR_RETURN_VALUE(has_value(), ETL_ERROR(optional_invalid), ETL_NULLPTR);
 
         return &storage.value;
       }
@@ -928,9 +839,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 const T* operator->() const
       {
-#if ETL_IS_DEBUG_BUILD
-        ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
+        ETL_ASSERT_OR_RETURN_VALUE(has_value(), ETL_ERROR(optional_invalid), ETL_NULLPTR);
 
         return &storage.value;
       }
@@ -940,9 +849,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 T& operator*() ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.value;
       }
@@ -952,9 +859,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 const T& operator*() const ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.value;
       }
@@ -965,9 +870,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 T&& operator*() &&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.value);
       }
@@ -977,9 +880,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 const T&& operator*() const&&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.value);
       }
@@ -1006,9 +907,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 T& value() ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.value;
       }
@@ -1018,9 +917,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 const T& value() const ETL_LVALUE_REF_QUALIFIER
       {
-#if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-#endif
 
         return storage.value;
       }
@@ -1039,9 +936,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 T&& value() &&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.value);
       }
@@ -1051,9 +946,7 @@ namespace etl
       //***************************************************************************
       ETL_CONSTEXPR14 const T&& value() const&&
       {
-  #if ETL_IS_DEBUG_BUILD
         ETL_ASSERT(has_value(), ETL_ERROR(optional_invalid));
-  #endif
 
         return etl::move(storage.value);
       }
@@ -2351,6 +2244,14 @@ namespace etl
     lhs.swap(rhs);
   }
 
+#if ETL_USING_CPP11
+  #if ETL_NOT_USING_STL && !ETL_USING_BUILTIN_IS_TRIVIALLY_COPYABLE
+  template <typename T>
+  struct is_trivially_copyable<etl::optional<T>> : etl::bool_constant<etl::is_trivially_copyable<T>::value>
+  {
+  };
+  #endif
+#endif
 } // namespace etl
 
 #undef ETL_OPTIONAL_ENABLE_CPP14

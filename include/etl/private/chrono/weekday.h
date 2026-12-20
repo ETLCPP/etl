@@ -95,24 +95,6 @@ namespace etl
       }
 
       //***********************************************************************
-      /// Copy constructor
-      //***********************************************************************
-      ETL_CONSTEXPR14 weekday(const etl::chrono::weekday& other) ETL_NOEXCEPT
-        : value(other.value)
-      {
-      }
-
-      //***********************************************************************
-      /// Assignment operator
-      //***********************************************************************
-      ETL_CONSTEXPR14 etl::chrono::weekday& operator=(const etl::chrono::weekday& rhs) ETL_NOEXCEPT
-      {
-        value = rhs.value;
-
-        return *this;
-      }
-
-      //***********************************************************************
       /// Pre-increment operator
       //***********************************************************************
       ETL_CONSTEXPR14 etl::chrono::weekday& operator++() ETL_NOEXCEPT
@@ -415,24 +397,6 @@ namespace etl
       ETL_CONSTEXPR14 explicit weekday_last(const etl::chrono::weekday& wd_) ETL_NOEXCEPT
         : wd(wd_)
       {
-      }
-
-      //***********************************************************************
-      /// Copy constructor
-      //***********************************************************************
-      ETL_CONSTEXPR14 weekday_last(const etl::chrono::weekday_last& other) ETL_NOEXCEPT
-        : wd(other.wd)
-      {
-      }
-
-      //***********************************************************************
-      /// Assignment operator
-      //***********************************************************************
-      ETL_CONSTEXPR14 etl::chrono::weekday_last& operator=(const etl::chrono::weekday_last& rhs) ETL_NOEXCEPT
-      {
-        wd = rhs.wd;
-
-        return *this;
       }
 
       //***********************************************************************

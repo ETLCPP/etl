@@ -167,6 +167,15 @@ namespace
       CHECK(!data.empty());
     }
 
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_constructor_range_excess)
+    {
+      Compare_Data excess_data(initial_data.begin(), initial_data.end());
+      excess_data.push_back(10);
+
+      CHECK_THROW(Data data(excess_data.begin(), excess_data.end()), etl::vector_full);
+    }
+
 #if ETL_HAS_INITIALIZER_LIST
     //*************************************************************************
     TEST(test_constructor_initializer_list)
@@ -176,6 +185,14 @@ namespace
 
       CHECK_EQUAL(compare_data.size(), data.size());
       CHECK(std::equal(compare_data.begin(), compare_data.end(), data.begin()));
+    }
+
+    //*************************************************************************
+    TEST(test_constructor_initializer_list_excess)
+    {
+      std::initializer_list<int> excess_data = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+
+      CHECK_THROW(Data data(excess_data), etl::vector_full);
     }
 #endif
 
@@ -594,6 +611,40 @@ namespace
       bool is_equal = std::equal(data.begin(), data.end(), compare_data.begin());
 
       CHECK(is_equal);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assign_range_excess)
+    {
+      Compare_Data excess_data(initial_data.begin(), initial_data.end());
+      excess_data.push_back(10);
+
+      Data data(swap_data.begin(), swap_data.end());
+
+      CHECK_THROW(data.assign(excess_data.begin(), excess_data.end()), etl::vector_full);
+
+      // The vector is left unchanged.
+      CHECK_EQUAL(swap_data.size(), data.size());
+      CHECK(std::equal(swap_data.begin(), swap_data.end(), data.begin()));
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assignment_interface_excess)
+    {
+      Compare_Data excess_data(initial_data.begin(), initial_data.end());
+      excess_data.push_back(10);
+
+      etl::vector<int, SIZE + 1> data1(excess_data.begin(), excess_data.end());
+      Data                       data2(swap_data.begin(), swap_data.end());
+
+      IData& idata1 = data1;
+      IData& idata2 = data2;
+
+      CHECK_THROW(idata2 = idata1, etl::vector_full);
+
+      // The vector is left unchanged.
+      CHECK_EQUAL(swap_data.size(), data2.size());
+      CHECK(std::equal(swap_data.begin(), swap_data.end(), data2.begin()));
     }
 
     //*************************************************************************
