@@ -2402,6 +2402,122 @@ namespace
       CHECK(ref == cdata[0]);
 #include "etl/private/diagnostic_pop.h"
     }
+
+#if ETL_USING_CPP11
+    //*************************************************************************
+    // An element whose move assignment has no self-assignment check:
+    // a self move leaves it in the moved-from state.
+    struct SelfMoveUnsafe
+    {
+      SelfMoveUnsafe(int value_ = 0)
+        : value(value_)
+      {
+      }
+
+      SelfMoveUnsafe(const SelfMoveUnsafe& other)
+        : value(other.value)
+      {
+      }
+
+      SelfMoveUnsafe(SelfMoveUnsafe&& other)
+        : value(other.value)
+      {
+        other.value = -1;
+      }
+
+      SelfMoveUnsafe& operator=(const SelfMoveUnsafe& other)
+      {
+        value = other.value;
+        return *this;
+      }
+
+      SelfMoveUnsafe& operator=(SelfMoveUnsafe&& other)
+      {
+        value       = other.value;
+        other.value = -1;
+        return *this;
+      }
+
+      int value;
+    };
+
+    typedef etl::deque<SelfMoveUnsafe, 8> DataSelfMove;
+
+    //*************************************************************************
+    static void fill_self_move_data(DataSelfMove& data)
+    {
+      for (int i = 0; i < 6; ++i)
+      {
+        data.push_back(SelfMoveUnsafe(i));
+      }
+    }
+
+    //*************************************************************************
+    static bool self_move_data_unchanged(const DataSelfMove& data)
+    {
+      if (data.size() != 6U)
+      {
+        return false;
+      }
+
+      for (size_t i = 0; i < data.size(); ++i)
+      {
+        if (data[i].value != static_cast<int>(i))
+        {
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    //*************************************************************************
+    TEST(test_erase_empty_range_does_not_self_move)
+    {
+      for (size_t offset = 1; offset < 6; ++offset)
+      {
+        DataSelfMove data;
+        fill_self_move_data(data);
+
+        DataSelfMove::iterator itr = data.erase(data.cbegin() + offset, data.cbegin() + offset);
+
+        CHECK(itr == data.begin() + offset);
+        CHECK(self_move_data_unchanged(data));
+      }
+    }
+
+    //*************************************************************************
+    TEST(test_insert_position_empty_range_does_not_self_move)
+    {
+      const SelfMoveUnsafe source[1] = {SelfMoveUnsafe(9)};
+
+      for (size_t offset = 1; offset < 6; ++offset)
+      {
+        DataSelfMove data;
+        fill_self_move_data(data);
+
+        DataSelfMove::iterator itr = data.insert(data.cbegin() + offset, source, source);
+
+        CHECK(itr == data.begin() + offset);
+        CHECK(self_move_data_unchanged(data));
+      }
+    }
+
+    //*************************************************************************
+    TEST(test_insert_position_zero_values_does_not_self_move)
+    {
+      for (size_t offset = 1; offset < 6; ++offset)
+      {
+        DataSelfMove data;
+        fill_self_move_data(data);
+
+        DataSelfMove::iterator itr = data.insert(data.cbegin() + offset, 0U, SelfMoveUnsafe(9));
+
+        CHECK(itr == data.begin() + offset);
+        CHECK(self_move_data_unchanged(data));
+      }
+    }
+#endif
   }
 } // namespace
 
