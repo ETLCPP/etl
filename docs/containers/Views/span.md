@@ -342,32 +342,6 @@ Returns the size of the span in bytes.
 
 ```cpp
 template <typename T1, size_t N1, typename T2, size_t N2>
-ETL_NODISCARD 
-ETL_CONSTEXPR
-bool operator ==(const etl::span<T1, N1>& lhs, const etl::span<T2, N2>& rhs) ETL_NOEXCEPT
-```
-**Description**  
-Compare two spans for equality.  
-Returns true if they both point to the same range of data.  
-From: `20.35.12`
-
----
-
-```cpp
-template <typename T1, size_t N1, typename T2, size_t N2>
-ETL_NODISCARD
-ETL_CONSTEXPR
-bool operator !=(const etl::span<T1, N1>& lhs, const etl::span<T2, N2>& rhs) ETL_NOEXCEPT
-```
-**Description**  
-Compare two spans for inequality.  
-Returns true if they don't both point to the same range of data.  
-From: `20.35.12`
-
----
-
-```cpp
-template <typename T1, size_t N1, typename T2, size_t N2>
 bool equal(const etl::span<T1, N1>& lhs, const etl::span<T2, N2>& rhs)
 ```
 **Description**  

@@ -1413,15 +1413,6 @@ namespace
       CHECK_TRUE(etl::equal(view6, view7));
       CHECK_TRUE(etl::equal(view6, view8));
       CHECK_TRUE(etl::equal(view8, view8));
-
-      CHECK_TRUE(view1 == view2);
-      CHECK_FALSE(view1 == view3);
-      CHECK_FALSE(view1 == view4);
-      CHECK_FALSE(view1 == view5);
-      CHECK_TRUE(view6 == view6);
-      CHECK_TRUE(view6 == view7);
-      CHECK_FALSE(view6 == view8);
-      CHECK_TRUE(view8 == view8);
     }
 
     //*************************************************************************
@@ -1451,15 +1442,6 @@ namespace
       CHECK_TRUE(etl::equal(view6, view7));
       CHECK_TRUE(etl::equal(view6, view8));
       CHECK_TRUE(etl::equal(view8, view8));
-
-      CHECK_TRUE(view1 == view2);
-      CHECK_FALSE(view1 == view3);
-      CHECK_FALSE(view1 == view4);
-      CHECK_FALSE(view1 == view5);
-      CHECK_TRUE(view6 == view6);
-      CHECK_TRUE(view6 == view7);
-      CHECK_FALSE(view6 == view8);
-      CHECK_TRUE(view8 == view8);
     }
 
     //*************************************************************************
@@ -1489,15 +1471,6 @@ namespace
       CHECK_TRUE(etl::equal(view6, view7));
       CHECK_TRUE(etl::equal(view6, view8));
       CHECK_TRUE(etl::equal(view8, view8));
-
-      CHECK_FALSE(view1 != view2);
-      CHECK_TRUE(view1 != view3);
-      CHECK_TRUE(view1 != view4);
-      CHECK_TRUE(view1 != view5);
-      CHECK_FALSE(view6 != view6);
-      CHECK_FALSE(view6 != view7);
-      CHECK_TRUE(view6 != view8);
-      CHECK_FALSE(view8 != view8);
     }
 
     //*************************************************************************
@@ -1527,16 +1500,6 @@ namespace
       CHECK_TRUE(etl::equal(view6, view7));
       CHECK_TRUE(etl::equal(view6, view8));
       CHECK_TRUE(etl::equal(view8, view8));
-
-      CHECK_FALSE(view1 != view1);
-      CHECK_FALSE(view1 != view2);
-      CHECK_TRUE(view1 != view3);
-      CHECK_TRUE(view1 != view4);
-      CHECK_TRUE(view1 != view5);
-      CHECK_FALSE(view6 != view6);
-      CHECK_FALSE(view6 != view7);
-      CHECK_TRUE(view6 != view8);
-      CHECK_FALSE(view8 != view8);
     }
 
     //*************************************************************************
