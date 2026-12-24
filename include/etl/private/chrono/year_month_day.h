@@ -85,6 +85,13 @@ namespace etl
         etl::chrono::year  current_year(1970);
         etl::chrono::month current_month(1);
 
+        // Go back to the year for days before 1970
+        while (days_since_epoch < 0)
+        {
+          --current_year;
+          days_since_epoch += current_year.is_leap() ? 366 : 365;
+        }
+
         // Find the year
         while (true)
         {
@@ -250,6 +257,12 @@ namespace etl
         for (etl::chrono::year yr(1970); yr < this->year(); ++yr)
         {
           day_count += yr.is_leap() ? 366 : 365;
+        }
+
+        // Subtract days for years before 1970
+        for (etl::chrono::year yr(this->year()); yr < etl::chrono::year(1970); ++yr)
+        {
+          day_count -= yr.is_leap() ? 366 : 365;
         }
 
         // Add days for months in the current year
