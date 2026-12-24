@@ -387,6 +387,19 @@ namespace etl
     }
   }
 
+  namespace private_algorithm
+  {
+    // Compare the key without converting it to the element type, including in C++03.
+    struct search_less
+    {
+      template <typename TLeft, typename TRight>
+      ETL_CONSTEXPR bool operator()(const TLeft& lhs, const TRight& rhs) const
+      {
+        return lhs < rhs;
+      }
+    };
+  } // namespace private_algorithm
+
   //***************************************************************************
   // lower_bound
   //***************************************************************************
@@ -421,9 +434,7 @@ namespace etl
   template <typename TIterator, typename TValue>
   ETL_NODISCARD ETL_CONSTEXPR14 TIterator lower_bound(TIterator first, TIterator last, const TValue& value)
   {
-    typedef etl::less<typename etl::iterator_traits<TIterator>::value_type> compare;
-
-    return etl::lower_bound(first, last, value, compare());
+    return etl::lower_bound(first, last, value, private_algorithm::search_less());
   }
 
   //***************************************************************************
@@ -460,9 +471,7 @@ namespace etl
   template <typename TIterator, typename TValue>
   ETL_NODISCARD ETL_CONSTEXPR14 TIterator upper_bound(TIterator first, TIterator last, const TValue& value)
   {
-    typedef etl::less<typename etl::iterator_traits<TIterator>::value_type> compare;
-
-    return etl::upper_bound(first, last, value, compare());
+    return etl::upper_bound(first, last, value, private_algorithm::search_less());
   }
 
   //***************************************************************************
@@ -471,16 +480,13 @@ namespace etl
   template <typename TIterator, typename TValue, typename TCompare>
   ETL_NODISCARD ETL_CONSTEXPR14 ETL_OR_STD::pair<TIterator, TIterator> equal_range(TIterator first, TIterator last, const TValue& value, TCompare compare)
   {
-    return ETL_OR_STD::make_pair(etl::lower_bound(first, last, value, compare), etl::upper_bound(first, last, value, compare));
+    return ETL_OR_STD::pair<TIterator, TIterator>(etl::lower_bound(first, last, value, compare), etl::upper_bound(first, last, value, compare));
   }
 
   template <typename TIterator, typename TValue>
-  ETL_NODISCARD
-  ETL_OR_STD::pair<TIterator, TIterator> equal_range(TIterator first, TIterator last, const TValue& value)
+  ETL_NODISCARD ETL_CONSTEXPR14 ETL_OR_STD::pair<TIterator, TIterator> equal_range(TIterator first, TIterator last, const TValue& value)
   {
-    typedef etl::less<typename etl::iterator_traits<TIterator>::value_type> compare;
-
-    return ETL_OR_STD::make_pair(etl::lower_bound(first, last, value, compare()), etl::upper_bound(first, last, value, compare()));
+    return etl::equal_range(first, last, value, private_algorithm::search_less());
   }
 
   //***************************************************************************
@@ -497,9 +503,7 @@ namespace etl
   template <typename TIterator, typename T>
   ETL_NODISCARD ETL_CONSTEXPR14 bool binary_search(TIterator first, TIterator last, const T& value)
   {
-    typedef etl::less<typename etl::iterator_traits<TIterator>::value_type> compare;
-
-    return binary_search(first, last, value, compare());
+    return etl::binary_search(first, last, value, private_algorithm::search_less());
   }
 
   //***************************************************************************

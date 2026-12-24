@@ -757,6 +757,36 @@ namespace
       }
     }
 
+#if ETL_USING_CPP14
+    //*************************************************************************
+    TEST(equal_range_constexpr)
+    {
+      static constexpr int values[] = {1, 2, 2, 3};
+      constexpr auto       range    = etl::equal_range(values, values + 4, 2);
+      CHECK(range.first == values + 1);
+      CHECK(range.second == values + 3);
+    }
+#endif
+
+    //*************************************************************************
+    TEST(binary_search_with_wider_key)
+    {
+      const unsigned char  values[] = {0, 7, 7, 255};
+      const unsigned char* first    = values;
+      const unsigned char* last     = values + 4;
+
+      for (int key = -1; key <= 256; ++key)
+      {
+        CHECK(etl::lower_bound(first, last, key) == std::lower_bound(first, last, key));
+        CHECK(etl::upper_bound(first, last, key) == std::upper_bound(first, last, key));
+        CHECK(etl::binary_search(first, last, key) == std::binary_search(first, last, key));
+
+        const auto range = etl::equal_range(first, last, key);
+        CHECK(range.first == std::lower_bound(first, last, key));
+        CHECK(range.second == std::upper_bound(first, last, key));
+      }
+    }
+
     //*************************************************************************
     TEST(binary_search_random_iterator)
     {

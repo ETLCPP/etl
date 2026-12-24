@@ -5,6 +5,10 @@ weight: 2002
 
 Click on the links to see the original Github page.
 
+## Unreleased
+
+[#1725](https://github.com/ETLCPP/etl/pull/1725) The default overloads of `lower_bound`, `upper_bound`, `equal_range` and `binary_search` now compare the search key directly with the elements. If you specialize `etl::less<T>` for the iterator's value type, pass it explicitly to keep that ordering. This also affects `binary_find`, which calls `lower_bound`. Use its five-argument overload to supply both the ordering and equality predicates.
+
 ## 20.49.0
 
 **Pull requests:**  
