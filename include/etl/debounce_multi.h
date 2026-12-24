@@ -44,22 +44,6 @@ SOFTWARE.
 
 namespace etl
 {
-  //***************************************************************************
-  /// States fit in 2 bits.
-  //***************************************************************************
-  struct debounce_state_id
-  {
-    typedef uint_least8_t type;
-
-    enum
-    {
-      Off       = 0, // Debounced state is Off.
-      On        = 1, // Debounced state is On.
-      Held      = 2, // Debounced state is Held. Implies On.
-      Repeating = 3, // Debounced state is Repeating. Implies Held and On.
-    };
-  };
-
   //*************************************************************************
   /// Debounces a contiguous group of bits read from an IO port.
   ///\tparam TValue       The type of the port value (uint8_t/16_t/32_t/64_t).
@@ -78,12 +62,26 @@ namespace etl
   {
   private:
 
+    // The types that can hold the counter values.
+    // Used to determine the type of the per-bit counters.
     typedef typename etl::smallest_uint_for_value<Valid_Count>::type  valid_count_type;
     typedef typename etl::smallest_uint_for_value<Hold_Count>::type   hold_count_type;
     typedef typename etl::smallest_uint_for_value<Repeat_Count>::type repeat_count_type;
 
-    // Determine the type of the per-bit counters. Must be able to hold the largest of Valid_Count, Hold_Count and Repeat_Count.
+    // Determine the type of the per-bit counters.
+    // Must be able to hold the largest of Valid_Count, Hold_Count and Repeat_Count.
     typedef typename etl::largest_type<valid_count_type, hold_count_type, repeat_count_type>::type count_type;
+
+    enum key_matrix_mode
+    {
+      Off_On,
+      Off_On_Held,
+      Off_On_Repeat,
+      Off_On_Held_Repeat
+    };
+
+    static ETL_CONSTANT int Key_Matrix_Mode =
+      (Hold_Count == 0) ? ((Repeat_Count == 0) ? Off_On : Off_On_Repeat) : ((Repeat_Count == 0) ? Off_On_Held : Off_On_Held_Repeat);
 
   public:
 
@@ -94,8 +92,27 @@ namespace etl
     ETL_STATIC_ASSERT(Valid_Count >= 1,                                                   "Valid_Count must be at least 1");
     // clang-format on
 
-    typedef TValue            value_type;
-    typedef debounce_state_id state_id;
+    typedef TValue value_type;
+
+    //***************************************************************************
+    /// States fit in 2 bits.
+    //***************************************************************************
+    class bit_state
+    {
+    public:
+
+      typedef uint_least8_t type;
+
+      enum
+      {
+        Off       = 0,
+        On        = 1,
+        Held      = 2,
+        Repeating = 3
+      };
+    };
+
+    typedef typename bit_state::type bit_state_type;
 
     //***************************************************************************
     /// Constructor. All bits start in the 'Off' state.
@@ -112,14 +129,35 @@ namespace etl
     //***************************************************************************
     void reset(value_type initial = 0)
     {
-      sample     = initial & field_mask();
-      state_low  = sample;
-      state_high = 0;
-      changed    = 0;
-      bit_index  = 0;
+      sample      = initial & field_mask();
+      state_low   = sample;
+      state_high  = 0;
+      changed     = 0;
+      bit_counter = 0;
 
       // Clear the timers for all bits.
       counts.fill(0);
+    }
+
+    //***************************************************************************
+    /// Clear the bits states according to a mask.
+    /// The bits that are cleared will be set to the 'Off' state.
+    ///\param mask The mask of bits to clear. A set bit in the mask will be cleared.
+    //***************************************************************************
+    void clear(value_type mask)
+    {
+      sample     = sample & ~mask;
+      state_low  = state_low & ~mask;
+      state_high = state_high & ~mask;
+      changed    = changed & ~mask;
+
+      // Clear the timers for masked bits.
+      while (mask != 0)
+      {
+        size_t index  = etl::count_trailing_zeros(mask);
+        counts[index] = 0;
+        mask          = etl::clear_lowest_set_bit(mask);
+      }
     }
 
     //***************************************************************************
@@ -137,12 +175,12 @@ namespace etl
         if (initial)
         {
           sample |= bit;
-          set_bit_state(bit, state_id::On);
+          set_bit_state(bit, bit_state::On);
         }
         else
         {
           sample &= ~bit;
-          set_bit_state(bit, state_id::Off);
+          set_bit_state(bit, bit_state::Off);
         }
 
         clear_changed_state(bit);
@@ -152,7 +190,7 @@ namespace etl
 
     //***************************************************************************
     /// Updates a bit.
-    /// The value of 'raw_next' must not change between calls to update_incremental() until all bits have been processed.
+    /// The value of 'next' must not change between calls to update_incremental() until all bits have been processed.
     /// Do not call update() after update_incremental() on the same instance unless update_incremental() has completed a full cycle (returned true).
     /// Returns true if all of the bits have been processed.
     //***************************************************************************
@@ -162,25 +200,100 @@ namespace etl
       const value_type changed_bits = sample ^ next;
 
       // First bit?
-      if (bit_index == 0)
+      if (bit_counter == 0)
       {
         changed = 0;
       }
 
-      count_type*      pcount          = &counts[bit_index];
-      const value_type bit             = bit_mask(bit_index);
+      count_type*      pcount          = &counts[bit_counter];
+      const value_type bit             = bit_mask(bit_counter);
       const bool       bit_has_changed = (changed_bits & bit) != 0;
       const bool       bit_is_set      = (next & bit) != 0;
 
-      update_bit(bit_has_changed, bit, pcount, bit_is_set);
+      update_bit<Key_Matrix_Mode>(bit_has_changed, bit, pcount, bit_is_set);
 
-      ++bit_index;
+      ++bit_counter;
 
       // Have we processed all of the bits?
-      if (bit_index == Width)
+      if (bit_counter == Width)
       {
-        bit_index = 0;
-        sample    = next;
+        bit_counter = 0;
+        sample      = next;
+        return true;
+      }
+      else
+      {
+        return false;
+      }
+    }
+
+    //***************************************************************************
+    /// Updates a contiguous group of bits, starting at 'offset', using the
+    /// least significant 'count' bits of 'bits' as the new sample values for
+    /// that group.
+    /// This allows the full Width of bits to be supplied over several calls,
+    /// e.g. a 9 bit field may be updated 3 bits at a time over 3 calls.
+    /// The supplied groups must not overlap and, taken together over a full
+    /// cycle, must cover every bit in [0, Width) exactly once. The order in
+    /// which groups are supplied within a cycle does not matter, but a full
+    /// cycle must complete (return true) before starting another, and the
+    /// non-group_count bits of 'bits' are ignored.
+    /// Do not call update() or the single-bit update_incremental() on the same
+    /// instance unless this has completed a full cycle (returned true).
+    ///\param bits   The new sample values.
+    ///\param offset The bit number of the first bit in the group [0, Width).
+    ///\param count  The number of bits in the group. 'offset + count' must not exceed Width.
+    ///\return 'true' if all of the bits in the field have now been processed.
+    //***************************************************************************
+    bool update_incremental(value_type bits, const size_t offset, size_t count)
+    {
+      // First group of a new cycle?
+      if (bit_counter == 0)
+      {
+        changed = 0;
+      }
+
+      // Limit the count to the number of bits remaining in the field.
+      if (offset + count > Width)
+      {
+        count = Width - offset;
+      }
+
+      // A mask of the bits that are being updated.
+      const value_type mask = etl::make_mask<value_type>(offset, count);
+
+      // Mask the supplied bits to ensure they match the offset and count.
+      bits &= mask;
+
+      // Get the bits that have changed.
+      const value_type changed_bits = static_cast<value_type>((sample ^ bits) & mask);
+
+      // The first bit to process.
+      value_type bit = bit_mask(offset);
+
+      // The pointer to the first counter to update.
+      count_type* pcount = &counts[offset];
+
+      bit_counter += static_cast<uint8_t>(count);
+
+      while (count-- != 0)
+      {
+        const bool bit_is_set      = (bits & bit) != 0;
+        const bool bit_has_changed = (changed_bits & bit) != 0;
+
+        update_bit<Key_Matrix_Mode>(bit_has_changed, bit, pcount, bit_is_set);
+
+        ++pcount;
+        bit <<= 1;
+      }
+
+      // Update the sample to match the new bits.
+      sample = (sample & ~mask) | bits;
+
+      // Have we processed all of the bits?
+      if (bit_counter >= Width)
+      {
+        bit_counter = 0;
         return true;
       }
       else
@@ -200,19 +313,20 @@ namespace etl
 
       changed = 0;
 
-      // The initial loop conditions.
-      count_type* pcount = counts.data(); // Pointer to the first bit's timer.
-      value_type  bit    = 1U;            // Mask for the first bit in the field.
+      // Only bits that changed, are currently active, or are currently set can possibly transition.
+      value_type relevant = changed_bits | state_low | state_high | next;
 
-      for (size_t i = 0; i < Width; ++i)
+      while (relevant != 0)
       {
+        const size_t     i   = static_cast<size_t>(etl::count_trailing_zeros(relevant));
+        const value_type bit = bit_mask(i);
+
         const bool bit_has_changed = (changed_bits & bit) != 0;
         const bool bit_is_set      = (next & bit) != 0;
 
-        update_bit(bit_has_changed, bit, pcount, bit_is_set);
+        update_bit<Key_Matrix_Mode>(bit_has_changed, bit, &counts[i], bit_is_set);
 
-        bit = bit << 1U; // Move to the next bit.
-        ++pcount;        // Move to the next bit's timer.
+        relevant = etl::clear_lowest_set_bit(relevant);
       }
 
       sample = next;
@@ -235,12 +349,24 @@ namespace etl
     /// Returns true if the bit is currently set.
     ///\param n The bit number [0, Width).
     //***************************************************************************
-    bool is_set(size_t n) const
+    bool is_off(size_t n) const
     {
       const value_type     bit   = bit_mask(n);
-      const state_id::type state = get_bit_state(bit);
+      const bit_state_type state = get_bit_state(bit);
 
-      return (state >= state_id::On);
+      return (state == bit_state::Off);
+    }
+
+    //***************************************************************************
+    /// Returns true if the bit is currently set.
+    ///\param n The bit number [0, Width).
+    //***************************************************************************
+    bool is_on(size_t n) const
+    {
+      const value_type     bit   = bit_mask(n);
+      const bit_state_type state = get_bit_state(bit);
+
+      return (state >= bit_state::On);
     }
 
     //***************************************************************************
@@ -250,9 +376,9 @@ namespace etl
     bool is_held(size_t n) const
     {
       const value_type     bit   = bit_mask(n);
-      const state_id::type state = get_bit_state(bit);
+      const bit_state_type state = get_bit_state(bit);
 
-      return (state >= state_id::Held) && (Hold_Count > 0);
+      return (Hold_Count > 0) && (state >= bit_state::Held);
     }
 
     //***************************************************************************
@@ -262,9 +388,9 @@ namespace etl
     bool is_repeating(size_t n) const
     {
       const value_type     bit   = bit_mask(n);
-      const state_id::type state = get_bit_state(bit);
+      const bit_state_type state = get_bit_state(bit);
 
-      return (state == state_id::Repeating);
+      return (Repeat_Count > 0) && (state >= bit_state::Repeating);
     }
 
     //***************************************************************************
@@ -276,10 +402,18 @@ namespace etl
     }
 
     //***************************************************************************
+    /// Returns a mask of the current sample.
+    //***************************************************************************
+    value_type get_sample() const
+    {
+      return sample;
+    }
+
+    //***************************************************************************
     /// Returns a mask of all currently active bits (state >= On), where a set
     /// bit always means 'active'.
     //***************************************************************************
-    value_type get_active_mask() const
+    value_type get_active() const
     {
       // A bit is 'active' (state >= On) if it is set in either state_low or state_high.
       return (state_low | state_high);
@@ -288,7 +422,7 @@ namespace etl
     //***************************************************************************
     /// Returns the current state id of a bit.
     //***************************************************************************
-    state_id::type get_state(size_t n) const
+    bit_state_type get_state(size_t n) const
     {
       value_type bit = bit_mask(n);
 
@@ -303,43 +437,153 @@ namespace etl
       return changed;
     }
 
+    //***************************************************************************
+    /// Clears the current changed state of the bit field.
+    //***************************************************************************
+    void clear_changed()
+    {
+      changed = 0;
+    }
+
   private:
 
     //***************************************************************************
-    /// Updates a bit.
+    /// Describes a single state transition: the count threshold at which it
+    /// fires (0 = never, i.e. no transition possible for this input), and the
+    /// resulting state once the threshold is reached.
     //***************************************************************************
-    void update_bit(const bool bit_has_changed, const value_type bit, count_type* pcount, const bool bit_is_set)
+    struct transition
+    {
+      count_type     threshold;
+      bit_state_type next_state;
+    };
+
+    //***************************************************************************
+    /// Updates a bit.
+    /// Enabled when Mode == Off_On
+    /// Off -> On
+    //***************************************************************************
+    template <int Mode>
+    typename etl::enable_if<(Mode == Off_On), void>::type update_bit(const bool bit_has_changed, const value_type bit, count_type* pcount,
+                                                                     const bool bit_is_set)
     {
       if (bit_has_changed)
       {
         *pcount = 0;
       }
 
-      switch (get_bit_state(bit))
+      // clang-format off
+      static ETL_CONSTANT transition table[2][2] =
       {
-        case state_id::Off:
-          {
-            handle_off(pcount, bit, bit_is_set);
-            break;
-          }
+        /* Off */ {{0,           bit_state::Off}, {Valid_Count, bit_state::On}},
+        /* On  */ {{Valid_Count, bit_state::Off}, {0,           bit_state::On}},
+      };
+      // clang-format on
 
-        case state_id::On:
-          {
-            handle_on(pcount, bit, bit_is_set);
-            break;
-          }
+      const bit_state_type state = get_bit_state(bit);
+      const transition&    t     = table[state][bit_is_set ? 1 : 0];
 
-        case state_id::Held:
-          {
-            handle_held(pcount, bit, bit_is_set);
-            break;
-          }
+      if (t.threshold != 0)
+      {
+        check_for_transition(pcount, t.threshold, t.next_state, bit);
+      }
+    }
 
-        case state_id::Repeating:
-          {
-            handle_repeating(pcount, bit, bit_is_set);
-            break;
-          }
+    //***************************************************************************
+    /// Updates a bit.
+    /// Enabled when Mode == Off_On_Held
+    /// Off -> On -> Held
+    //***************************************************************************
+    template <int Mode>
+    typename etl::enable_if<(Mode == Off_On_Held), void>::type update_bit(const bool bit_has_changed, const value_type bit, count_type* pcount,
+                                                                          const bool bit_is_set)
+    {
+      if (bit_has_changed)
+      {
+        *pcount = 0;
+      }
+
+      // clang-format off
+      static ETL_CONSTANT transition table[3][2] =
+      {
+        /* Off  */ {{0,           bit_state::Off}, {Valid_Count, bit_state::On}},
+        /* On   */ {{Valid_Count, bit_state::Off}, {Hold_Count,  bit_state::Held}},
+        /* Held */ {{Valid_Count, bit_state::Off}, {0,           bit_state::Held}},
+      };
+      // clang-format on
+
+      const bit_state_type state = get_bit_state(bit);
+      const transition&    t     = table[state][bit_is_set ? 1 : 0];
+
+      if (t.threshold != 0)
+      {
+        check_for_transition(pcount, t.threshold, t.next_state, bit);
+      }
+    }
+
+    //***************************************************************************
+    /// Updates a bit.
+    /// Enabled when Mode == Off_On_Repeat
+    /// Off -> On -> Repeating
+    //***************************************************************************
+    template <int Mode>
+    typename etl::enable_if<(Mode == Off_On_Repeat), void>::type update_bit(const bool bit_has_changed, const value_type bit, count_type* pcount,
+                                                                            const bool bit_is_set)
+    {
+      if (bit_has_changed)
+      {
+        *pcount = 0;
+      }
+
+      // clang-format off
+      static ETL_CONSTANT transition table[4][2] =
+      {
+        /* Off       */ {{0,           bit_state::Off}, {Valid_Count,  bit_state::On}},
+        /* On        */ {{Valid_Count, bit_state::Off}, {Repeat_Count, bit_state::Repeating}},
+        /* Unused    */ {{0,           bit_state::Off}, {0,            bit_state::Off}},
+        /* Repeating */ {{Valid_Count, bit_state::Off}, {Repeat_Count, bit_state::Repeating}},
+      };
+      // clang-format on
+
+      const bit_state_type state = get_bit_state(bit);
+      const transition&    t     = table[state][bit_is_set ? 1 : 0];
+
+      if (t.threshold != 0)
+      {
+        check_for_transition(pcount, t.threshold, t.next_state, bit);
+      }
+    }
+
+    //***************************************************************************
+    /// Updates a bit.
+    /// Enabled when Mode == Off_On_Held_Repeat
+    /// Off -> On -> Held -> Repeating
+    //***************************************************************************
+    template <int Mode>
+    typename etl::enable_if<(Mode == Off_On_Held_Repeat), void>::type update_bit(const bool bit_has_changed, const value_type bit, count_type* pcount,
+                                                                                 const bool bit_is_set)
+    {
+      if (bit_has_changed)
+      {
+        *pcount = 0;
+      }
+
+      // clang-format off
+      static ETL_CONSTANT transition table[4][2] =
+      {
+        /* Off       */ {{0,           bit_state::Off}, {Valid_Count,  bit_state::On}},
+        /* On        */ {{Valid_Count, bit_state::Off}, {Hold_Count,   bit_state::Held}},
+        /* Held      */ {{Valid_Count, bit_state::Off}, {Repeat_Count, bit_state::Repeating}},
+        /* Repeating */ {{Valid_Count, bit_state::Off}, {Repeat_Count, bit_state::Repeating}},
+      };
+      // clang-format on
+
+      const bit_state_type state = get_bit_state(bit);
+      const transition&    t     = table[state][bit_is_set ? 1 : 0];
+
+      if (t.threshold != 0)
+      {
+        check_for_transition(pcount, t.threshold, t.next_state, bit);
       }
     }
 
@@ -347,18 +591,18 @@ namespace etl
     /// Gets the current debounce state for a specific bit.
     ///\return The current state of the bit.
     //***************************************************************************
-    state_id::type get_bit_state(const value_type bit) const
+    bit_state_type get_bit_state(const value_type bit) const
     {
-      const state_id::type lo = static_cast<state_id::type>((state_low & bit) > 0);
-      const state_id::type hi = static_cast<state_id::type>((state_high & bit) > 0);
+      const bit_state_type lo = static_cast<bit_state_type>((state_low & bit) > 0);
+      const bit_state_type hi = static_cast<bit_state_type>((state_high & bit) > 0);
 
-      return static_cast<state_id::type>(lo | (hi << 1));
+      return bit_state_type(lo | (hi << 1));
     }
 
     //***************************************************************************
     /// Sets the current debounce state for a specific bit.
     //***************************************************************************
-    void set_bit_state(const value_type bit, state_id::type state)
+    void set_bit_state(const value_type bit, bit_state_type state)
     {
       state_low  = state & 1 ? state_low | bit : state_low & ~bit;
       state_high = state & 2 ? state_high | bit : state_high & ~bit;
@@ -393,7 +637,7 @@ namespace etl
     /// Increments *pcount; if it reaches 'threshold' the bit moves to
     /// 'new_state', the changed flag is set, and the timer is reset.
     //***************************************************************************
-    void check_for_transition(count_type* pcount, uint32_t threshold, state_id::type new_state, value_type bit)
+    void check_for_transition(count_type* pcount, uint32_t threshold, bit_state_type new_state, value_type bit)
     {
       ++(*pcount);
 
@@ -402,72 +646,6 @@ namespace etl
         set_bit_state(bit, new_state);
         changed |= bit;
         *pcount = 0;
-      }
-    }
-
-    //***************************************************************************
-    /// Handler for the 'Off' state.
-    //***************************************************************************
-    void handle_off(count_type* pcount, value_type bit, bool bit_is_set)
-    {
-      if (bit_is_set)
-      {
-        check_for_transition(pcount, Valid_Count, state_id::On, bit);
-      }
-    }
-
-    //***************************************************************************
-    /// Handler for the 'On' state.
-    //***************************************************************************
-    void handle_on(count_type* pcount, value_type bit, bool bit_is_set)
-    {
-      if (bit_is_set)
-      {
-        if ETL_IF_CONSTEXPR (Hold_Count > 0)
-        {
-          check_for_transition(pcount, Hold_Count, state_id::Held, bit);
-        }
-        else if ETL_IF_CONSTEXPR (Repeat_Count > 0)
-        {
-          check_for_transition(pcount, Repeat_Count, state_id::Repeating, bit);
-        }
-      }
-      else
-      {
-        check_for_transition(pcount, Valid_Count, state_id::Off, bit);
-      }
-    }
-
-    //***************************************************************************
-    /// Handler for the 'Held' state.
-    //***************************************************************************
-    void handle_held(count_type* pcount, value_type bit, bool bit_is_set)
-    {
-      if (bit_is_set)
-      {
-        if ETL_IF_CONSTEXPR (Repeat_Count > 0)
-        {
-          check_for_transition(pcount, Repeat_Count, state_id::Repeating, bit);
-        }
-      }
-      else
-      {
-        check_for_transition(pcount, Valid_Count, state_id::Off, bit);
-      }
-    }
-
-    //***************************************************************************
-    /// Handler for the 'Repeating' state.
-    //***************************************************************************
-    void handle_repeating(count_type* pcount, value_type bit, bool bit_is_set)
-    {
-      if (bit_is_set)
-      {
-        check_for_transition(pcount, Repeat_Count, state_id::Repeating, bit);
-      }
-      else
-      {
-        check_for_transition(pcount, Valid_Count, state_id::Off, bit);
       }
     }
 
@@ -495,7 +673,7 @@ namespace etl
 
     etl::array<count_type, Width> counts; // Off / On / Hold / Repeat timers.
 
-    uint_least8_t bit_index; // Index of the next bit to process in incremental mode.
+    uint_least8_t bit_counter; // Index of the next bit to process in incremental mode.
   };
 } // namespace etl
 
