@@ -1217,11 +1217,6 @@ namespace
       CHECK_TRUE(etl::equal(view1, view3));
       CHECK_FALSE(etl::equal(view1, view4));
       CHECK_FALSE(etl::equal(view1, view8));
-
-      CHECK_TRUE(view1 == view2);
-      CHECK_FALSE(view1 == view3);
-      CHECK_FALSE(view1 == view4);
-      CHECK_FALSE(view1 == view8);
     }
 
     //*************************************************************************
@@ -1239,10 +1234,6 @@ namespace
       CHECK_TRUE(etl::equal(view1, view2));
       CHECK_TRUE(etl::equal(view1, view3));
       CHECK_FALSE(etl::equal(view1, view4));
-
-      CHECK_TRUE(view1 == view2);
-      CHECK_FALSE(view1 == view3);
-      CHECK_FALSE(view1 == view4);
     }
 
     //*************************************************************************
@@ -1260,10 +1251,6 @@ namespace
       CHECK_TRUE(etl::equal(view1, view2));
       CHECK_TRUE(etl::equal(view1, view3));
       CHECK_FALSE(etl::equal(view1, view4));
-
-      CHECK_FALSE(view1 != view2);
-      CHECK_TRUE(view1 != view3);
-      CHECK_TRUE(view1 != view4);
     }
 
     //*************************************************************************
@@ -1281,10 +1268,6 @@ namespace
       CHECK_TRUE(etl::equal(view1, view2));
       CHECK_TRUE(etl::equal(view1, view3));
       CHECK_FALSE(etl::equal(view1, view4));
-
-      CHECK_FALSE(view1 != view2);
-      CHECK_TRUE(view1 != view3);
-      CHECK_TRUE(view1 != view4);
     }
 
     //*************************************************************************

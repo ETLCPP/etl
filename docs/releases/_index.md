@@ -7,6 +7,11 @@ Click on the links to see the original Github page.
 
 ## 20.50.0
 
+**Breaking change**
+
+Operators `==` and `!=` have been deleted from `etl::span` to match the API of `std::span`.  
+See [#1717](https://github.com/ETLCPP/etl/pull/1717)  
+
 **Pull requests:**  
 
 [#1597](https://github.com/ETLCPP/etl/pull/1597) Add referenced clamped values with shared ranges  
@@ -95,7 +100,9 @@ Click on the links to see the original Github page.
 [#1709](https://github.com/ETLCPP/etl/pull/1709) Honor character traits in basic_string_view comparisons and searches  
 [#1710](https://github.com/ETLCPP/etl/pull/1710) Remove redundant copy & move members  
 [#1711](https://github.com/ETLCPP/etl/pull/1711) Skip matching prefixes in etl::is_permutation  
+[#1712](https://github.com/ETLCPP/etl/pull/1712) Add keyboard matrix driver  
 [#1715](https://github.com/ETLCPP/etl/pull/1715) Move rvalues in queue_lockable::push_unlocked  
+[#1717](https://github.com/ETLCPP/etl/pull/1717) Remove etl::span equality comparison operators
 
 ## 20.49.0
 

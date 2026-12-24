@@ -1371,24 +1371,16 @@ namespace etl
   ETL_CONSTANT size_t span<T, etl::dynamic_extent>::extent;
 
   //*************************************************************************
-  /// Compare two spans for equality.
+  /// Deleted compare two spans for equality.
   //*************************************************************************
   template <typename T1, size_t N1, typename T2, size_t N2>
-  ETL_NODISCARD
-  ETL_CONSTEXPR typename etl::enable_if< etl::is_same<typename etl::remove_cv<T1>::type, typename etl::remove_cv<T2>::type>::value, bool>::type
-    operator==(const etl::span<T1, N1>& lhs, const etl::span<T2, N2>& rhs) ETL_NOEXCEPT
-  {
-    return (lhs.begin() == rhs.begin()) && (lhs.size() == rhs.size());
-  }
+  bool operator==(const etl::span<T1, N1>& lhs, const etl::span<T2, N2>& rhs) ETL_DELETE;
 
   //*************************************************************************
-  /// Compare two spans for inequality.
+  /// Deleted compare two spans for inequality.
   //*************************************************************************
   template <typename T1, size_t N1, typename T2, size_t N2>
-  ETL_NODISCARD ETL_CONSTEXPR bool operator!=(const etl::span<T1, N1>& lhs, const etl::span<T2, N2>& rhs) ETL_NOEXCEPT
-  {
-    return !(lhs == rhs);
-  }
+  bool operator!=(const etl::span<T1, N1>& lhs, const etl::span<T2, N2>& rhs) ETL_DELETE;
 
   //*************************************************************************
   /// Equality function.
