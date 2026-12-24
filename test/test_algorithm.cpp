@@ -757,6 +757,17 @@ namespace
       }
     }
 
+#if ETL_USING_CPP14
+    //*************************************************************************
+    TEST(equal_range_constexpr)
+    {
+      static constexpr int values[] = {1, 2, 2, 3};
+      constexpr auto       range    = etl::equal_range(values, values + 4, 2);
+      CHECK(range.first == values + 1);
+      CHECK(range.second == values + 3);
+    }
+#endif
+
     //*************************************************************************
     TEST(binary_search_with_wider_key)
     {

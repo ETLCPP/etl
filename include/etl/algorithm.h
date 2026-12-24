@@ -480,12 +480,11 @@ namespace etl
   template <typename TIterator, typename TValue, typename TCompare>
   ETL_NODISCARD ETL_CONSTEXPR14 ETL_OR_STD::pair<TIterator, TIterator> equal_range(TIterator first, TIterator last, const TValue& value, TCompare compare)
   {
-    return ETL_OR_STD::make_pair(etl::lower_bound(first, last, value, compare), etl::upper_bound(first, last, value, compare));
+    return ETL_OR_STD::pair<TIterator, TIterator>(etl::lower_bound(first, last, value, compare), etl::upper_bound(first, last, value, compare));
   }
 
   template <typename TIterator, typename TValue>
-  ETL_NODISCARD
-  ETL_OR_STD::pair<TIterator, TIterator> equal_range(TIterator first, TIterator last, const TValue& value)
+  ETL_NODISCARD ETL_CONSTEXPR14 ETL_OR_STD::pair<TIterator, TIterator> equal_range(TIterator first, TIterator last, const TValue& value)
   {
     return etl::equal_range(first, last, value, private_algorithm::search_less());
   }
