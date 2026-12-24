@@ -1143,9 +1143,7 @@ namespace etl
         ++element;
       }
 
-      lookup.erase(first.lookup_itr, last.lookup_itr);
-
-      return to_iterator(last);
+      return iterator(lookup.erase(first.lookup_itr, last.lookup_itr));
     }
 
     //*************************************************************************
