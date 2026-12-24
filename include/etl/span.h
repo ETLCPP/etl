@@ -1380,7 +1380,6 @@ namespace etl
   /// Deleted compare two spans for inequality.
   //*************************************************************************
   template <typename T1, size_t N1, typename T2, size_t N2>
-  ETL_NODISCARD
   bool operator!=(const etl::span<T1, N1>& lhs, const etl::span<T2, N2>& rhs) ETL_DELETE;
 
   //*************************************************************************

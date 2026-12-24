@@ -13,6 +13,9 @@ It will support construction from any class that supports `data()` and `size()` 
 From: `20.34.0`  
 The ETL's span adds the ability to access circular iterators that will loop through the span when the beginning or end is reached.
 
+From: `20.50.0`  
+The `==` and `!=` operators have been deleted to match the API of `std::span`.  
+
 ```cpp
 etl::span<typename T, size_t Extent = etl::dynamic_extent>
 ```
