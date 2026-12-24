@@ -4606,6 +4606,30 @@ namespace
     }
 
     //*************************************************************************
+    TEST(stable_partition_empty_and_single_element)
+    {
+      auto is_even = [](int i)
+      {
+        return etl::is_even(i);
+      };
+
+      int  buffer[1] = {0};
+      int  even[1]   = {2};
+      int  odd[1]    = {1};
+      int* p_even    = even;
+      int* p_odd     = odd;
+      int* p_buffer  = buffer;
+
+      CHECK_EQUAL(0, etl::stable_partition(p_even, p_even, is_even) - p_even);
+      CHECK_EQUAL(1, etl::stable_partition(p_even, p_even + 1, is_even) - p_even);
+      CHECK_EQUAL(0, etl::stable_partition(p_odd, p_odd + 1, is_even) - p_odd);
+
+      CHECK_EQUAL(0, etl::stable_partition(p_even, p_even, p_buffer, p_buffer + 1, is_even) - p_even);
+      CHECK_EQUAL(1, etl::stable_partition(p_even, p_even + 1, p_buffer, p_buffer + 1, is_even) - p_even);
+      CHECK_EQUAL(0, etl::stable_partition(p_odd, p_odd + 1, p_buffer, p_buffer + 1, is_even) - p_odd);
+    }
+
+    //*************************************************************************
     TEST(stable_partition_external_buffer_too_small)
     {
       int buffer[7];
