@@ -1747,10 +1747,26 @@ namespace etl
                                double, long double>
       long_double_format_type;
 
+    // Most decimals whose scale fits in an unsigned long long int
+    static ETL_CONSTANT size_t max_fractional_decimals = 19;
+
+    // Number of digits after the decimal point of a floating point number
+    inline size_t precision_from_spec(const format_spec_t& spec)
+    {
+      return spec.precision.has_value() ? spec.precision.value() : 6;
+    }
+
+    // float is too small to hold a fraction scaled by more than 7 decimals
+    template <typename T>
+    struct scaled_float
+    {
+      typedef typename etl::conditional<etl::is_same<T, float>::value, double, T>::type type;
+    };
+
     template <typename OutputIt, typename T>
     void format_floating_default(OutputIt& it, T value, const format_spec_t& spec)
     {
-      const size_t fractional_decimals = 6; // default
+      const size_t fractional_decimals = etl::min(precision_from_spec(spec), max_fractional_decimals);
 
       // Detect sign using signbit to correctly handle -0.0
       bool sign      = etl::private_math::sign_bit(value);
@@ -1766,8 +1782,10 @@ namespace etl
         return;
       }
 
-      T integral;
-      T fractional = etl::math::modf(value, &integral);
+      typedef typename scaled_float<T>::type scaled_type;
+
+      T           integral;
+      scaled_type fractional = etl::math::modf(value, &integral);
 
       // Take absolute values to avoid casting negative values to unsigned
       if (sign)
@@ -1777,7 +1795,7 @@ namespace etl
       }
 
       unsigned long long int scale          = int_pow<unsigned long long int>(10, fractional_decimals);
-      unsigned long long int fractional_int = static_cast<unsigned long long int>(etl::math::round(fractional * scale));
+      unsigned long long int fractional_int = static_cast<unsigned long long int>(etl::math::round(fractional * static_cast<scaled_type>(scale)));
       unsigned long long int integral_int   = static_cast<unsigned long long int>(integral);
 
       if (fractional_int == scale)
@@ -1788,8 +1806,11 @@ namespace etl
 
       private_format::format_sign<OutputIt, int>(it, sign ? -1 : 0, spec);
       private_format::format_plain_num<OutputIt, unsigned long long int>(it, integral_int, spec);
-      private_format::format_sequence<OutputIt>(it, ".");
-      private_format::format_plain_num<OutputIt, unsigned long long int, 10, true>(it, fractional_int, spec, fractional_decimals);
+      if (fractional_decimals > 0)
+      {
+        private_format::format_sequence<OutputIt>(it, ".");
+        private_format::format_plain_num<OutputIt, unsigned long long int, 10, true>(it, fractional_int, spec, fractional_decimals);
+      }
     }
 
     // floating point in hex notation
@@ -1858,44 +1879,62 @@ namespace etl
       private_format::format_plain_num<OutputIt, long long int, 16>(it, exponent_int, spec, exponent_decimals);
     }
 
+    // Prints the decimal point and precision digits, of which the first ones come from fractional_int
+    template <typename OutputIt>
+    void format_fractional(OutputIt& it, unsigned long long int fractional_int, const format_spec_t& spec, size_t fractional_decimals,
+                           size_t precision)
+    {
+      if (precision == 0)
+      {
+        return;
+      }
+
+      private_format::format_sequence<OutputIt>(it, ".");
+      private_format::format_plain_num<OutputIt, unsigned long long int>(it, fractional_int, spec, fractional_decimals);
+      for (size_t i = fractional_decimals; i < precision; ++i)
+      {
+        private_format::format_plain_char<OutputIt>(it, '0');
+      }
+    }
+
     template <typename OutputIt, typename T>
     void format_floating_e(OutputIt& it, T value, const format_spec_t& spec)
     {
-      static const size_t fractional_decimals = 6; // default
+      const size_t        precision           = precision_from_spec(spec);
+      const size_t        fractional_decimals = etl::min(precision, max_fractional_decimals);
       static const size_t exponent_decimals   = 2;
       long long int       exponent_int        = 0;
 
       // Detect sign using signbit to correctly handle -0.0
       bool sign = etl::private_math::sign_bit(value);
 
-      T abs_value = sign ? -value : value;
+      typedef typename scaled_float<T>::type scaled_type;
 
-      if (abs_value > static_cast<T>(0))
+      scaled_type mantissa  = static_cast<scaled_type>(0);
+      scaled_type abs_value = sign ? -value : value;
+
+      if (abs_value > static_cast<scaled_type>(0))
       {
         exponent_int = static_cast<long long int>(etl::math::floor(etl::math::log10(abs_value)));
-        value        = abs_value / etl::math::pow(static_cast<T>(10), static_cast<T>(exponent_int));
+        mantissa     = abs_value / etl::math::pow(static_cast<scaled_type>(10), static_cast<scaled_type>(exponent_int));
         // Correct for floating-point rounding in log10/pow
-        if (value >= static_cast<T>(10))
+        if (mantissa >= static_cast<scaled_type>(10))
         {
-          value /= static_cast<T>(10);
+          mantissa /= static_cast<scaled_type>(10);
           ++exponent_int;
         }
-        else if (value < static_cast<T>(1))
+        else if (mantissa < static_cast<scaled_type>(1))
         {
-          value *= static_cast<T>(10);
+          mantissa *= static_cast<scaled_type>(10);
           --exponent_int;
         }
       }
-      else
-      {
-        value = static_cast<T>(0);
-      }
 
-      T integral;
-      T fractional = etl::math::modf(value, &integral);
+      scaled_type integral;
+      scaled_type fractional = etl::math::modf(mantissa, &integral);
 
       unsigned long long int scale          = int_pow<unsigned long long int>(10, fractional_decimals);
-      unsigned long long int fractional_int = static_cast<unsigned long long int>(etl::math::round(fractional * scale));
+      unsigned long long int fractional_int = static_cast<unsigned long long int>(etl::math::round(fractional * static_cast<scaled_type>(scale)));
       unsigned long long int integral_int   = static_cast<unsigned long long int>(integral);
 
       if (fractional_int == scale)
@@ -1912,8 +1951,7 @@ namespace etl
 
       private_format::format_sign<OutputIt, int>(it, sign ? -1 : 0, spec);
       private_format::format_plain_num<OutputIt, unsigned long long int>(it, integral_int, spec);
-      private_format::format_sequence<OutputIt>(it, ".");
-      private_format::format_plain_num<OutputIt, unsigned long long int>(it, fractional_int, spec, fractional_decimals);
+      private_format::format_fractional<OutputIt>(it, fractional_int, spec, fractional_decimals, precision);
       char letter = 'e';
       if (is_uppercase(spec.type.value()))
       {
@@ -1927,13 +1965,16 @@ namespace etl
     template <typename OutputIt, typename T>
     void format_floating_f(OutputIt& it, T value, const format_spec_t& spec)
     {
-      const size_t fractional_decimals = 6; // default
+      const size_t precision           = precision_from_spec(spec);
+      const size_t fractional_decimals = etl::min(precision, max_fractional_decimals);
 
       // Detect sign using signbit to correctly handle -0.0
       bool sign = etl::private_math::sign_bit(value);
 
-      T integral;
-      T fractional = etl::math::modf(value, &integral);
+      typedef typename scaled_float<T>::type scaled_type;
+
+      T           integral;
+      scaled_type fractional = etl::math::modf(value, &integral);
 
       // Take absolute values to avoid casting negative values to unsigned
       if (sign)
@@ -1943,7 +1984,7 @@ namespace etl
       }
 
       unsigned long long int scale          = int_pow<unsigned long long int>(10, fractional_decimals);
-      unsigned long long int fractional_int = static_cast<unsigned long long int>(etl::math::round(fractional * scale));
+      unsigned long long int fractional_int = static_cast<unsigned long long int>(etl::math::round(fractional * static_cast<scaled_type>(scale)));
       unsigned long long int integral_int   = static_cast<unsigned long long int>(integral);
 
       if (fractional_int == scale)
@@ -1954,8 +1995,7 @@ namespace etl
 
       private_format::format_sign<OutputIt, int>(it, sign ? -1 : 0, spec);
       private_format::format_plain_num<OutputIt, unsigned long long int>(it, integral_int, spec);
-      private_format::format_sequence<OutputIt>(it, ".");
-      private_format::format_plain_num<OutputIt, unsigned long long int>(it, fractional_int, spec, fractional_decimals);
+      private_format::format_fractional<OutputIt>(it, fractional_int, spec, fractional_decimals, precision);
     }
   #endif
 
