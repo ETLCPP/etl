@@ -240,9 +240,7 @@ namespace etl
     inline ETL_CONSTEXPR14 etl::chrono::year_month_weekday operator+(const etl::chrono::months& dm, const etl::chrono::year_month_weekday& ymwd)
       ETL_NOEXCEPT
     {
-      const etl::chrono::year_month ym = etl::chrono::year_month(ymwd.year(), ymwd.month()) + dm;
-
-      return etl::chrono::year_month_weekday(ym.year(), ym.month(), ymwd.weekday_indexed());
+      return ymwd + dm;
     }
 
     //*************************************************************************
@@ -260,9 +258,7 @@ namespace etl
     inline ETL_CONSTEXPR14 etl::chrono::year_month_weekday operator-(const etl::chrono::year_month_weekday& ymwd, const etl::chrono::months& dm)
       ETL_NOEXCEPT
     {
-      const etl::chrono::year_month ym = etl::chrono::year_month(ymwd.year(), ymwd.month()) - dm;
-
-      return etl::chrono::year_month_weekday(ym.year(), ym.month(), ymwd.weekday_indexed());
+      return ymwd + -dm;
     }
 
     //*************************************************************************
@@ -369,12 +365,7 @@ namespace etl
       //*************************************************************************
       ETL_CONSTEXPR14 etl::chrono::year_month_weekday_last& operator-=(const etl::chrono::months& dm) ETL_NOEXCEPT
       {
-        const etl::chrono::year_month ym = etl::chrono::year_month(y, m) - dm;
-
-        y = ym.year();
-        m = ym.month();
-
-        return *this;
+        return *this += -dm;
       }
 
       //*************************************************************************
@@ -445,9 +436,11 @@ namespace etl
     inline ETL_CONSTEXPR14 etl::chrono::year_month_weekday_last operator+(const etl::chrono::year_month_weekday_last& ymwdl,
                                                                    const etl::chrono::months&                  dm) ETL_NOEXCEPT
     {
-      const etl::chrono::year_month ym = etl::chrono::year_month(ymwdl.year(), ymwdl.month()) + dm;
+      etl::chrono::year_month_weekday_last result(ymwdl);
 
-      return etl::chrono::year_month_weekday_last(ym.year(), ym.month(), ymwdl.weekday_last());
+      result += dm;
+
+      return result;
     }
 
     //*************************************************************************
@@ -456,9 +449,7 @@ namespace etl
     inline ETL_CONSTEXPR14 etl::chrono::year_month_weekday_last operator+(const etl::chrono::months&                  dm,
                                                                    const etl::chrono::year_month_weekday_last& ymwdl) ETL_NOEXCEPT
     {
-      const etl::chrono::year_month ym = etl::chrono::year_month(ymwdl.year(), ymwdl.month()) + dm;
-
-      return etl::chrono::year_month_weekday_last(ym.year(), ym.month(), ymwdl.weekday_last());
+      return ymwdl + dm;
     }
 
     //*************************************************************************
@@ -478,9 +469,7 @@ namespace etl
     inline ETL_CONSTEXPR14 etl::chrono::year_month_weekday_last operator-(const etl::chrono::year_month_weekday_last& ymwdl,
                                                                    const etl::chrono::months&                  dm) ETL_NOEXCEPT
     {
-      const etl::chrono::year_month ym = etl::chrono::year_month(ymwdl.year(), ymwdl.month()) - dm;
-
-      return etl::chrono::year_month_weekday_last(ym.year(), ym.month(), ymwdl.weekday_last());
+      return ymwdl + -dm;
     }
 
     //*************************************************************************
