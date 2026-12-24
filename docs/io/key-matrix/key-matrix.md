@@ -39,7 +39,7 @@ It is supplied with a port type that abstracts the hardware interface (reading f
   Key_event struct holds a key code and state.
 
 - **Ghost-key filtering**  
-  When `Filter_Ghost_Keys` is true, detects columns with 2+ simultaneously active rows and suppresses all keys on that column.
+  When `Filter_Ghost_Keys` is true, detects write lines with 2+ simultaneously active read lines and suppresses all keys on that write line.
 - **Query API**  
 	- `get_key_state(key)`  
     Current debounced state of a specific key.  
@@ -114,7 +114,7 @@ The valid count must be greater than 0.
 
 ## key_matrix
 ```cpp
-template <typename TMatrix_Port, size_t N_Read, size_t N_Write = 1, 
+template <typename TMatrix_Port, size_t N_Read, size_t N_Write, 
           uint32_t Valid_Count = 1, uint32_t Hold_Count = 0, 
           uint32_t Repeat_Count = 0, size_t N_Key_Events = 0,
           bool Filter_Ghost_Keys = false>
@@ -199,7 +199,8 @@ key_matrix(TMatrix_Port& port_)
 **Description**  
 Constructor.  
 Sets the hardware interface object.  
-Calls `reset()`.  
+Sets `write_index` to `0`.  
+Calls `port.key_matrix_write(write_index);`.  
 
 ### reset()
 ```cpp
@@ -298,14 +299,14 @@ Clears the key event queue.
 
 ### max_number_of_key_events()
 ```cpp
-size_t max_number_of_key_events()
+static ETL_CONSTEXPR size_t max_number_of_key_events()
 ```
 **Description**  
 Returns the maximum number of key events that can be queued.
 
 ### invalid_key_event()
 ```cpp
-key_event invalid_key_event()
+static ETL_CONSTEXPR key_event invalid_key_event()
 ```
 **Description**  
 Returns the *invalid* key event.
@@ -391,8 +392,6 @@ using KeyMask       = KeyMatrix::key_mask_type;
 // The keyboard matrix.
 KeyMatrix keyMatrix(matrixPort);
 
-etl::vector<uint8_t, keyMatrix.max_number_of_key_events()> keys;
-
 //***************************************************************************
 // Function to handle key events.
 //***************************************************************************
@@ -400,8 +399,6 @@ void HandleKeyEvent(const KeyEvent& keyEvent)
 {
   KeyType  key   = keyEvent.key;
   KeyStateType state = keyEvent.state;
-
-  keys.push_back(key);
 
   switch (state)
   {

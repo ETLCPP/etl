@@ -103,7 +103,7 @@ namespace etl
       //***************************************************************************
       /// Default constructor.
       //***************************************************************************
-      key_event()
+      ETL_CONSTEXPR key_event()
         : key(0)
         , state(key_state::Invalid)
       {
@@ -112,7 +112,7 @@ namespace etl
       //***************************************************************************
       /// Construct from arguments.
       //***************************************************************************
-      key_event(key_type k, key_state_type s)
+      ETL_CONSTEXPR key_event(key_type k, key_state_type s)
         : key(k)
         , state(s)
       {
@@ -129,7 +129,7 @@ namespace etl
       //***************************************************************************
       /// Equality operator.
       //***************************************************************************
-      friend bool operator==(const key_event& lhs, const key_event& rhs)
+      friend ETL_CONSTEXPR bool operator==(const key_event& lhs, const key_event& rhs)
       {
         return (lhs.key == rhs.key) && (lhs.state == rhs.state);
       }
@@ -137,7 +137,7 @@ namespace etl
       //***************************************************************************
       /// Inequality operator.
       //***************************************************************************
-      friend bool operator!=(const key_event& lhs, const key_event& rhs)
+      friend ETL_CONSTEXPR bool operator!=(const key_event& lhs, const key_event& rhs)
       {
         return !(lhs == rhs);
       }
@@ -149,7 +149,7 @@ namespace etl
     //***************************************************************************
     /// Returns the number of write lines in the key matrix.
     //***************************************************************************
-    ETL_CONSTEXPR size_t write_size() const
+    static ETL_CONSTEXPR size_t write_size()
     {
       return N_Write;
     }
@@ -157,7 +157,7 @@ namespace etl
     //***************************************************************************
     /// Returns the number of read lines in the key matrix.
     //***************************************************************************
-    ETL_CONSTEXPR size_t read_size() const
+    static ETL_CONSTEXPR size_t read_size()
     {
       return N_Read;
     }
@@ -165,7 +165,7 @@ namespace etl
     //***************************************************************************
     /// Returns the number of keys in the key matrix.
     //***************************************************************************
-    ETL_CONSTEXPR size_t matrix_size() const
+    static ETL_CONSTEXPR size_t matrix_size()
     {
       return Matrix_Size;
     }
@@ -174,7 +174,7 @@ namespace etl
     /// Returns the maximum key ID that can be used with this key matrix.
     /// The range of supported keys is [0, max_key_id()].
     //***************************************************************************
-    ETL_CONSTEXPR key_type max_key() const
+    static ETL_CONSTEXPR key_type max_key()
     {
       return Max_Key;
     }
@@ -437,35 +437,6 @@ namespace etl
       return (write_index == 0);
     }
 
-  private:
-
-    //***************************************************************************
-    /// Called when Filter_Ghost_Keys is true.
-    /// Only instantiated if Filter_Ghost_Keys == true.
-    //***************************************************************************
-    template <bool Filter_Ghosts>
-    typename etl::enable_if<Filter_Ghosts, void>::type resolve_changed_keys(size_t /*write_offset*/)
-    {
-      if (write_index == 0)
-      {
-        // The full scan cycle is complete, so it's safe to resolve ghosting and push events.
-        resolve_key_events(filter_ghost_key_changes());
-      }
-    }
-
-    //***************************************************************************
-    /// Called when Filter_Ghost_Keys is false.
-    /// Only instantiated if Filter_Ghost_Keys == false.
-    //***************************************************************************
-    template <bool Filter_Ghosts>
-    typename etl::enable_if<!Filter_Ghosts, void>::type resolve_changed_keys(size_t write_offset)
-    {
-      // Update the newly changed keys for this write line.
-      resolve_key_events(get_changed_keys(write_offset));
-    }
-
-  public:
-
     //***************************************************************************
     /// Scans the whole key matrix.
     /// This function will scan all of the write lines and read lines in the key matrix.
@@ -474,6 +445,9 @@ namespace etl
     bool scan()
     {
       write_index = 0;
+
+      port.key_matrix_write(write_index);
+      port.key_matrix_settle();
 
       while (!scan_incremental())
       {
@@ -561,12 +535,37 @@ namespace etl
     //***************************************************************************
     /// Returns the maximum number of key events that can be queued.
     //***************************************************************************
-    ETL_CONSTEXPR size_t max_number_of_key_events() const
+    static ETL_CONSTEXPR size_t max_number_of_key_events()
     {
       return N_Key_Events;
     }
 
   private:
+
+    //***************************************************************************
+    /// Called when Filter_Ghost_Keys is true.
+    /// Only instantiated if Filter_Ghost_Keys == true.
+    //***************************************************************************
+    template <bool Filter_Ghosts>
+    typename etl::enable_if<Filter_Ghosts, void>::type resolve_changed_keys(size_t /*write_offset*/)
+    {
+      if (write_index == 0)
+      {
+        // The full scan cycle is complete, so it's safe to resolve ghosting and push events.
+        resolve_key_events(filter_ghost_key_changes());
+      }
+    }
+
+    //***************************************************************************
+    /// Called when Filter_Ghost_Keys is false.
+    /// Only instantiated if Filter_Ghost_Keys == false.
+    //***************************************************************************
+    template <bool Filter_Ghosts>
+    typename etl::enable_if<!Filter_Ghosts, void>::type resolve_changed_keys(size_t write_offset)
+    {
+      // Update the newly changed keys for this write line.
+      resolve_key_events(get_changed_keys(write_offset));
+    }
 
     //***************************************************************************
     /// Reads the key matrix and shifts the result to the correct position for this write line.

@@ -43,28 +43,28 @@ The range of supported keys is `[0, Max_Key]`.
 
 ### write_size()
 ```cpp
-ETL_CONSTEXPR size_t write_size() const
+static ETL_CONSTEXPR size_t write_size()
 ```
 **Description**  
 Returns `N_Write`.
 
 ### read_size()
 ```cpp
-ETL_CONSTEXPR size_t read_size() const
+static ETL_CONSTEXPR size_t read_size()
 ```
 **Description**  
 Returns `N_Read`.  
 
 ### matrix_size()
 ```cpp
-ETL_CONSTEXPR size_t matrix_size() const
+static ETL_CONSTEXPR size_t matrix_size()
 ```
 **Description**  
 Returns `N_Read * N_Write`.
 
 ### max_key()
 ```cpp
-ETL_CONSTEXPR size_t max_key() const
+static ETL_CONSTEXPR size_t max_key()
 ```
 **Description**  
 Returns the maximum key ID that can be used with this key matrix (`Max_Key`).  
@@ -110,3 +110,38 @@ The key code of the key that has changed state.
 key_state_type state;
 ```
 The state of the key.
+
+### key_event()
+```cpp
+ETL_CONSTEXPR key_event()
+```
+**Description**  
+Default constructor.
+
+### key_event(key_type, key_state_type)
+```cpp
+ETL_CONSTEXPR key_event(key_type k, key_state_type s)
+```
+**Description**  
+Construct from arguments.  
+
+### invalid_key_event()
+```cpp
+static ETL_CONSTEXPR key_event invalid_key_event()
+```
+**Description**  
+Returns an invalid key event with `key` = `0` and `state` = `Invalid`.  
+
+### operator==
+```cpp
+friend ETL_CONSTEXPR bool operator==(const key_event& lhs, const key_event& rhs)
+```
+**Description**  
+Equality operator.  
+
+### operator!=
+```cpp
+friend ETL_CONSTEXPR bool operator!=(const key_event& lhs, const key_event& rhs)
+```
+**Description**  
+Inequality operator.  
