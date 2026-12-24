@@ -708,7 +708,7 @@ namespace etl
         bit   = position & (Bits_Per_Element - 1);
       }
 
-      element_type mask = 1 << bit;
+      element_type mask = element_type(1) << bit;
 
       // For each element in the bitset...
       while (index < Number_Of_Elements)

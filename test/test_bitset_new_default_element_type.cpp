@@ -2900,5 +2900,20 @@ namespace
   #endif
 #endif
     }
+
+    //*************************************************************************
+    TEST(test_find_next_64bit_element_type)
+    {
+      etl::bitset<64, uint64_t> bs_single;
+      bs_single.set(40U);
+      CHECK_EQUAL(40U, bs_single.find_next(true, 32U));
+      CHECK_EQUAL(40U, bs_single.find_next(true, 40U));
+
+      etl::bitset<128, uint64_t> bs_multi;
+      bs_multi.set(40U);
+      bs_multi.set(104U);
+      CHECK_EQUAL(40U, bs_multi.find_next(true, 32U));
+      CHECK_EQUAL(104U, bs_multi.find_next(true, 96U));
+    }
   }
 } // namespace
