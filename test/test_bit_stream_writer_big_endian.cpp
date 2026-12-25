@@ -971,6 +971,31 @@ namespace
       CHECK(result.has_value());
       CHECK_EQUAL(uint16_t(0x0ABC), result.value());
     }
+
+    //*************************************************************************
+    /// Flushing after a byte-aligned write must not emit a spurious byte.
+    //*************************************************************************
+    TEST(test_flush_after_aligned_write_no_extra_byte)
+    {
+      std::vector<uint8_t> received;
+      auto                 cb = [&](etl::span<char> s)
+      {
+        for (char c : s)
+        {
+          received.push_back(static_cast<uint8_t>(c));
+        }
+      };
+
+      std::array<char, 4U> storage;
+      storage.fill(0x5A);
+
+      etl::bit_stream_writer writer(storage.data(), storage.size(), etl::bit_order::msb_first, cb);
+      CHECK(writer.write<uint8_t>(0xABU));
+      writer.flush();
+
+      CHECK_EQUAL(1U, received.size());
+      CHECK_EQUAL(0xABU, unsigned(received[0]));
+    }
   }
 } // namespace
 
