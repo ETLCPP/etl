@@ -192,7 +192,7 @@ format_spec       ::= [[fill]align] [sign] ['#'] ['0'] [width] ['.' precision] [
 ```cpp
 etl::format_to(s, "{:>10}", 42);       // "        42"
 etl::format_to(s, "{:*^10}", 42);      // "****42****"
-etl::format_to(s, "{:+05d}", 67);      // "+00067"
+etl::format_to(s, "{:+05d}", 67);      // "+0067"
 etl::format_to(s, "{:#x}", 0x3f4);     // "0x3f4"
 etl::format_to(s, "{:.3s}", "abcdef"); // "abc"
 etl::format_to(s, "{1} {0}", 1, 2);    // "2 1"
