@@ -182,6 +182,35 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_ratio_negative_denominator)
+    {
+      using r1 = etl::ratio<1, -2>;
+      using r2 = etl::ratio<4, -6>;
+      using r3 = etl::ratio<-3, -9>;
+      using r4 = etl::ratio_divide<etl::ratio<1, 2>, etl::ratio<-1, 3>>;
+      using r5 = etl::ratio<-1, 2>;
+      using r6 = etl::ratio_subtract<etl::ratio<1, 2>, etl::ratio<2, 3>>;
+
+      CHECK_EQUAL(-1, r1::num);
+      CHECK_EQUAL(2, r1::den);
+      CHECK_EQUAL(-2, r2::num);
+      CHECK_EQUAL(3, r2::den);
+      CHECK_EQUAL(1, r3::num);
+      CHECK_EQUAL(3, r3::den);
+      CHECK_EQUAL(-3, r4::num);
+      CHECK_EQUAL(2, r4::den);
+      CHECK_EQUAL(-1, r5::num);
+      CHECK_EQUAL(2, r5::den);
+      CHECK_EQUAL(-1, r6::num);
+      CHECK_EQUAL(6, r6::den);
+
+      CHECK((etl::ratio_equal<r1, etl::ratio<-1, 2>>::value));
+      CHECK((etl::ratio_less<r1, etl::ratio<1, 3>>::value));
+      CHECK((etl::ratio_less<r4, etl::ratio<1, 1>>::value));
+      CHECK((!etl::ratio_greater<r4, etl::ratio<1, 1>>::value));
+    }
+
+    //*************************************************************************
     TEST(test_ratio_less_equal)
     {
       using r1 = etl::ratio<1, 2>;

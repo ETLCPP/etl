@@ -44,6 +44,16 @@ SOFTWARE.
 
 namespace etl
 {
+  namespace private_ratio
+  {
+    template <intmax_t Num, intmax_t Den>
+    struct divisor
+    {
+      static ETL_CONSTANT intmax_t gcd   = etl::gcd_const<Num, Den>::value;
+      static ETL_CONSTANT intmax_t value = ((Den < 0) == (gcd < 0)) ? gcd : -gcd;
+    };
+  } // namespace private_ratio
+
   //***********************************************************************
   /// ratio
   //***********************************************************************
@@ -53,8 +63,8 @@ namespace etl
     ETL_STATIC_ASSERT(Num != 0, "Numerator cannot be zero");
     ETL_STATIC_ASSERT(Den != 0, "Denominator cannot be zero");
 
-    static ETL_CONSTANT intmax_t num = Num / etl::gcd_const<Num, Den>::value;
-    static ETL_CONSTANT intmax_t den = Den / etl::gcd_const<Num, Den>::value;
+    static ETL_CONSTANT intmax_t num = Num / etl::private_ratio::divisor<Num, Den>::value;
+    static ETL_CONSTANT intmax_t den = Den / etl::private_ratio::divisor<Num, Den>::value;
 
     typedef etl::ratio<num, den> type;
   };
