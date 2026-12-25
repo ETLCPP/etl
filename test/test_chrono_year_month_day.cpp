@@ -157,6 +157,23 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_sys_days_before_epoch)
+    {
+      const Chrono::year_month_day dates[] = {Chrono::year_month_day(Chrono::year(1969), Chrono::December, Chrono::day(31)),
+                                              Chrono::year_month_day(Chrono::year(1969), Chrono::January, Chrono::day(1)),
+                                              Chrono::year_month_day(Chrono::year(1968), Chrono::February, Chrono::day(29)),
+                                              Chrono::year_month_day(Chrono::year(1900), Chrono::March, Chrono::day(1)),
+                                              Chrono::year_month_day(Chrono::year(1600), Chrono::January, Chrono::day(1))};
+      const int                    days[]  = {-1, -365, -672, -25508, -135140};
+
+      for (size_t i = 0; i < 5; ++i)
+      {
+        CHECK_EQUAL(days[i], static_cast<int>(Chrono::sys_days(dates[i]).time_since_epoch().count()));
+        CHECK_TRUE(Chrono::year_month_day(Chrono::sys_days(Chrono::days(days[i]))) == dates[i]);
+      }
+    }
+
+    //*************************************************************************
     TEST(test_year_month_day_member_arithmetic_operators)
     {
       Chrono::year_month_day ymd{Chrono::year(2000), Chrono::January, Chrono::day(1)};
