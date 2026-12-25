@@ -133,5 +133,14 @@ namespace
       variance_result = variance1.get_variance();
       CHECK_CLOSE(9.17, variance_result, 0.1);
     }
+
+    //*************************************************************************
+    TEST(test_int32_variance_calculated_in_calc_type)
+    {
+      const int32_t input[] = {200000, 0};
+
+      etl::variance<etl::variance_type::Population, int32_t, double> double_variance(input, input + 2);
+      CHECK_CLOSE(10000000000.0, double_variance.get_variance(), 0.1);
+    }
   }
 } // namespace

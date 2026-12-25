@@ -131,7 +131,7 @@ namespace etl
     //*********************************
     void add(TInput value1, TInput value2)
     {
-      inner_product += TCalc(value1 * value2);
+      inner_product += TCalc(calc_t(value1) * calc_t(value2));
       sum1 += TCalc(value1);
       sum2 += TCalc(value2);
       ++counter;

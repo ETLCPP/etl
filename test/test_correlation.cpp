@@ -253,5 +253,14 @@ namespace
       covariance_result = correlation3.get_covariance();
       CHECK_CLOSE(9.17, covariance_result, 0.1);
     }
+
+    //*************************************************************************
+    TEST(test_int32_correlation_calculated_in_calc_type)
+    {
+      const int32_t input[] = {200000, 0};
+
+      etl::correlation<etl::correlation_type::Population, int32_t, double> double_correlation(input, input + 2, input);
+      CHECK_CLOSE(1.0, double_correlation.get_correlation(), 0.1);
+    }
   }
 } // namespace

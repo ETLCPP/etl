@@ -60,5 +60,14 @@ namespace
 
       CHECK_CLOSE(5.21, result, 0.05);
     }
+
+    //*************************************************************************
+    TEST(test_int32_rms_calculated_in_calc_type)
+    {
+      const int32_t input[] = {200000, 0};
+
+      etl::rms<int32_t, double> double_rms(input, input + 2);
+      CHECK_CLOSE(141421.4, double_rms.get_rms(), 0.1);
+    }
   }
 } // namespace

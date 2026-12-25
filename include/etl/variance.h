@@ -132,7 +132,7 @@ namespace etl
     //*********************************
     void add(TInput value)
     {
-      sum_of_squares += TCalc(value * value);
+      sum_of_squares += TCalc(calc_t(value) * calc_t(value));
       sum += TCalc(value);
       ++counter;
       recalculate = true;
