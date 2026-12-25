@@ -1944,9 +1944,9 @@ namespace etl
     //*************************************************************************
     void move(iterator to, iterator first, iterator last)
     {
-      if ((first == to) || (last == to))
+      if ((first == last) || (first == to) || (last == to))
       {
-        return; // Can't more to before yourself!
+        return; // Nothing to move, or can't move to before yourself!
       }
 
 #if ETL_IS_DEBUG_BUILD
