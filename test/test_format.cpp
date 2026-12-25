@@ -428,7 +428,28 @@ namespace
       CHECK_EQUAL("1", test_format(s, "{:d}", true));
       CHECK_EQUAL("1", test_format(s, "{:X}", true));
       CHECK_EQUAL("01", test_format(s, "{:#o}", true));
-      CHECK_EQUAL("      true", test_format(s, "{:10}", true));
+      CHECK_EQUAL("true      ", test_format(s, "{:10}", true));
+    }
+
+    //*************************************************************************
+    TEST(test_format_bool_alignment)
+    {
+      etl::string<100> s;
+
+      // As text, bool defaults to left alignment like a string
+      CHECK_EQUAL("true  ", test_format(s, "{:6}", true));
+      CHECK_EQUAL("false ", test_format(s, "{:6}", false));
+      CHECK_EQUAL("true  ", test_format(s, "{:6s}", true));
+      CHECK_EQUAL("false***", test_format(s, "{:*<8}", false));
+      CHECK_EQUAL("***false", test_format(s, "{:*>8}", false));
+      CHECK_EQUAL("  true  ", test_format(s, "{:^8}", true));
+      CHECK_EQUAL("true", test_format(s, "{:2}", true));
+
+      // As an integer, bool defaults to right alignment like a number
+      CHECK_EQUAL("     1", test_format(s, "{:6d}", true));
+      CHECK_EQUAL("     0", test_format(s, "{:6x}", false));
+      CHECK_EQUAL("  0b1", test_format(s, "{:#5b}", true));
+      CHECK_EQUAL("1     ", test_format(s, "{:<6d}", true));
     }
 
     //*************************************************************************
