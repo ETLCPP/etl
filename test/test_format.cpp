@@ -813,6 +813,8 @@ namespace
       CHECK_EQUAL("-0042", test_format(s, "{:05}", -42));
       CHECK_EQUAL("0x000000ff", test_format(s, "{:#010x}", 255));
       CHECK_EQUAL("0000000000000067", test_format(s, "{:016}", 67));
+      CHECK_EQUAL("0x0061", test_format(s, "{:#06x}", 'a'));
+      CHECK_EQUAL("00001", test_format(s, "{:05d}", true));
       CHECK_EQUAL("67   ", test_format(s, "{:<05}", 67));
       CHECK_EQUAL("+0XEF1", test_format(s, "{:+#05X}", 0xEF1));
       CHECK_EQUAL("+0X00EF1", test_format(s, "{:+#08X}", 0xEF1));
