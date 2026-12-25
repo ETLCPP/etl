@@ -770,5 +770,25 @@ namespace
       etl::to_string(3.1415927l, s1, Format().precision(4));
       CHECK_TRUE(String64(STR("3.1416")) == s1);
     }
+
+    //*************************************************************************
+    TEST(test_64_bit_long_and_long_long)
+    {
+      String20 str;
+
+      CHECK_EQUAL(String20(STR("9223372036854775807")).c_str(), etl::to_string(9223372036854775807LL, str).c_str());
+      CHECK_EQUAL(String20(STR("-9223372036854775808")).c_str(), etl::to_string(-9223372036854775807LL - 1, str).c_str());
+      CHECK_EQUAL(String20(STR("18446744073709551615")).c_str(), etl::to_string(18446744073709551615ULL, str).c_str());
+      CHECK_EQUAL(String20(STR("7fffffffffffffff")).c_str(), etl::to_string(9223372036854775807LL, str, Format().hex()).c_str());
+
+      typedef etl::conditional<sizeof(long) == sizeof(int64_t), long, long long>::type                   long64_t;
+      typedef etl::conditional<sizeof(long) == sizeof(int64_t), unsigned long, unsigned long long>::type ulong64_t;
+
+      CHECK_EQUAL(String20(STR("-5000000000")).c_str(), etl::to_string(long64_t(-5000000000LL), str).c_str());
+      CHECK_EQUAL(String20(STR("5000000000")).c_str(), etl::to_string(ulong64_t(5000000000ULL), str).c_str());
+
+      etl::to_string(-1234567890123LL, 3U, str, Format().precision(3));
+      CHECK_EQUAL(String20(STR("-1234567890.123")).c_str(), str.c_str());
+    }
   }
 } // namespace
