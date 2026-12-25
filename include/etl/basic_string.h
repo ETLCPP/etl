@@ -864,10 +864,16 @@ namespace etl
 
     //*********************************************************************
     /// Appends to the string.
+    /// A null pointer is treated as an empty string; the string is unchanged.
     ///\param str The string to append.
     //*********************************************************************
     ibasic_string& append(const_pointer str)
     {
+      if (str == ETL_NULLPTR)
+      {
+        return *this;
+      }
+
       append_impl(end(), str, false, false);
 
       return *this;
