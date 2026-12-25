@@ -142,5 +142,15 @@ namespace
       etl::variance<etl::variance_type::Population, int32_t, double> double_variance(input, input + 2);
       CHECK_CLOSE(10000000000.0, double_variance.get_variance(), 0.1);
     }
+
+    //*************************************************************************
+    TEST(test_int32_variance_square_of_sum_does_not_overflow_calc_type)
+    {
+      // The sum of squares (8e18) fits in int64_t, but the square of the sum (1.6e19) does not.
+      const int32_t input[] = {2000000000, 2000000000, 0};
+
+      etl::variance<etl::variance_type::Population, int32_t, int64_t> variance(input, input + 3);
+      CHECK_CLOSE(8.888888888888889e17, variance.get_variance(), 1.0e6);
+    }
   }
 } // namespace

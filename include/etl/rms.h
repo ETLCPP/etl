@@ -109,7 +109,9 @@ namespace etl
     //*********************************
     void add(TInput value)
     {
-      sum_of_squares += TCalc(calc_t(value) * calc_t(value));
+      const calc_t v = calc_t(value);
+
+      sum_of_squares += v * v;
       ++counter;
       recalculate = true;
     }

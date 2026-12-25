@@ -131,9 +131,12 @@ namespace etl
     //*********************************
     void add(TInput value1, TInput value2)
     {
-      inner_product += TCalc(calc_t(value1) * calc_t(value2));
-      sum1 += TCalc(value1);
-      sum2 += TCalc(value2);
+      const calc_t v1 = calc_t(value1);
+      const calc_t v2 = calc_t(value2);
+
+      inner_product += v1 * v2;
+      sum1 += v1;
+      sum2 += v2;
       ++counter;
       recalculate = true;
     }
@@ -185,7 +188,7 @@ namespace etl
           double n          = double(counter);
           double adjustment = 1.0 / (n * (n - Adjustment));
 
-          covariance_value = ((n * inner_product) - (sum1 * sum2)) * adjustment;
+          covariance_value = ((n * inner_product) - (double(sum1) * double(sum2))) * adjustment;
 
           recalculate = false;
         }
