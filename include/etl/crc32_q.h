@@ -28,8 +28,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ******************************************************************************/
 
-#ifndef ETL_CRC32_D_INCLUDED
-#define ETL_CRC32_D_INCLUDED
+#ifndef ETL_CRC32_Q_INCLUDED
+#define ETL_CRC32_Q_INCLUDED
 
 #include "platform.h"
 #include "private/crc_implementation.h"

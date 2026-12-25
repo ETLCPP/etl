@@ -33,6 +33,7 @@ SOFTWARE.
 #include <string>
 #include <vector>
 
+#include "etl/crc32_d.h" // Not used here. Checks that the include guards of crc32_d.h and crc32_q.h are different.
 #include "etl/crc32_q.h"
 #include "etl/endianness.h"
 
