@@ -1443,6 +1443,11 @@ namespace etl
 
       ETL_ASSERT((current_size + n) <= CAPACITY, ETL_ERROR(deque_full));
 
+      if (n == 0U)
+      {
+        return to_iterator(insert_position);
+      }
+
       if (insert_position == begin())
       {
         for (size_t i = 0UL; i < n; ++i)
@@ -1557,6 +1562,11 @@ namespace etl
       difference_type n = etl::distance(range_begin, range_end);
 
       ETL_ASSERT((current_size + static_cast<size_t>(n)) <= CAPACITY, ETL_ERROR(deque_full));
+
+      if (n == 0)
+      {
+        return to_iterator(insert_position);
+      }
 
       if (insert_position == begin())
       {
@@ -1705,6 +1715,11 @@ namespace etl
 
       ETL_ASSERT((distance(range_begin) <= difference_type(current_size)) && (distance(range_end) <= difference_type(current_size)),
                  ETL_ERROR(deque_out_of_bounds));
+
+      if (range_begin == range_end)
+      {
+        return position;
+      }
 
       // How many to erase?
       size_t length = static_cast<size_t>(etl::distance(range_begin, range_end));
