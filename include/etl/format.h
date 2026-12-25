@@ -1667,14 +1667,6 @@ namespace etl
       ++it;
     }
 
-    inline void adjust_width_from_spec(const format_spec_t& spec, size_t& width)
-    {
-      if (spec.zero && spec.width.has_value())
-      {
-        width = etl::max(width, spec.width.value());
-      }
-    }
-
     inline void check_precision(const format_spec_t& spec)
     {
       if (spec.precision.has_value())
@@ -1719,18 +1711,6 @@ namespace etl
 
         highest_digit /= base;
       }
-    }
-
-    // for integers
-    template <typename OutputIt, typename T>
-    void format_num(OutputIt& it, T value, const format_spec_t& spec)
-    {
-      size_t width = 0;
-      format_sign<OutputIt, T>(it, value, spec);
-      format_alternate_form<OutputIt, T>(it, value, spec);
-      adjust_width_from_spec(spec, width);
-      check_precision(spec);
-      format_plain_num(it, value, spec, width);
     }
 
   #if ETL_USING_FORMAT_FLOATING_POINT
@@ -2087,6 +2067,30 @@ namespace etl
 
       size_t count;
     };
+
+    // for integers
+    template <typename OutputIt, typename T>
+    void format_num(OutputIt& it, T value, const format_spec_t& spec)
+    {
+      size_t zeros = 0;
+      check_precision(spec);
+      if (spec.zero && spec.width.has_value() && spec.align == spec_align_t::NONE)
+      {
+        // The width includes the sign and the prefix
+        counter_iterator counter;
+        format_sign<counter_iterator, T>(counter, value, spec);
+        format_alternate_form<counter_iterator, T>(counter, value, spec);
+        format_plain_num(counter, value, spec);
+        if (counter.value() < spec.width.value())
+        {
+          zeros = spec.width.value() - counter.value();
+        }
+      }
+      format_sign<OutputIt, T>(it, value, spec);
+      format_alternate_form<OutputIt, T>(it, value, spec);
+      fill<OutputIt>(it, zeros, '0');
+      format_plain_num(it, value, spec);
+    }
 
   #if ETL_USING_FORMAT_FLOATING_POINT
     template <typename OutputIt, typename T>

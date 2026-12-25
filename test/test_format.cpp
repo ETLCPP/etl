@@ -809,8 +809,13 @@ namespace
   #endif
       CHECK_EQUAL("C", test_format(s, "{:c}", 67));
       CHECK_EQUAL("00067", test_format(s, "{:05d}", 67));
-      CHECK_EQUAL("+00067", test_format(s, "{:+05d}", 67));
-      CHECK_EQUAL("+0X00EF1", test_format(s, "{:+#05X}", 0xEF1));
+      CHECK_EQUAL("+0067", test_format(s, "{:+05d}", 67));
+      CHECK_EQUAL("-0042", test_format(s, "{:05}", -42));
+      CHECK_EQUAL("0x000000ff", test_format(s, "{:#010x}", 255));
+      CHECK_EQUAL("0000000000000067", test_format(s, "{:016}", 67));
+      CHECK_EQUAL("67   ", test_format(s, "{:<05}", 67));
+      CHECK_EQUAL("+0XEF1", test_format(s, "{:+#05X}", 0xEF1));
+      CHECK_EQUAL("+0X00EF1", test_format(s, "{:+#08X}", 0xEF1));
   #if !ETL_USING_CPP20
       CHECK_THROW(test_format(s, "{:+#05.5X}", 0xEF1), etl::bad_format_string_exception);
   #endif
