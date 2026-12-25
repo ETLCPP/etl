@@ -3623,8 +3623,8 @@ namespace etl
 
     if (n <= 1)
     {
-      // Empty or single-element range: trivially partitioned either way.
-      return first;
+      // Empty or single-element range: already partitioned, but the partition point depends on the element.
+      return ((n == 1) && predicate(*first)) ? last : first;
     }
 
     TIterator mid = first;
@@ -3654,8 +3654,8 @@ namespace etl
 
     if (n <= 1)
     {
-      // Empty or single-element range.
-      return first;
+      // Empty or single-element range: already partitioned, but the partition point depends on the element.
+      return ((n == 1) && predicate(*first)) ? last : first;
     }
 
     TIterator input_first = first;
