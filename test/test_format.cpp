@@ -304,6 +304,39 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_format_float_precision)
+    {
+      etl::string<100> s;
+
+      CHECK_EQUAL("0.12", test_format(s, "{:.2f}", 0.123456789f));
+      CHECK_EQUAL("-3.142", test_format(s, "{:.3F}", -3.14159));
+      CHECK_EQUAL("2.50", test_format(s, "{:.2f}", 2.5));
+      CHECK_EQUAL("1.05", test_format(s, "{:.2f}", 1.049));
+      CHECK_EQUAL("1.00", test_format(s, "{:.2f}", 0.999));
+      CHECK_EQUAL("3", test_format(s, "{:.0f}", 3.14159));
+      CHECK_EQUAL("4", test_format(s, "{:.0f}", 3.75));
+      CHECK_EQUAL("0.12345679", test_format(s, "{:.8f}", 0.123456789));
+      CHECK_EQUAL("1.2500000000000000000000", test_format(s, "{:.22f}", 1.25));
+      CHECK_EQUAL("0.123", test_format(s, "{:.{}f}", 0.123456789, 3));
+      CHECK_EQUAL("  0.12", test_format(s, "{:6.2f}", 0.123456789));
+
+      CHECK_EQUAL("0.500000000000", test_format(s, "{:.12f}", 0.5f));
+      CHECK_EQUAL("1.00000000", test_format(s, "{:.8f}", 1.0f));
+      CHECK_EQUAL("3.7500000000", test_format(s, "{:.10f}", 3.75f));
+      CHECK_EQUAL("0.3333333", test_format(s, "{:.7f}", 1.0f / 3.0f));
+      CHECK_EQUAL("0.1234567890123", test_format(s, "{:.13f}", 0.1234567890123));
+
+      CHECK_EQUAL("1.23e+02", test_format(s, "{:.2e}", 123.456));
+      CHECK_EQUAL("1.00E+01", test_format(s, "{:.2E}", 9.999));
+      CHECK_EQUAL("1e+02", test_format(s, "{:.0e}", 123.456));
+
+      // The precision has no effect without a type and on g
+      CHECK_EQUAL("0.123457", test_format(s, "{:.2}", 0.123456789f));
+      CHECK_EQUAL("1.000000e+20", test_format(s, "{:.2}", 1e20));
+      CHECK_EQUAL("0.123457", test_format(s, "{:.2g}", 0.123456789));
+    }
+
+    //*************************************************************************
     TEST(test_format_negative_zero)
     {
       etl::string<100> s;

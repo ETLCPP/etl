@@ -1747,6 +1747,44 @@ namespace etl
                                double, long double>
       long_double_format_type;
 
+    // Number of digits after the decimal point of a floating point number
+    inline size_t precision_from_spec(const format_spec_t& spec)
+    {
+      return spec.precision.has_value() ? spec.precision.value() : 6;
+    }
+
+    // Number of decimals to calculate, the others are printed as 0.
+    // Their scale must fit in an unsigned long long int.
+    inline size_t calculated_decimals(size_t precision)
+    {
+      const size_t max_decimals = 19;
+
+      return etl::min(precision, max_decimals);
+    }
+
+    // The first decimals of a fraction as an integer.
+    // It is calculated in steps, because a large power of 10 loses digits in a float.
+    template <typename T>
+    unsigned long long int scale_fraction(T fractional, size_t decimals)
+    {
+      const size_t           max_step = 6;
+      unsigned long long int result   = 0;
+
+      while (decimals > max_step)
+      {
+        const unsigned long long int step_scale = int_pow<unsigned long long int>(10, max_step);
+
+        T integral;
+        fractional = etl::math::modf(fractional * static_cast<T>(step_scale), &integral);
+        result     = result * step_scale + static_cast<unsigned long long int>(integral);
+        decimals -= max_step;
+      }
+
+      const unsigned long long int last_scale = int_pow<unsigned long long int>(10, decimals);
+
+      return result * last_scale + static_cast<unsigned long long int>(etl::math::round(fractional * static_cast<T>(last_scale)));
+    }
+
     template <typename OutputIt, typename T>
     void format_floating_default(OutputIt& it, T value, const format_spec_t& spec)
     {
@@ -1762,6 +1800,7 @@ namespace etl
       {
         format_spec_t spec_e = spec;
         spec_e.type          = 'e';
+        spec_e.precision.reset();
         format_floating_e(it, value, spec_e);
         return;
       }
@@ -1858,10 +1897,29 @@ namespace etl
       private_format::format_plain_num<OutputIt, long long int, 16>(it, exponent_int, spec, exponent_decimals);
     }
 
+    // Prints the decimal point and precision digits, of which the first ones come from fractional_int
+    template <typename OutputIt>
+    void format_fractional(OutputIt& it, unsigned long long int fractional_int, const format_spec_t& spec, size_t fractional_decimals,
+                           size_t precision)
+    {
+      if (precision == 0)
+      {
+        return;
+      }
+
+      private_format::format_sequence<OutputIt>(it, ".");
+      private_format::format_plain_num<OutputIt, unsigned long long int>(it, fractional_int, spec, fractional_decimals);
+      for (size_t i = fractional_decimals; i < precision; ++i)
+      {
+        private_format::format_plain_char<OutputIt>(it, '0');
+      }
+    }
+
     template <typename OutputIt, typename T>
     void format_floating_e(OutputIt& it, T value, const format_spec_t& spec)
     {
-      static const size_t fractional_decimals = 6; // default
+      const size_t        precision           = precision_from_spec(spec);
+      const size_t        fractional_decimals = calculated_decimals(precision);
       static const size_t exponent_decimals   = 2;
       long long int       exponent_int        = 0;
 
@@ -1895,7 +1953,7 @@ namespace etl
       T fractional = etl::math::modf(value, &integral);
 
       unsigned long long int scale          = int_pow<unsigned long long int>(10, fractional_decimals);
-      unsigned long long int fractional_int = static_cast<unsigned long long int>(etl::math::round(fractional * scale));
+      unsigned long long int fractional_int = scale_fraction(fractional, fractional_decimals);
       unsigned long long int integral_int   = static_cast<unsigned long long int>(integral);
 
       if (fractional_int == scale)
@@ -1912,8 +1970,7 @@ namespace etl
 
       private_format::format_sign<OutputIt, int>(it, sign ? -1 : 0, spec);
       private_format::format_plain_num<OutputIt, unsigned long long int>(it, integral_int, spec);
-      private_format::format_sequence<OutputIt>(it, ".");
-      private_format::format_plain_num<OutputIt, unsigned long long int>(it, fractional_int, spec, fractional_decimals);
+      private_format::format_fractional<OutputIt>(it, fractional_int, spec, fractional_decimals, precision);
       char letter = 'e';
       if (is_uppercase(spec.type.value()))
       {
@@ -1927,7 +1984,8 @@ namespace etl
     template <typename OutputIt, typename T>
     void format_floating_f(OutputIt& it, T value, const format_spec_t& spec)
     {
-      const size_t fractional_decimals = 6; // default
+      const size_t precision           = precision_from_spec(spec);
+      const size_t fractional_decimals = calculated_decimals(precision);
 
       // Detect sign using signbit to correctly handle -0.0
       bool sign = etl::private_math::sign_bit(value);
@@ -1943,7 +2001,7 @@ namespace etl
       }
 
       unsigned long long int scale          = int_pow<unsigned long long int>(10, fractional_decimals);
-      unsigned long long int fractional_int = static_cast<unsigned long long int>(etl::math::round(fractional * scale));
+      unsigned long long int fractional_int = scale_fraction(fractional, fractional_decimals);
       unsigned long long int integral_int   = static_cast<unsigned long long int>(integral);
 
       if (fractional_int == scale)
@@ -1954,8 +2012,7 @@ namespace etl
 
       private_format::format_sign<OutputIt, int>(it, sign ? -1 : 0, spec);
       private_format::format_plain_num<OutputIt, unsigned long long int>(it, integral_int, spec);
-      private_format::format_sequence<OutputIt>(it, ".");
-      private_format::format_plain_num<OutputIt, unsigned long long int>(it, fractional_int, spec, fractional_decimals);
+      private_format::format_fractional<OutputIt>(it, fractional_int, spec, fractional_decimals, precision);
     }
   #endif
 
@@ -2094,16 +2151,20 @@ namespace etl
     {
       private_format::counter_iterator counter_e, counter_f;
 
-      format_floating_e(counter_e, value, spec);
-      format_floating_f(counter_f, value, spec);
+      // The precision of g is a number of significant digits, which is not supported
+      format_spec_t spec_g = spec;
+      spec_g.precision.reset();
+
+      format_floating_e(counter_e, value, spec_g);
+      format_floating_f(counter_f, value, spec_g);
 
       if (counter_e.value() < counter_f.value())
       {
-        format_floating_e(it, value, spec);
+        format_floating_e(it, value, spec_g);
       }
       else
       {
-        format_floating_f(it, value, spec);
+        format_floating_f(it, value, spec_g);
       }
     }
 
