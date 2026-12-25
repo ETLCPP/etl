@@ -103,6 +103,7 @@ See [#1717](https://github.com/ETLCPP/etl/pull/1717)
 [#1712](https://github.com/ETLCPP/etl/pull/1712) Add keyboard matrix driver  
 [#1715](https://github.com/ETLCPP/etl/pull/1715) Move rvalues in queue_lockable::push_unlocked  
 [#1717](https://github.com/ETLCPP/etl/pull/1717) Remove etl::span equality comparison operators
+[#1726](https://github.com/ETLCPP/etl/pull/1726) Fix the include guard of etl/crc32_q.h, which reused the guard of etl/crc32_d.h
 [#1729](https://github.com/ETLCPP/etl/pull/1729) Fix etl::cyclic_value compile error with older MSVC in C++20 mode
 
 ## 20.49.0
