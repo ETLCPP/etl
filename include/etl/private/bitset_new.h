@@ -606,7 +606,7 @@ namespace etl
         // Where to start.
         size_t bit = position;
 
-        element_type mask = 1U << position;
+        element_type mask = element_type(1) << position;
 
         // Needs checking?
         if ((state && (*pbuffer != All_Clear_Element)) || (!state && (*pbuffer != All_Set_Element)))
@@ -1269,7 +1269,7 @@ namespace etl
       size_t index = position >> log2<Bits_Per_Element>::value;
       size_t bit   = position & (Bits_Per_Element - 1);
 
-      element_type mask = 1 << bit;
+      element_type mask = element_type(1) << bit;
 
       // For each element in the bitset...
       while (index < number_of_elements)
