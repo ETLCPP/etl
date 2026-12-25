@@ -33,6 +33,7 @@ SOFTWARE.
 #include <string>
 #include <vector>
 
+#include "etl/crc32_d.h"
 #include "etl/crc32_q.h"
 #include "etl/endianness.h"
 
