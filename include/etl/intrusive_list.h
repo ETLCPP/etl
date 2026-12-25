@@ -1150,6 +1150,15 @@ namespace etl
     //*************************************************************************
     void splice(iterator position, list_type& other, iterator isource)
     {
+      // Splicing an element to the position after itself leaves the list unchanged.
+      iterator next_source = isource;
+      ++next_source;
+
+      if (position == next_source)
+      {
+        return;
+      }
+
       link_type& before = *position.p_value->link_type::etl_previous;
 
       etl::unlink<link_type>(*isource.p_value);
@@ -1167,7 +1176,7 @@ namespace etl
     //*************************************************************************
     void splice(iterator position, list_type& other, iterator begin_, iterator end_)
     {
-      if (!other.empty())
+      if (!other.empty() && (begin_ != end_))
       {
         if (&other != this)
         {

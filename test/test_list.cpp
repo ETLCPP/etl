@@ -1786,6 +1786,27 @@ namespace
     }
 
     //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_splice_range_same_empty)
+    {
+      CompareData compare_data(unsorted_data.begin(), unsorted_data.end());
+      DataNDC     data(unsorted_data.begin(), unsorted_data.end());
+
+      DataNDC::iterator first = data.begin();
+      std::advance(first, 3);
+
+      DataNDC::iterator to = data.begin();
+      std::advance(to, 6);
+
+      // An empty range leaves the list unchanged.
+      data.splice(to, data, first, first);
+
+      CHECK_EQUAL(compare_data.size(), data.size());
+
+      are_equal = std::equal(data.begin(), data.end(), compare_data.begin());
+      CHECK(are_equal);
+    }
+
+    //*************************************************************************
     TEST_FIXTURE(SetupFixture, test_splice_range_different)
     {
       CompareData compare_data(unsorted_data.begin(), unsorted_data.end());

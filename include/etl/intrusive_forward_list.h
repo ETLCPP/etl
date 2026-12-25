@@ -1126,7 +1126,7 @@ namespace etl
     //*************************************************************************
     void splice_after(iterator position, etl::intrusive_forward_list<TValue, TLink>& other, iterator begin_, iterator end_)
     {
-      if (!other.empty())
+      if (!other.empty() && (begin_.p_value->etl_next != end_.p_value))
       {
         if (&other != this)
         {

@@ -1467,6 +1467,72 @@ namespace
     }
 
     //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_splice_iterator_same_list_next)
+    {
+      bool are_equal;
+
+      DataNDC0 data0(sorted_data.begin(), sorted_data.end());
+
+      DataNDC0::iterator idata_source = data0.begin();
+      std::advance(idata_source, 2);
+
+      DataNDC0::iterator idata_destination = data0.begin();
+      std::advance(idata_destination, 3);
+
+      std::list<ItemNDCNode> compare0(data0.begin(), data0.end());
+
+      std::list<ItemNDCNode>::iterator icompare_source = compare0.begin();
+      std::advance(icompare_source, 2);
+
+      std::list<ItemNDCNode>::iterator icompare_destination = compare0.begin();
+      std::advance(icompare_destination, 3);
+
+      data0.splice(idata_destination, data0, idata_source);
+      compare0.splice(icompare_destination, compare0, icompare_source);
+
+      are_equal = std::equal(data0.begin(), data0.end(), compare0.begin());
+      CHECK(are_equal);
+
+      CHECK_EQUAL(data0.size(), compare0.size());
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_splice_range_empty)
+    {
+      bool are_equal;
+
+      DataNDC0 data0(sorted_data.begin(), sorted_data.end());
+      DataNDC0 data1(unsorted_data.begin(), unsorted_data.end());
+
+      DataNDC0::iterator idata_destination = data0.begin();
+      std::advance(idata_destination, 3);
+
+      DataNDC0::iterator idata_begin = data1.begin();
+      std::advance(idata_begin, 2);
+
+      std::list<ItemNDCNode> compare0(data0.begin(), data0.end());
+      std::list<ItemNDCNode> compare1(data1.begin(), data1.end());
+
+      std::list<ItemNDCNode>::iterator icompare_destination = compare0.begin();
+      std::advance(icompare_destination, 3);
+
+      std::list<ItemNDCNode>::iterator icompare_begin = compare1.begin();
+      std::advance(icompare_begin, 2);
+
+      data0.splice(idata_destination, data1, idata_begin, idata_begin);
+      compare0.splice(icompare_destination, compare1, icompare_begin, icompare_begin);
+
+      are_equal = std::equal(data0.begin(), data0.end(), compare0.begin());
+      CHECK(are_equal);
+
+      are_equal = std::equal(data1.begin(), data1.end(), compare1.begin());
+      CHECK(are_equal);
+
+      CHECK_EQUAL(data0.size(), compare0.size());
+      CHECK_EQUAL(data1.size(), compare1.size());
+    }
+
+    //*************************************************************************
     TEST_FIXTURE(SetupFixture, test_merge_0_1)
     {
       bool are_equal;
