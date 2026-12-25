@@ -74,8 +74,82 @@ namespace
   const char16_t* pu16text = cu16text;
   const char32_t* pu32text = cu32text;
 
+  struct CaseInsensitiveTraits : etl::char_traits<char>
+  {
+    static constexpr char fold(char c)
+    {
+      return ('A' <= c && c <= 'Z') ? static_cast<char>(c + ('a' - 'A')) : c;
+    }
+
+    static constexpr bool eq(char lhs, char rhs)
+    {
+      return fold(lhs) == fold(rhs);
+    }
+
+    static constexpr bool lt(char lhs, char rhs)
+    {
+      return fold(lhs) < fold(rhs);
+    }
+
+    static ETL_CONSTEXPR14 int compare(const char* lhs, const char* rhs, size_t count)
+    {
+      for (size_t i = 0; i != count; ++i)
+      {
+        if (!eq(lhs[i], rhs[i]))
+        {
+          return lt(lhs[i], rhs[i]) ? -1 : 1;
+        }
+      }
+
+      return 0;
+    }
+  };
+
+  typedef etl::basic_string_view<char, CaseInsensitiveTraits> CaseInsensitiveView;
+
   SUITE(test_string_view)
   {
+    //*************************************************************************
+    TEST(test_custom_traits_comparison)
+    {
+      const CaseInsensitiveView view("Hello");
+      const CaseInsensitiveView equal("hELLO");
+      const CaseInsensitiveView later("hELLp");
+      const CaseInsensitiveView longer("hELLO!");
+
+      CHECK(view == equal);
+      CHECK(!(view != equal));
+      CHECK_EQUAL(0, view.compare(equal));
+      CHECK_EQUAL(0, view.compare("hELLO"));
+      CHECK(view < later);
+      CHECK(view < longer);
+      CHECK(view.compare("hELLp") < 0);
+      CHECK(later > view);
+      CHECK(view.starts_with("hEL"));
+      CHECK(view.starts_with('h'));
+      CHECK(view.ends_with("LLO"));
+      CHECK(view.ends_with('O'));
+      CHECK(View("Hello") != View("hELLO"));
+    }
+
+    //*************************************************************************
+    TEST(test_custom_traits_search)
+    {
+      const CaseInsensitiveView view("xAbCaBcY");
+
+      CHECK_EQUAL(1U, view.find("aBC"));
+      CHECK_EQUAL(4U, view.rfind("ABC"));
+      CHECK_EQUAL(1U, view.find('a'));
+      CHECK_EQUAL(4U, view.rfind('A'));
+      CHECK_EQUAL(1U, view.find_first_of("a"));
+      CHECK_EQUAL(4U, view.find_last_of("A"));
+      CHECK_EQUAL(2U, view.find_first_not_of("Xa"));
+      CHECK_EQUAL(5U, view.find_last_not_of("Cy"));
+      CHECK(view.contains("abc"));
+      CHECK_EQUAL(CaseInsensitiveView::npos, view.find("aa"));
+      CHECK_EQUAL(View::npos, View("ABC").find("abc"));
+    }
+
     //*************************************************************************
 #if ETL_USING_CPP14
     TEST(test_constexpr)
@@ -926,6 +1000,27 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_find_rfind_all_positions)
+    {
+      const std::string compare_text("abcdabcdab");
+      View              view(compare_text.c_str());
+
+      const char* needles[] = {"cd", "d", "x", ""};
+
+      // Every position up to past the end, where the search must not read outside the view.
+      for (size_t position = 0U; position <= compare_text.size() + 2U; ++position)
+      {
+        for (size_t i = 0U; i < 4U; ++i)
+        {
+          CHECK_EQUAL(compare_text.find(needles[i], position), view.find(needles[i], position));
+          CHECK_EQUAL(compare_text.rfind(needles[i], position), view.rfind(needles[i], position));
+        }
+      }
+
+      CHECK_EQUAL(View::npos, view.find("cd", View::npos));
+    }
+
+    //*************************************************************************
     TEST(test_find_first_of)
     {
       const char* s1 = "l";
@@ -1280,5 +1375,30 @@ namespace
       CHECK_EQUAL(std::string("World"), std::string(view.substr(6).data(), view.substr(6).size()));
       CHECK_EQUAL(5U, view.substr(6, etl::string_view::npos).size());
     }
+    //*************************************************************************
+#if ETL_USING_CPP11
+    TEST(test_is_trivially_copyable)
+    {
+      CHECK_TRUE(etl::is_trivially_copyable<etl::string_view>::value);
+      CHECK_TRUE(etl::is_trivially_copyable<etl::wstring_view>::value);
+      CHECK_TRUE(etl::is_trivially_copyable<etl::u16string_view>::value);
+      CHECK_TRUE(etl::is_trivially_copyable<etl::u32string_view>::value);
+  #if ETL_USING_CPP20
+      CHECK_TRUE(etl::is_trivially_copyable<etl::u8string_view>::value);
+  #endif
+  #if ETL_USING_STL
+      CHECK_TRUE(std::is_trivially_copyable<etl::string_view>::value);
+      CHECK_TRUE(std::is_trivially_copyable<etl::wstring_view>::value);
+      CHECK_TRUE(std::is_trivially_copyable<etl::u16string_view>::value);
+      CHECK_TRUE(std::is_trivially_copyable<etl::u32string_view>::value);
+    #if ETL_USING_CPP20
+      CHECK_TRUE(std::is_trivially_copyable<etl::u8string_view>::value);
+    #endif
+      CHECK_TRUE(std::is_trivially_copy_constructible<etl::string_view>::value);
+      CHECK_TRUE(std::is_trivially_copy_assignable<etl::string_view>::value);
+      CHECK_TRUE(std::is_trivially_destructible<etl::string_view>::value);
+  #endif
+    }
+#endif
   }
 } // namespace

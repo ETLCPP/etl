@@ -226,6 +226,12 @@
     <Filter Include="Documentation">
       <UniqueIdentifier>{5b809d95-b37c-4011-af5e-b5ea6dcb354e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ETL\I/O">
+      <UniqueIdentifier>{261cb610-c08e-461d-8fd3-dc6d03e04270}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Tests\I/O">
+      <UniqueIdentifier>{deeab5a1-dddc-4657-aa0e-4060bec846c7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\include\etl\enum_type.h">
@@ -354,9 +360,6 @@
     <ClInclude Include="..\..\include\etl\unordered_map.h">
       <Filter>ETL\Containers</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\etl\io_port.h">
-      <Filter>ETL\Utilities</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\etl\set.h">
       <Filter>ETL\Containers</Filter>
     </ClInclude>
@@ -395,9 +398,6 @@
     </ClInclude>
     <ClInclude Include="..\..\include\etl\unordered_multiset.h">
       <Filter>ETL\Containers</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\etl\debounce.h">
-      <Filter>ETL\Utilities</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\etl\platform.h">
       <Filter>ETL\Utilities</Filter>
@@ -1407,12 +1407,6 @@
     <ClInclude Include="..\..\include\etl\index_of_type.h">
       <Filter>ETL\Utilities</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\etl\private\variant_select_do_visitor.h">
-      <Filter>ETL\Private</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\etl\private\variant_select_do_operator.h">
-      <Filter>ETL\Private</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\etl\monostate.h">
       <Filter>ETL\Utilities</Filter>
     </ClInclude>
@@ -1521,15 +1515,6 @@
     <ClInclude Include="..\..\include\etl\generators\message_packet_generator.h">
       <Filter>ETL\Messaging</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\etl\print.h">
-      <Filter>UnitTest++\Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\etl\private\ranges_mini_variant.h">
-      <Filter>UnitTest++\Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\etl\ranges.h">
-      <Filter>UnitTest++\Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\etl\generators\fsm_cpp03_generator.h">
       <Filter>ETL\Frameworks\Generators</Filter>
     </ClInclude>
@@ -1569,8 +1554,35 @@
     <ClInclude Include="..\..\include\etl\generators\message_router_cpp03_generator.h">
       <Filter>ETL\Messaging\Generators</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\etl\debounce.h">
+      <Filter>ETL\I/O</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\etl\debounce_multi.h">
+      <Filter>ETL\I/O</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\etl\debounce_value.h">
+      <Filter>ETL\I/O</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\etl\io_port.h">
+      <Filter>ETL\I/O</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\etl\intrusive_timer.h">
+      <Filter>ETL\Frameworks</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\etl\private\ranges_mini_variant.h">
+      <Filter>ETL\Private</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\etl\print.h">
+      <Filter>ETL\Strings</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\etl\format.h">
-      <Filter>UnitTest++\Header Files</Filter>
+      <Filter>ETL\Strings</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\etl\ranges.h">
+      <Filter>ETL\Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\etl\key_matrix.h">
+      <Filter>ETL\I/O</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -1669,6 +1681,9 @@
     </ClCompile>
     <ClCompile Include="..\test_message_timer_locked.cpp">
       <Filter>Tests\Messaging</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_meta.cpp">
+      <Filter>Tests\Types</Filter>
     </ClCompile>
     <ClCompile Include="..\test_shared_message.cpp">
       <Filter>Tests\Messaging</Filter>
@@ -2096,9 +2111,6 @@
     <ClCompile Include="..\test_cyclic_value.cpp">
       <Filter>Tests\Algorithms</Filter>
     </ClCompile>
-    <ClCompile Include="..\test_debounce.cpp">
-      <Filter>Tests\Algorithms</Filter>
-    </ClCompile>
     <ClCompile Include="..\test_gamma.cpp">
       <Filter>Tests\Algorithms</Filter>
     </ClCompile>
@@ -2412,9 +2424,6 @@
       <Filter>Tests\Memory &amp; Iterators</Filter>
     </ClCompile>
     <ClCompile Include="..\test_buffer_descriptors.cpp">
-      <Filter>Tests\Memory &amp; Iterators</Filter>
-    </ClCompile>
-    <ClCompile Include="..\test_io_port.cpp">
       <Filter>Tests\Memory &amp; Iterators</Filter>
     </ClCompile>
     <ClCompile Include="..\test_quantize.cpp">
@@ -3593,6 +3602,9 @@
     <ClCompile Include="..\test_function_traits.cpp">
       <Filter>Tests\Types</Filter>
     </ClCompile>
+    <ClCompile Include="..\test_future.cpp">
+      <Filter>Tests\Misc</Filter>
+    </ClCompile>
     <ClCompile Include="..\test_singleton_base.cpp">
       <Filter>Tests\Patterns</Filter>
     </ClCompile>
@@ -3839,6 +3851,30 @@
     <ClCompile Include="..\test_vector_member_function_pointer_external_buffer.cpp">
       <Filter>Tests\Containers</Filter>
     </ClCompile>
+    <ClCompile Include="..\test_debounce_multi.cpp">
+      <Filter>Tests\I/O</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_debounce.cpp">
+      <Filter>Tests\I/O</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_debounce_value.cpp">
+      <Filter>Tests\I/O</Filter>
+    </ClCompile>
+    <ClCompile Include="..\syntax_check\debounce_multi.h.t.cpp">
+      <Filter>Tests\Syntax Checks\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\syntax_check\debounce_value.h.t.cpp">
+      <Filter>Tests\Syntax Checks\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_intrusive_timer.cpp">
+      <Filter>Tests\Callback Timers</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_key_matrix.cpp">
+      <Filter>Tests\I/O</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_io_port.cpp">
+      <Filter>Tests\I/O</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\library.properties">
@@ -4018,8 +4054,6 @@
     <None Include="..\..\.github\workflows\gcc-c++23.yml">
       <Filter>Resource Files\CI\Github</Filter>
     </None>
-    <None Include="..\..\.github\workflows\clang-format.yaml" />
-    <None Include="..\..\.github\workflows\clang-format_update.yaml" />
     <None Include="..\run-coverage.sh">
       <Filter>Tests\Scripts</Filter>
     </None>
@@ -4062,6 +4096,12 @@
     <None Include="..\..\.github\workflows\meson-gcc-c++23-no-stl.yml">
       <Filter>Resource Files\CI\Github</Filter>
     </None>
+    <None Include="..\..\.github\workflows\clang-format.yaml">
+      <Filter>Resource Files\CI\Github</Filter>
+    </None>
+    <None Include="..\..\.github\workflows\clang-format_update.yaml">
+      <Filter>Resource Files\CI\Github</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Text Include="..\..\support\Release notes.txt">
@@ -4101,6 +4141,9 @@
       <Filter>Tests\Syntax Checks</Filter>
     </Text>
     <Text Include="..\..\Converting header guards.txt">
+      <Filter>Resource Files</Filter>
+    </Text>
+    <Text Include="..\..\meson_options.txt">
       <Filter>Resource Files</Filter>
     </Text>
   </ItemGroup>
