@@ -1703,5 +1703,17 @@ namespace
       CHECK_EQUAL(46, data[4]);
     }
 #endif
+
+    //*************************************************************************
+    TEST(test_erase_range_return_iterator)
+    {
+      int                                    initial[] = {10, 20, 30, 40};
+      etl::indirect_vector<int, 8>           data(std::begin(initial), std::end(initial));
+      etl::indirect_vector<int, 8>::iterator itr = data.erase(data.cbegin() + 1, data.cbegin() + 3);
+
+      CHECK_EQUAL(2U, data.size());
+      CHECK(itr == data.begin() + 1);
+      CHECK_EQUAL(40, *itr);
+    }
   }
 } // namespace
