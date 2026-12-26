@@ -434,12 +434,13 @@ namespace etl
       ETL_ASSERT(!full(), ETL_ERROR(flat_map_full));
 
       // Create it.
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new ((void*)etl::addressof(pvalue->first)) key_type(key);
-      ::new ((void*)etl::addressof(pvalue->second)) mapped_type(etl::forward<Args>(args)...);
-      ETL_INCREMENT_DEBUG_COUNT;
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(etl::addressof(guard.pvalue->first))) key_type(key);
+      guard.state = node_guard::key_only;
+      ::new (placement_address(etl::addressof(guard.pvalue->second))) mapped_type(etl::forward<Args>(args)...);
+      guard.state = node_guard::members;
 
-      return refmap_t::insert_at(i_element, *pvalue);
+      return insert_node(i_element, guard);
     }
 
 #else
@@ -461,12 +462,13 @@ namespace etl
       ETL_ASSERT(!full(), ETL_ERROR(flat_map_full));
 
       // Create it.
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new ((void*)etl::addressof(pvalue->first)) key_type(key);
-      ::new ((void*)etl::addressof(pvalue->second)) mapped_type(value1);
-      ETL_INCREMENT_DEBUG_COUNT;
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(etl::addressof(guard.pvalue->first))) key_type(key);
+      guard.state = node_guard::key_only;
+      ::new (placement_address(etl::addressof(guard.pvalue->second))) mapped_type(value1);
+      guard.state = node_guard::members;
 
-      return refmap_t::insert_at(i_element, *pvalue);
+      return insert_node(i_element, guard);
     }
 
     //*************************************************************************
@@ -486,12 +488,13 @@ namespace etl
       ETL_ASSERT(!full(), ETL_ERROR(flat_map_full));
 
       // Create it.
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new ((void*)etl::addressof(pvalue->first)) key_type(key);
-      ::new ((void*)etl::addressof(pvalue->second)) mapped_type(value1, value2);
-      ETL_INCREMENT_DEBUG_COUNT;
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(etl::addressof(guard.pvalue->first))) key_type(key);
+      guard.state = node_guard::key_only;
+      ::new (placement_address(etl::addressof(guard.pvalue->second))) mapped_type(value1, value2);
+      guard.state = node_guard::members;
 
-      return refmap_t::insert_at(i_element, *pvalue);
+      return insert_node(i_element, guard);
     }
 
     //*************************************************************************
@@ -511,12 +514,13 @@ namespace etl
       ETL_ASSERT(!full(), ETL_ERROR(flat_map_full));
 
       // Create it.
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new ((void*)etl::addressof(pvalue->first)) key_type(key);
-      ::new ((void*)etl::addressof(pvalue->second)) mapped_type(value1, value2, value3);
-      ETL_INCREMENT_DEBUG_COUNT;
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(etl::addressof(guard.pvalue->first))) key_type(key);
+      guard.state = node_guard::key_only;
+      ::new (placement_address(etl::addressof(guard.pvalue->second))) mapped_type(value1, value2, value3);
+      guard.state = node_guard::members;
 
-      return refmap_t::insert_at(i_element, *pvalue);
+      return insert_node(i_element, guard);
     }
 
     //*************************************************************************
@@ -536,12 +540,13 @@ namespace etl
       ETL_ASSERT(!full(), ETL_ERROR(flat_map_full));
 
       // Create it.
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new ((void*)etl::addressof(pvalue->first)) key_type(key);
-      ::new ((void*)etl::addressof(pvalue->second)) mapped_type(value1, value2, value3, value4);
-      ETL_INCREMENT_DEBUG_COUNT;
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(etl::addressof(guard.pvalue->first))) key_type(key);
+      guard.state = node_guard::key_only;
+      ::new (placement_address(etl::addressof(guard.pvalue->second))) mapped_type(value1, value2, value3, value4);
+      guard.state = node_guard::members;
 
-      return refmap_t::insert_at(i_element, *pvalue);
+      return insert_node(i_element, guard);
     }
 
 #endif
@@ -565,12 +570,13 @@ namespace etl
       ETL_ASSERT(!full(), ETL_ERROR(flat_map_full));
 
       // Create it.
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new ((void*)etl::addressof(pvalue->first)) key_type(key);
-      ::new ((void*)etl::addressof(pvalue->second)) mapped_type(etl::forward<Args>(args)...);
-      ETL_INCREMENT_DEBUG_COUNT;
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(etl::addressof(guard.pvalue->first))) key_type(key);
+      guard.state = node_guard::key_only;
+      ::new (placement_address(etl::addressof(guard.pvalue->second))) mapped_type(etl::forward<Args>(args)...);
+      guard.state = node_guard::members;
 
-      return refmap_t::insert_at(i_element, *pvalue);
+      return insert_node(i_element, guard);
     }
 
     //*************************************************************************
@@ -591,12 +597,13 @@ namespace etl
       ETL_ASSERT(!full(), ETL_ERROR(flat_map_full));
 
       // Create it.
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new ((void*)etl::addressof(pvalue->first)) key_type(etl::move(key));
-      ::new ((void*)etl::addressof(pvalue->second)) mapped_type(etl::forward<Args>(args)...);
-      ETL_INCREMENT_DEBUG_COUNT;
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(etl::addressof(guard.pvalue->first))) key_type(etl::move(key));
+      guard.state = node_guard::key_only;
+      ::new (placement_address(etl::addressof(guard.pvalue->second))) mapped_type(etl::forward<Args>(args)...);
+      guard.state = node_guard::members;
 
-      return refmap_t::insert_at(i_element, *pvalue);
+      return insert_node(i_element, guard);
     }
 
 #else
@@ -618,12 +625,13 @@ namespace etl
       ETL_ASSERT(!full(), ETL_ERROR(flat_map_full));
 
       // Create it.
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new ((void*)etl::addressof(pvalue->first)) key_type(key);
-      ::new ((void*)etl::addressof(pvalue->second)) mapped_type(value1);
-      ETL_INCREMENT_DEBUG_COUNT;
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(etl::addressof(guard.pvalue->first))) key_type(key);
+      guard.state = node_guard::key_only;
+      ::new (placement_address(etl::addressof(guard.pvalue->second))) mapped_type(value1);
+      guard.state = node_guard::members;
 
-      return refmap_t::insert_at(i_element, *pvalue);
+      return insert_node(i_element, guard);
     }
 
     //*************************************************************************
@@ -643,12 +651,13 @@ namespace etl
       ETL_ASSERT(!full(), ETL_ERROR(flat_map_full));
 
       // Create it.
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new ((void*)etl::addressof(pvalue->first)) key_type(key);
-      ::new ((void*)etl::addressof(pvalue->second)) mapped_type(value1, value2);
-      ETL_INCREMENT_DEBUG_COUNT;
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(etl::addressof(guard.pvalue->first))) key_type(key);
+      guard.state = node_guard::key_only;
+      ::new (placement_address(etl::addressof(guard.pvalue->second))) mapped_type(value1, value2);
+      guard.state = node_guard::members;
 
-      return refmap_t::insert_at(i_element, *pvalue);
+      return insert_node(i_element, guard);
     }
 
     //*************************************************************************
@@ -668,12 +677,13 @@ namespace etl
       ETL_ASSERT(!full(), ETL_ERROR(flat_map_full));
 
       // Create it.
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new ((void*)etl::addressof(pvalue->first)) key_type(key);
-      ::new ((void*)etl::addressof(pvalue->second)) mapped_type(value1, value2, value3);
-      ETL_INCREMENT_DEBUG_COUNT;
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(etl::addressof(guard.pvalue->first))) key_type(key);
+      guard.state = node_guard::key_only;
+      ::new (placement_address(etl::addressof(guard.pvalue->second))) mapped_type(value1, value2, value3);
+      guard.state = node_guard::members;
 
-      return refmap_t::insert_at(i_element, *pvalue);
+      return insert_node(i_element, guard);
     }
 
     //*************************************************************************
@@ -693,12 +703,13 @@ namespace etl
       ETL_ASSERT(!full(), ETL_ERROR(flat_map_full));
 
       // Create it.
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new ((void*)etl::addressof(pvalue->first)) key_type(key);
-      ::new ((void*)etl::addressof(pvalue->second)) mapped_type(value1, value2, value3, value4);
-      ETL_INCREMENT_DEBUG_COUNT;
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(etl::addressof(guard.pvalue->first))) key_type(key);
+      guard.state = node_guard::key_only;
+      ::new (placement_address(etl::addressof(guard.pvalue->second))) mapped_type(value1, value2, value3, value4);
+      guard.state = node_guard::members;
 
-      return refmap_t::insert_at(i_element, *pvalue);
+      return insert_node(i_element, guard);
     }
 
 #endif
@@ -1136,6 +1147,98 @@ namespace etl
     /// Internal debugging.
     ETL_DECLARE_DEBUG_COUNT;
 
+    //*************************************************************************
+    static void* placement_address(const volatile void* p) ETL_NOEXCEPT
+    {
+      return const_cast<void*>(p);
+    }
+
+    //*************************************************************************
+    struct node_guard
+    {
+      enum construction_state
+      {
+        allocated,
+        key_only,
+        members,
+        whole_pair
+      };
+
+      node_guard(storage_t& storage_, value_type* pvalue_) ETL_NOEXCEPT
+        : storage(storage_)
+        , pvalue(pvalue_)
+        , state(allocated)
+      {
+      }
+
+      ~node_guard()
+      {
+        if (pvalue != ETL_NULLPTR)
+        {
+          if (state == whole_pair)
+          {
+            pvalue->~value_type();
+          }
+          else if (state == members)
+          {
+            destroy_mapped(pvalue->second, etl::integral_constant<bool, etl::is_reference<mapped_type>::value>());
+            pvalue->first.~key_type();
+          }
+          else if (state == key_only)
+          {
+            pvalue->first.~key_type();
+          }
+
+          storage.release(pvalue);
+        }
+      }
+
+      void release() ETL_NOEXCEPT
+      {
+        pvalue = ETL_NULLPTR;
+      }
+
+      storage_t&         storage;
+      value_type*        pvalue;
+      construction_state state;
+
+    private:
+
+      static void destroy_mapped(mapped_reference, etl::true_type) {}
+
+      template <typename U>
+      static void destroy_mapped(U& value, etl::false_type)
+      {
+        value.~U();
+      }
+
+      template <typename U, size_t N>
+      static void destroy_mapped(U (&values)[N], etl::false_type tag)
+      {
+        for (size_t i = N; i != 0U; --i)
+        {
+          destroy_mapped(values[i - 1U], tag);
+        }
+      }
+
+      node_guard(const node_guard&) ETL_DELETE;
+      node_guard& operator=(const node_guard&) ETL_DELETE;
+    };
+
+    //*************************************************************************
+    ETL_OR_STD::pair<iterator, bool> insert_node(iterator i_element, node_guard& guard)
+    {
+      ETL_OR_STD::pair<iterator, bool> result = refmap_t::insert_at(i_element, *guard.pvalue);
+
+      if (result.second)
+      {
+        guard.release();
+        ETL_INCREMENT_DEBUG_COUNT;
+      }
+
+      return result;
+    }
+
 #if ETL_USING_CPP11
     //*************************************************************************
     template <typename TValueType>
@@ -1143,10 +1246,11 @@ namespace etl
     {
       ETL_ASSERT(!refmap_t::full(), ETL_ERROR(flat_map_full));
 
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new (pvalue) value_type(etl::forward<TValueType>(value));
-      ETL_INCREMENT_DEBUG_COUNT;
-      return refmap_t::insert_at(i_element, *pvalue);
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(guard.pvalue)) value_type(etl::forward<TValueType>(value));
+      guard.state = node_guard::whole_pair;
+
+      return insert_node(i_element, guard);
     }
 #else
     //*************************************************************************
@@ -1154,10 +1258,11 @@ namespace etl
     {
       ETL_ASSERT(!refmap_t::full(), ETL_ERROR(flat_map_full));
 
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new (pvalue) value_type(value_type(value));
-      ETL_INCREMENT_DEBUG_COUNT;
-      return refmap_t::insert_at(i_element, *pvalue);
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(guard.pvalue)) value_type(value_type(value));
+      guard.state = node_guard::whole_pair;
+
+      return insert_node(i_element, guard);
     }
 #endif
 
@@ -1167,12 +1272,13 @@ namespace etl
     {
       ETL_ASSERT(!refmap_t::full(), ETL_ERROR(flat_map_full));
 
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new ((void*)etl::addressof(pvalue->first)) key_type(etl::move(key));
-      ::new ((void*)etl::addressof(pvalue->second)) mapped_type();
-      ETL_INCREMENT_DEBUG_COUNT;
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(etl::addressof(guard.pvalue->first))) key_type(etl::move(key));
+      guard.state = node_guard::key_only;
+      ::new (placement_address(etl::addressof(guard.pvalue->second))) mapped_type();
+      guard.state = node_guard::members;
 
-      return refmap_t::insert_at(i_element, *pvalue);
+      return insert_node(i_element, guard);
     }
 #endif
 
@@ -1181,12 +1287,13 @@ namespace etl
     {
       ETL_ASSERT(!refmap_t::full(), ETL_ERROR(flat_map_full));
 
-      value_type* pvalue = storage.allocate<value_type>();
-      ::new ((void*)etl::addressof(pvalue->first)) key_type(key);
-      ::new ((void*)etl::addressof(pvalue->second)) mapped_type();
-      ETL_INCREMENT_DEBUG_COUNT;
+      node_guard guard(storage, storage.allocate<value_type>());
+      ::new (placement_address(etl::addressof(guard.pvalue->first))) key_type(key);
+      guard.state = node_guard::key_only;
+      ::new (placement_address(etl::addressof(guard.pvalue->second))) mapped_type();
+      guard.state = node_guard::members;
 
-      return refmap_t::insert_at(i_element, *pvalue);
+      return insert_node(i_element, guard);
     }
 
     //*************************************************************************

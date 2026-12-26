@@ -32,6 +32,7 @@ SOFTWARE.
 #include <array>
 #include <iterator>
 #include <map>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -1631,6 +1632,269 @@ namespace
 
       CHECK(data.contains(Key(1)));
       CHECK(!data.contains(Key(99)));
+    }
+
+    //*************************************************************************
+    static bool flat_map_throw_key_copy     = false;
+    static bool flat_map_throw_key_move     = false;
+    static bool flat_map_throw_mapped_ctor  = false;
+    static bool flat_map_throw_mapped_def   = false;
+    static bool flat_map_throw_mapped_copy  = false;
+    static bool flat_map_arm_compare_on_val = false;
+    static bool flat_map_throw_compare      = false;
+
+    static void reset_flat_map_throw_flags()
+    {
+      flat_map_throw_key_copy     = false;
+      flat_map_throw_key_move     = false;
+      flat_map_throw_mapped_ctor  = false;
+      flat_map_throw_mapped_def   = false;
+      flat_map_throw_mapped_copy  = false;
+      flat_map_arm_compare_on_val = false;
+      flat_map_throw_compare      = false;
+    }
+
+    struct TrackedFlatMapKey : etl::instance_count<TrackedFlatMapKey>
+    {
+      int id;
+
+      explicit TrackedFlatMapKey(int v)
+        : id(v)
+      {
+      }
+
+      TrackedFlatMapKey(const TrackedFlatMapKey& o)
+        : etl::instance_count<TrackedFlatMapKey>(o)
+        , id(o.id)
+      {
+        if (flat_map_throw_key_copy)
+        {
+          throw std::runtime_error("key copy failed");
+        }
+      }
+
+      TrackedFlatMapKey(TrackedFlatMapKey&& o)
+        : etl::instance_count<TrackedFlatMapKey>(o)
+        , id(o.id)
+      {
+        if (flat_map_throw_key_move)
+        {
+          throw std::runtime_error("key move failed");
+        }
+      }
+    };
+
+    struct TrackedFlatMapVal : etl::instance_count<TrackedFlatMapVal>
+    {
+      int value;
+
+      TrackedFlatMapVal()
+        : value(0)
+      {
+        if (flat_map_throw_mapped_def)
+        {
+          throw std::runtime_error("mapped default ctor failed");
+        }
+      }
+
+      explicit TrackedFlatMapVal(int v)
+        : value(v)
+      {
+        if (flat_map_throw_mapped_ctor)
+        {
+          throw std::runtime_error("mapped ctor failed");
+        }
+        if (flat_map_arm_compare_on_val)
+        {
+          flat_map_throw_compare = true;
+        }
+      }
+
+      TrackedFlatMapVal(const TrackedFlatMapVal& o)
+        : etl::instance_count<TrackedFlatMapVal>(o)
+        , value(o.value)
+      {
+        if (flat_map_throw_mapped_copy)
+        {
+          throw std::runtime_error("mapped copy failed");
+        }
+      }
+    };
+
+    struct ThrowingFlatMapLess
+    {
+      bool operator()(const TrackedFlatMapKey& a, const TrackedFlatMapKey& b) const
+      {
+        if (flat_map_throw_compare)
+        {
+          throw std::runtime_error("comparator failed");
+        }
+        return a.id < b.id;
+      }
+    };
+
+    //*************************************************************************
+    TEST(test_exception_safety_insertion)
+    {
+      typedef etl::flat_map<TrackedFlatMapKey, TrackedFlatMapVal, 2, ThrowingFlatMapLess> ThrowingMap;
+
+      // 1. emplace throws in key copy constructor.
+      reset_flat_map_throw_flags();
+      {
+        const int         keys_before = TrackedFlatMapKey::get_instance_count();
+        const int         vals_before = TrackedFlatMapVal::get_instance_count();
+        ThrowingMap       m;
+        TrackedFlatMapKey k1(1);
+
+        flat_map_throw_key_copy = true;
+        CHECK_THROW(m.emplace(k1, 10), std::runtime_error);
+        flat_map_throw_key_copy = false;
+
+        CHECK_EQUAL(0U, m.size());
+        CHECK_EQUAL(keys_before + 1, TrackedFlatMapKey::get_instance_count());
+        CHECK_EQUAL(vals_before, TrackedFlatMapVal::get_instance_count());
+
+        // Pool must still allow filling full capacity (2 slots).
+        CHECK(m.emplace(k1, 10).second);
+        TrackedFlatMapKey k2(2);
+        CHECK(m.emplace(k2, 20).second);
+        CHECK_EQUAL(2U, m.size());
+      }
+      CHECK_EQUAL(0, TrackedFlatMapKey::get_instance_count());
+      CHECK_EQUAL(0, TrackedFlatMapVal::get_instance_count());
+
+#if ETL_USING_CPP11 && ETL_NOT_USING_STLPORT
+      // 2. try_emplace throws in rvalue key move constructor.
+      reset_flat_map_throw_flags();
+      {
+        ThrowingMap m;
+
+        flat_map_throw_key_move = true;
+        CHECK_THROW(m.try_emplace(TrackedFlatMapKey(1), 10), std::runtime_error);
+        flat_map_throw_key_move = false;
+
+        CHECK_EQUAL(0U, m.size());
+        CHECK(m.try_emplace(TrackedFlatMapKey(1), 10).second);
+        CHECK(m.try_emplace(TrackedFlatMapKey(2), 20).second);
+        CHECK_EQUAL(2U, m.size());
+      }
+      CHECK_EQUAL(0, TrackedFlatMapKey::get_instance_count());
+      CHECK_EQUAL(0, TrackedFlatMapVal::get_instance_count());
+#endif
+
+      // 3. try_emplace and emplace throw in mapped_type constructor.
+      reset_flat_map_throw_flags();
+      {
+        ThrowingMap       m;
+        TrackedFlatMapKey k1(1);
+
+        flat_map_throw_mapped_ctor = true;
+        CHECK_THROW(m.try_emplace(k1, 10), std::runtime_error);
+        CHECK_THROW(m.emplace(k1, 10), std::runtime_error);
+        flat_map_throw_mapped_ctor = false;
+
+        CHECK_EQUAL(0U, m.size());
+        CHECK_EQUAL(1, TrackedFlatMapKey::get_instance_count());
+        CHECK_EQUAL(0, TrackedFlatMapVal::get_instance_count());
+
+        CHECK(m.try_emplace(k1, 10).second);
+        TrackedFlatMapKey k2(2);
+        CHECK(m.emplace(k2, 20).second);
+        CHECK_EQUAL(2U, m.size());
+      }
+      CHECK_EQUAL(0, TrackedFlatMapKey::get_instance_count());
+      CHECK_EQUAL(0, TrackedFlatMapVal::get_instance_count());
+
+      // 4. emplace throws in comparator inside insert_at after both members are constructed.
+      reset_flat_map_throw_flags();
+      {
+        ThrowingMap       m;
+        TrackedFlatMapKey k10(10);
+        CHECK(m.emplace(k10, 100).second);
+
+        TrackedFlatMapKey k5(5);
+        flat_map_arm_compare_on_val = true;
+        CHECK_THROW(m.emplace(k5, 50), std::runtime_error);
+        reset_flat_map_throw_flags();
+
+        CHECK_EQUAL(1U, m.size());
+        CHECK_EQUAL(3, TrackedFlatMapKey::get_instance_count());
+        CHECK_EQUAL(1, TrackedFlatMapVal::get_instance_count());
+
+        CHECK(m.emplace(k5, 50).second);
+        CHECK_EQUAL(2U, m.size());
+      }
+      CHECK_EQUAL(0, TrackedFlatMapKey::get_instance_count());
+      CHECK_EQUAL(0, TrackedFlatMapVal::get_instance_count());
+
+      // 5. operator[] (insert_default_value) throws in mapped default constructor.
+      reset_flat_map_throw_flags();
+      {
+        ThrowingMap       m;
+        TrackedFlatMapKey k1(1);
+
+        flat_map_throw_mapped_def = true;
+        CHECK_THROW((void)m[k1], std::runtime_error);
+        flat_map_throw_mapped_def = false;
+
+        CHECK_EQUAL(0U, m.size());
+        CHECK_EQUAL(1, TrackedFlatMapKey::get_instance_count());
+        CHECK_EQUAL(0, TrackedFlatMapVal::get_instance_count());
+
+        CHECK(m.emplace(k1, 10).second);
+        TrackedFlatMapKey k2(2);
+        CHECK(m.emplace(k2, 20).second);
+        CHECK_EQUAL(2U, m.size());
+      }
+      CHECK_EQUAL(0, TrackedFlatMapKey::get_instance_count());
+      CHECK_EQUAL(0, TrackedFlatMapVal::get_instance_count());
+
+      // 6. insert() (insert_value) throws during whole-pair copy construction.
+      reset_flat_map_throw_flags();
+      {
+        ThrowingMap             m;
+        ThrowingMap::value_type item(TrackedFlatMapKey(1), TrackedFlatMapVal(10));
+
+        flat_map_throw_mapped_copy = true;
+        CHECK_THROW(m.insert(item), std::runtime_error);
+        flat_map_throw_mapped_copy = false;
+
+        CHECK_EQUAL(0U, m.size());
+        CHECK_EQUAL(1, TrackedFlatMapKey::get_instance_count());
+        CHECK_EQUAL(1, TrackedFlatMapVal::get_instance_count());
+
+        CHECK(m.insert(item).second);
+        TrackedFlatMapKey k2(2);
+        CHECK(m.emplace(k2, 20).second);
+        CHECK_EQUAL(2U, m.size());
+      }
+      CHECK_EQUAL(0, TrackedFlatMapKey::get_instance_count());
+      CHECK_EQUAL(0, TrackedFlatMapVal::get_instance_count());
+    }
+
+    //*************************************************************************
+    TEST(test_emplace_const_and_reference_types)
+    {
+      etl::flat_map<const int, int, 4> const_key;
+      etl::flat_map<int, const int, 4> const_mapped;
+
+      CHECK(const_key.emplace(1, 10).second);
+      CHECK(const_key.try_emplace(2, 20).second);
+      CHECK(const_mapped.emplace(1, 10).second);
+      CHECK(const_mapped.try_emplace(2, 20).second);
+
+      CHECK_EQUAL(10, const_key.at(1));
+      CHECK_EQUAL(20, const_key.at(2));
+      CHECK_EQUAL(10, const_mapped.at(1));
+      CHECK_EQUAL(20, const_mapped.at(2));
+
+#if ETL_USING_CPP11
+      int                                     ref_val = 42;
+      etl::flat_map<int, int&, 4>             ref_map;
+      etl::flat_map<int, int&, 4>::value_type entry(1, ref_val);
+      CHECK(ref_map.insert(entry).second);
+      CHECK_EQUAL(42, ref_map.at(1));
+#endif
     }
   }
 } // namespace
