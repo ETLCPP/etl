@@ -857,20 +857,44 @@ namespace etl
         p_value += n;
       }
 
+      insert_guard guard(p_construct_old, p_end);
+
       // Construct old.
-      etl::uninitialized_move(p_end - construct_old_n, p_end, p_construct_old);
-      ETL_ADD_DEBUG_COUNT(construct_old_n);
+      if ETL_IF_CONSTEXPR (etl::is_trivially_destructible<T>::value)
+      {
+        etl::uninitialized_move(p_end - construct_old_n, p_end, p_construct_old);
+      }
+      else
+      {
+        for (iterator src = p_end - construct_old_n; src != p_end; ++src)
+        {
+          ::new (placement_address(guard.old_end)) T(ETL_MOVE(*src));
+          ++guard.old_end;
+        }
+      }
 
       // Copy old.
       etl::move_backward(p_buffer + insert_begin, p_buffer + insert_begin + copy_old_n, p_buffer + insert_end + copy_old_n);
 
       // Construct new.
-      etl::uninitialized_fill_n(p_end, construct_new_n, *p_value);
-      ETL_ADD_DEBUG_COUNT(construct_new_n);
+      if ETL_IF_CONSTEXPR (etl::is_trivially_destructible<T>::value)
+      {
+        etl::uninitialized_fill_n(p_end, construct_new_n, *p_value);
+      }
+      else
+      {
+        for (size_t i = 0U; i < construct_new_n; ++i)
+        {
+          ::new (placement_address(guard.new_end)) T(*p_value);
+          ++guard.new_end;
+        }
+      }
 
       // Copy new.
       etl::fill_n(p_buffer + insert_begin, copy_new_n, *p_value);
 
+      guard.commit();
+      ETL_ADD_DEBUG_COUNT(n);
       p_end += n;
     }
 
@@ -917,20 +941,45 @@ namespace etl
       size_t copy_new_n      = construct_old_n;
       size_t construct_new_n = insert_n - copy_new_n;
 
+      insert_guard guard(p_construct_old, p_end);
+
       // Move construct old.
-      etl::uninitialized_move(p_end - construct_old_n, p_end, p_construct_old);
-      ETL_ADD_DEBUG_COUNT(construct_old_n);
+      if ETL_IF_CONSTEXPR (etl::is_trivially_destructible<T>::value)
+      {
+        etl::uninitialized_move(p_end - construct_old_n, p_end, p_construct_old);
+      }
+      else
+      {
+        for (iterator src = p_end - construct_old_n; src != p_end; ++src)
+        {
+          ::new (placement_address(guard.old_end)) T(ETL_MOVE(*src));
+          ++guard.old_end;
+        }
+      }
 
       // Move old.
       etl::move_backward(p_buffer + insert_begin, p_buffer + insert_begin + copy_old_n, p_buffer + insert_end + copy_old_n);
 
       // Copy construct new.
-      etl::uninitialized_copy(first + static_cast<ptrdiff_t>(copy_new_n), first + static_cast<ptrdiff_t>(copy_new_n + construct_new_n), p_end);
-      ETL_ADD_DEBUG_COUNT(construct_new_n);
+      if ETL_IF_CONSTEXPR (etl::is_trivially_destructible<T>::value)
+      {
+        etl::uninitialized_copy(first + static_cast<ptrdiff_t>(copy_new_n), first + static_cast<ptrdiff_t>(copy_new_n + construct_new_n), p_end);
+      }
+      else
+      {
+        TIterator src = first + static_cast<ptrdiff_t>(copy_new_n);
+        for (size_t i = 0U; i < construct_new_n; ++i, ++src)
+        {
+          ::new (placement_address(guard.new_end)) T(*src);
+          ++guard.new_end;
+        }
+      }
 
       // Copy new.
       etl::copy(first, first + static_cast<ptrdiff_t>(copy_new_n), p_buffer + insert_begin);
 
+      guard.commit();
+      ETL_ADD_DEBUG_COUNT(count);
       p_end += count;
     }
 
@@ -1152,6 +1201,52 @@ namespace etl
     pointer p_end;    ///< Pointer to one past the last element in the buffer.
 
   private:
+
+    //*********************************************************************
+    static void* placement_address(const volatile void* p) ETL_NOEXCEPT
+    {
+      return const_cast<void*>(p);
+    }
+
+    //*********************************************************************
+    /// Guard for rolling back elements constructed past p_end on unwind.
+    //*********************************************************************
+    struct insert_guard
+    {
+      insert_guard(pointer old_begin_, pointer new_begin_) ETL_NOEXCEPT
+        : old_begin(old_begin_)
+        , old_end(old_begin_)
+        , new_begin(new_begin_)
+        , new_end(new_begin_)
+        , committed(false)
+      {
+      }
+
+      ~insert_guard()
+      {
+        if (!committed)
+        {
+          etl::destroy(new_begin, new_end);
+          etl::destroy(old_begin, old_end);
+        }
+      }
+
+      void commit() ETL_NOEXCEPT
+      {
+        committed = true;
+      }
+
+      pointer old_begin;
+      pointer old_end;
+      pointer new_begin;
+      pointer new_end;
+      bool    committed;
+
+    private:
+
+      insert_guard(const insert_guard&) ETL_DELETE;
+      insert_guard& operator=(const insert_guard&) ETL_DELETE;
+    };
 
     //*********************************************************************
     /// Create a new element with a value at the back
