@@ -479,6 +479,36 @@ namespace
       CHECK_EQUAL(5, etl::gcd(-10, -5, -15));
     }
 
+    //*************************************************************************
+    TEST(test_gcd_const_is_not_negative)
+    {
+      const intmax_t g1 = etl::gcd_const<4, 6>::value;
+      const intmax_t g2 = etl::gcd_const<-4, 6>::value;
+      const intmax_t g3 = etl::gcd_const<4, -6>::value;
+      const intmax_t g4 = etl::gcd_const<-4, -6>::value;
+      const intmax_t g5 = etl::gcd_const<-4, 0>::value;
+
+      CHECK_EQUAL(2, g1);
+      CHECK_EQUAL(2, g2);
+      CHECK_EQUAL(2, g3);
+      CHECK_EQUAL(2, g4);
+      CHECK_EQUAL(4, g5);
+    }
+
+    //*************************************************************************
+    TEST(test_lcm_const_is_not_negative)
+    {
+      const intmax_t l1 = etl::lcm_const<4, 6>::value;
+      const intmax_t l2 = etl::lcm_const<-4, 6>::value;
+      const intmax_t l3 = etl::lcm_const<4, -6>::value;
+      const intmax_t l4 = etl::lcm_const<-4, -6>::value;
+
+      CHECK_EQUAL(12, l1);
+      CHECK_EQUAL(12, l2);
+      CHECK_EQUAL(12, l3);
+      CHECK_EQUAL(12, l4);
+    }
+
 #if ETL_USING_CPP14
     //*************************************************************************
     TEST(test_constexpr_gcd)

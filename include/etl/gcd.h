@@ -51,7 +51,7 @@ namespace etl
   template <intmax_t Value1>
   struct gcd_const<Value1, 0>
   {
-    static ETL_CONSTANT intmax_t value = Value1;
+    static ETL_CONSTANT intmax_t value = (Value1 < 0) ? -Value1 : Value1;
   };
 
   //***************************************************************************

@@ -46,7 +46,8 @@ namespace etl
   template <intmax_t Value1, intmax_t Value2>
   struct lcm_const
   {
-    static ETL_CONSTANT intmax_t value = (Value1 / gcd_const<Value1, Value2>::value) * Value2;
+    static ETL_CONSTANT intmax_t product = (Value1 / gcd_const<Value1, Value2>::value) * Value2;
+    static ETL_CONSTANT intmax_t value   = (product < 0) ? -product : product;
   };
 
   //***************************************************************************
