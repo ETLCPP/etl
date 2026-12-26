@@ -50,7 +50,7 @@ namespace etl
     struct divisor
     {
       static ETL_CONSTANT intmax_t gcd   = etl::gcd_const<Num, Den>::value;
-      static ETL_CONSTANT intmax_t value = ((Den < 0) == (gcd < 0)) ? gcd : -gcd;
+      static ETL_CONSTANT intmax_t value = (Den < 0) ? -gcd : gcd;
     };
   } // namespace private_ratio
 
