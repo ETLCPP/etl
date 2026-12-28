@@ -109,22 +109,16 @@ namespace etl
 
     typedef TError error_type;
 
+#if ETL_USING_CPP11
     //*******************************************
     /// Copy constructor.
     //*******************************************
-    ETL_CONSTEXPR unexpected(const unexpected& other)
-      : error_value(other.error_value)
-    {
-    }
+    unexpected(const unexpected& other) = default;
 
-#if ETL_USING_CPP11
     //*******************************************
     /// Move constructor.
     //*******************************************
-    ETL_CONSTEXPR unexpected(unexpected&& other)
-      : error_value(etl::move(other.error_value))
-    {
-    }
+    unexpected(unexpected&& other) = default;
 #endif
 
     //*******************************************
@@ -165,30 +159,16 @@ namespace etl
     }
 #endif
 
-    //*******************************************
-    /// Assign from etl::unexpected.
-    //*******************************************
-    ETL_CONSTEXPR14 etl::unexpected<TError>& operator=(const etl::unexpected<TError>& rhs)
-    {
-#if ETL_USING_CPP11
-      ETL_STATIC_ASSERT(etl::is_copy_constructible<TError>::value, "Error not copy assignable");
-#endif
-
-      error_value = rhs.error_value;
-      return *this;
-    }
-
 #if ETL_USING_CPP11
     //*******************************************
-    /// Move assign from etl::unexpected.
+    /// Copy assignment.
     //*******************************************
-    ETL_CONSTEXPR14 etl::unexpected<TError>& operator=(etl::unexpected<TError>&& rhs)
-    {
-      ETL_STATIC_ASSERT(etl::is_move_constructible<TError>::value, "Error not move assignable");
+    unexpected& operator=(const unexpected& other) = default;
 
-      error_value = etl::move(rhs.error_value);
-      return *this;
-    }
+    //*******************************************
+    /// Move assignment.
+    //*******************************************
+    unexpected& operator=(unexpected&& other) = default;
 #endif
 
 #if ETL_USING_CPP11
@@ -500,22 +480,16 @@ namespace etl
     }
 #endif
 
-    //*******************************************
-    /// Copy constructor
-    //*******************************************
-    ETL_CONSTEXPR14 expected(const expected& other) ETL_NOEXCEPT
-      : storage(other.storage)
-    {
-    }
-
 #if ETL_USING_CPP11
     //*******************************************
-    /// Move constructor
+    /// Copy constructor.
     //*******************************************
-    ETL_CONSTEXPR14 expected(expected&& other) ETL_NOEXCEPT
-      : storage(etl::move(other.storage))
-    {
-    }
+    expected(const expected& other) = default;
+
+    //*******************************************
+    /// Move constructor.
+    //*******************************************
+    expected(expected&& other) = default;
 #endif
 
 #if ETL_USING_CPP11
@@ -608,30 +582,16 @@ namespace etl
   #endif
 #endif
 
-    //*******************************************
-    /// Copy assign from etl::expected.
-    //*******************************************
-    this_type& operator=(const this_type& other)
-    {
-      ETL_STATIC_ASSERT(etl::is_copy_constructible<TValue>::value && etl::is_copy_constructible<TError>::value, "Not copy assignable");
-
-      storage = other.storage;
-
-      return *this;
-    }
-
 #if ETL_USING_CPP11
     //*******************************************
-    /// Move assign from etl::expected.
+    /// Copy assignment.
     //*******************************************
-    this_type& operator=(this_type&& other)
-    {
-      ETL_STATIC_ASSERT(etl::is_move_constructible<TValue>::value && etl::is_move_constructible<TError>::value, "Not move assignable");
+    expected& operator=(const expected& other) = default;
 
-      storage = etl::move(other.storage);
-
-      return *this;
-    }
+    //*******************************************
+    /// Move assignment.
+    //*******************************************
+    expected& operator=(expected&& other) = default;
 #endif
 
     //*******************************************
@@ -1264,46 +1224,26 @@ namespace etl
     }
 #endif
 
-    //*******************************************
-    /// Copy construct
-    //*******************************************
-    ETL_CONSTEXPR14 expected(const this_type& other)
-      : storage(other.storage)
-    {
-    }
-
 #if ETL_USING_CPP11
     //*******************************************
-    /// Move construct
+    /// Copy constructor.
     //*******************************************
-    ETL_CONSTEXPR14 expected(this_type&& other)
-      : storage(etl::move(other.storage))
-    {
-    }
-#endif
+    expected(const expected& other) = default;
 
     //*******************************************
-    /// Copy assign
+    /// Move constructor.
     //*******************************************
-    this_type& operator=(const this_type& other)
-    {
-      ETL_STATIC_ASSERT(etl::is_copy_constructible<TError>::value, "Not copy assignable");
+    expected(expected&& other) = default;
 
-      storage = other.storage;
-      return *this;
-    }
-
-#if ETL_USING_CPP11
     //*******************************************
-    /// Move assign
+    /// Copy assignment.
     //*******************************************
-    this_type& operator=(this_type&& other)
-    {
-      ETL_STATIC_ASSERT(etl::is_move_constructible<TError>::value, "Not move assignable");
+    expected& operator=(const expected& other) = default;
 
-      storage = etl::move(other.storage);
-      return *this;
-    }
+    //*******************************************
+    /// Move assignment.
+    //*******************************************
+    expected& operator=(expected&& other) = default;
 #endif
 
     //*******************************************
