@@ -16,7 +16,8 @@ template <typename TValue, typename TError>
 class expected
 ```
 
-In C++11 and later, `etl::expected` is trivially copyable when `TValue` and `TError` are trivially copyable.
+In C++11 and later, `etl::expected` is trivially copyable when `TValue` and `TError` are trivially copyable.  
+This requires `ETL_CPP11_TYPE_TRAITS_IS_TRIVIAL_SUPPORTED` to be `1`. Otherwise, it is only guaranteed when both are arithmetic or pointer types, which excludes enums.
 
 Specialisation for `void` result.
 ```cpp

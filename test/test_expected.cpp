@@ -2018,7 +2018,9 @@ namespace
     {
       CHECK_TRUE((std::is_trivially_copyable<etl::unexpected<int>>::value));
       CHECK_TRUE((std::is_trivially_copyable<etl::expected<int, char>>::value));
+#if ETL_CPP11_TYPE_TRAITS_IS_TRIVIAL_SUPPORTED
       CHECK_TRUE((std::is_trivially_copyable<etl::expected<void, int>>::value));
+#endif
 
       CHECK_FALSE((std::is_trivially_copyable<Unexpected>::value));
       CHECK_FALSE((std::is_trivially_copyable<etl::expected<int, Error>>::value));
