@@ -109,18 +109,6 @@ namespace etl
 
     typedef TError error_type;
 
-#if ETL_USING_CPP11
-    //*******************************************
-    /// Copy constructor.
-    //*******************************************
-    unexpected(const unexpected& other) = default;
-
-    //*******************************************
-    /// Move constructor.
-    //*******************************************
-    unexpected(unexpected&& other) = default;
-#endif
-
     //*******************************************
     /// Construct from an lvalue.
     //*******************************************
@@ -157,18 +145,6 @@ namespace etl
       : error_value(init, etl::forward<Args>(args)...)
     {
     }
-#endif
-
-#if ETL_USING_CPP11
-    //*******************************************
-    /// Copy assignment.
-    //*******************************************
-    unexpected& operator=(const unexpected& other) = default;
-
-    //*******************************************
-    /// Move assignment.
-    //*******************************************
-    unexpected& operator=(unexpected&& other) = default;
 #endif
 
 #if ETL_USING_CPP11
@@ -482,18 +458,6 @@ namespace etl
 
 #if ETL_USING_CPP11
     //*******************************************
-    /// Copy constructor.
-    //*******************************************
-    expected(const expected& other) = default;
-
-    //*******************************************
-    /// Move constructor.
-    //*******************************************
-    expected(expected&& other) = default;
-#endif
-
-#if ETL_USING_CPP11
-    //*******************************************
     /// Copy construct from unexpected type.
     //*******************************************
     template <typename G, etl::enable_if_t<!etl::is_convertible<const G&, TError>::value, bool> = false>
@@ -580,18 +544,6 @@ namespace etl
     {
     }
   #endif
-#endif
-
-#if ETL_USING_CPP11
-    //*******************************************
-    /// Copy assignment.
-    //*******************************************
-    expected& operator=(const expected& other) = default;
-
-    //*******************************************
-    /// Move assignment.
-    //*******************************************
-    expected& operator=(expected&& other) = default;
 #endif
 
     //*******************************************
@@ -1222,28 +1174,6 @@ namespace etl
       : storage(etl::move(ue_.error()))
     {
     }
-#endif
-
-#if ETL_USING_CPP11
-    //*******************************************
-    /// Copy constructor.
-    //*******************************************
-    expected(const expected& other) = default;
-
-    //*******************************************
-    /// Move constructor.
-    //*******************************************
-    expected(expected&& other) = default;
-
-    //*******************************************
-    /// Copy assignment.
-    //*******************************************
-    expected& operator=(const expected& other) = default;
-
-    //*******************************************
-    /// Move assignment.
-    //*******************************************
-    expected& operator=(expected&& other) = default;
 #endif
 
     //*******************************************
