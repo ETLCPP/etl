@@ -40,6 +40,7 @@ SOFTWARE.
 #include "../monostate.h"
 #include "../nth_type.h"
 #include "../placement_new.h"
+#include "../smallest.h"
 #include "../static_assert.h"
 #include "../type_list.h"
 #include "../type_traits.h"
@@ -571,23 +572,27 @@ namespace etl
       static const size_t Size      = sizeof(largest_t);
       static const size_t Alignment = etl::largest_alignment<TTypes...>::value;
 
+      // Reserve an additional index value for the valueless state.
+      using type_id_t                            = etl::smallest_uint_for_value_t<sizeof...(TTypes)>;
+      static constexpr type_id_t Invalid_Type_Id = etl::integral_limits<type_id_t>::max;
+
       etl::uninitialized_buffer<Size, 1U, Alignment> data;
-      size_t                                         type_id;
+      type_id_t                                      type_id;
 
       ETL_CONSTEXPR14 variant_base() noexcept
-        : type_id(variant_npos)
+        : type_id(Invalid_Type_Id)
       {
       }
 
       ETL_CONSTEXPR14 variant_base(size_t id) noexcept
-        : type_id(id)
+        : type_id(static_cast<type_id_t>(id))
       {
       }
 
       variant_base(const variant_base& other) noexcept(etl::conjunction<etl::is_nothrow_copy_constructible<TTypes>...>::value)
         : type_id(other.type_id)
       {
-        if (other.type_id != variant_npos)
+        if (other.type_id != Invalid_Type_Id)
         {
           variant_operations<0, TTypes...>::copy(data, other.data, other.type_id);
         }
@@ -596,7 +601,7 @@ namespace etl
       variant_base(variant_base&& other) noexcept(etl::conjunction<etl::is_nothrow_move_constructible<TTypes>...>::value)
         : type_id(other.type_id)
       {
-        if (other.type_id != variant_npos)
+        if (other.type_id != Invalid_Type_Id)
         {
           variant_operations<0, TTypes...>::move(data, other.data, other.type_id);
         }
@@ -607,15 +612,15 @@ namespace etl
       {
         if (this != &other)
         {
-          if ((type_id != variant_npos) && (type_id != other.type_id))
+          if ((type_id != Invalid_Type_Id) && (type_id != other.type_id))
           {
             variant_operations<0, TTypes...>::destroy(data, type_id);
-            type_id = variant_npos;
+            type_id = Invalid_Type_Id;
           }
 
-          if (other.type_id != variant_npos)
+          if (other.type_id != Invalid_Type_Id)
           {
-            variant_operations<0, TTypes...>::copy_assign_or_construct(data, other.data, other.type_id, type_id == variant_npos);
+            variant_operations<0, TTypes...>::copy_assign_or_construct(data, other.data, other.type_id, type_id == Invalid_Type_Id);
             type_id = other.type_id;
           }
         }
@@ -628,15 +633,15 @@ namespace etl
       {
         if (this != &other)
         {
-          if ((type_id != variant_npos) && (type_id != other.type_id))
+          if ((type_id != Invalid_Type_Id) && (type_id != other.type_id))
           {
             variant_operations<0, TTypes...>::destroy(data, type_id);
-            type_id = variant_npos;
+            type_id = Invalid_Type_Id;
           }
 
-          if (other.type_id != variant_npos)
+          if (other.type_id != Invalid_Type_Id)
           {
-            variant_operations<0, TTypes...>::move_assign_or_construct(data, other.data, other.type_id, type_id == variant_npos);
+            variant_operations<0, TTypes...>::move_assign_or_construct(data, other.data, other.type_id, type_id == Invalid_Type_Id);
             type_id = other.type_id;
           }
         }
@@ -646,11 +651,11 @@ namespace etl
 
       ~variant_base()
       {
-        if (type_id != variant_npos)
+        if (type_id != Invalid_Type_Id)
         {
           variant_operations<0, TTypes...>::destroy(data, type_id);
         }
-        type_id = variant_npos;
+        type_id = Invalid_Type_Id;
       }
     };
 
@@ -671,18 +676,22 @@ namespace etl
     template <bool IsAllTriviallyCopyable, typename... TTypes>
     struct variant_trivially_destructible_base
     {
+      // Reserve an additional index value for the valueless state.
+      using type_id_t                            = etl::smallest_uint_for_value_t<sizeof...(TTypes)>;
+      static constexpr type_id_t Invalid_Type_Id = etl::integral_limits<type_id_t>::max;
+
       variadic_union<TTypes...> data;
-      size_t                    type_id;
+      type_id_t                 type_id;
 
       constexpr variant_trivially_destructible_base() noexcept
         : data()
-        , type_id(variant_npos)
+        , type_id(Invalid_Type_Id)
       {
       }
 
       constexpr variant_trivially_destructible_base(size_t id) noexcept
         : data()
-        , type_id(id)
+        , type_id(static_cast<type_id_t>(id))
       {
       }
 
@@ -690,7 +699,7 @@ namespace etl
       constexpr variant_trivially_destructible_base(etl::in_place_index_t<Index>, T&& value,
                                                     size_t id) noexcept(etl::is_nothrow_constructible<etl::nth_type_t<Index, TTypes...>, T>::value)
         : data(etl::in_place_index_t<Index>{}, etl::forward<T>(value))
-        , type_id(id)
+        , type_id(static_cast<type_id_t>(id))
       {
       }
 
@@ -743,7 +752,7 @@ namespace etl
       //*******************************************
       void copy_construct_from(const variant_trivially_destructible_base& other)
       {
-        if (other.type_id != variant_npos)
+        if (other.type_id != Invalid_Type_Id)
         {
           variant_operations<0, TTypes...>::copy(reinterpret_cast<char*>(&data), reinterpret_cast<const char*>(&other.data), other.type_id);
         }
@@ -751,7 +760,7 @@ namespace etl
 
       void move_construct_from(variant_trivially_destructible_base& other)
       {
-        if (other.type_id != variant_npos)
+        if (other.type_id != Invalid_Type_Id)
         {
           variant_operations<0, TTypes...>::move(reinterpret_cast<char*>(&data), reinterpret_cast<const char*>(&other.data), other.type_id);
         }
@@ -759,32 +768,32 @@ namespace etl
 
       void copy_assign_from(const variant_trivially_destructible_base& other)
       {
-        if ((type_id != variant_npos) && (type_id != other.type_id))
+        if ((type_id != Invalid_Type_Id) && (type_id != other.type_id))
         {
           variant_operations<0, TTypes...>::destroy(reinterpret_cast<char*>(&data), type_id);
-          type_id = variant_npos;
+          type_id = Invalid_Type_Id;
         }
 
-        if (other.type_id != variant_npos)
+        if (other.type_id != Invalid_Type_Id)
         {
           variant_operations<0, TTypes...>::copy_assign_or_construct(reinterpret_cast<char*>(&data), reinterpret_cast<const char*>(&other.data),
-                                                                     other.type_id, type_id == variant_npos);
+                                                                     other.type_id, type_id == Invalid_Type_Id);
           type_id = other.type_id;
         }
       }
 
       void move_assign_from(variant_trivially_destructible_base& other)
       {
-        if ((type_id != variant_npos) && (type_id != other.type_id))
+        if ((type_id != Invalid_Type_Id) && (type_id != other.type_id))
         {
           variant_operations<0, TTypes...>::destroy(reinterpret_cast<char*>(&data), type_id);
-          type_id = variant_npos;
+          type_id = Invalid_Type_Id;
         }
 
-        if (other.type_id != variant_npos)
+        if (other.type_id != Invalid_Type_Id)
         {
           variant_operations<0, TTypes...>::move_assign_or_construct(reinterpret_cast<char*>(&data), reinterpret_cast<const char*>(&other.data),
-                                                                     other.type_id, type_id == variant_npos);
+                                                                     other.type_id, type_id == Invalid_Type_Id);
           type_id = other.type_id;
         }
       }
@@ -798,18 +807,22 @@ namespace etl
     template <typename... TTypes>
     struct variant_trivially_destructible_base<true, TTypes...>
     {
+      // Reserve an additional index value for the valueless state.
+      using type_id_t                            = etl::smallest_uint_for_value_t<sizeof...(TTypes)>;
+      static constexpr type_id_t Invalid_Type_Id = etl::integral_limits<type_id_t>::max;
+
       variadic_union<TTypes...> data;
-      size_t                    type_id;
+      type_id_t                 type_id;
 
       constexpr variant_trivially_destructible_base() noexcept
         : data()
-        , type_id(variant_npos)
+        , type_id(Invalid_Type_Id)
       {
       }
 
       constexpr variant_trivially_destructible_base(size_t id) noexcept
         : data()
-        , type_id(id)
+        , type_id(static_cast<type_id_t>(id))
       {
       }
 
@@ -817,7 +830,7 @@ namespace etl
       constexpr variant_trivially_destructible_base(etl::in_place_index_t<Index>, T&& value,
                                                     size_t id) noexcept(etl::is_nothrow_constructible<etl::nth_type_t<Index, TTypes...>, T>::value)
         : data(etl::in_place_index_t<Index>{}, etl::forward<T>(value))
-        , type_id(id)
+        , type_id(static_cast<type_id_t>(id))
       {
       }
 
@@ -1056,6 +1069,7 @@ namespace etl
     // Bring base members into scope.
     //*******************************************
     using base_type::data;
+    using base_type::Invalid_Type_Id;
     using base_type::type_id;
 
   public:
@@ -1312,7 +1326,7 @@ namespace etl
     //***************************************************************************
     constexpr bool valueless_by_exception() const ETL_NOEXCEPT
     {
-      return type_id == variant_npos;
+      return type_id == Invalid_Type_Id;
     }
 
     //***************************************************************************
@@ -1320,7 +1334,7 @@ namespace etl
     //***************************************************************************
     constexpr size_t index() const ETL_NOEXCEPT
     {
-      return type_id;
+      return valueless_by_exception() ? variant_npos : size_t(type_id);
     }
 
     //***************************************************************************
@@ -1539,7 +1553,7 @@ namespace etl
     {
       do_destroy_impl(etl::integral_constant<bool, Is_Trivially_Destructible_Suite>{});
 
-      type_id = variant_npos;
+      type_id = Invalid_Type_Id;
     }
 
     void do_destroy_impl(etl::integral_constant<bool, true>)

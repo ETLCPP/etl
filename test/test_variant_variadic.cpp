@@ -732,8 +732,157 @@ struct etl::is_move_constructible<TrivialAssignTracker> : public etl::true_type
 
 namespace
 {
+  //*************************************************************************
+  // A byte-sized alternative that requires non-trivial destruction.
+  struct NonTrivialByte
+  {
+    unsigned char value;
+
+    ~NonTrivialByte() {}
+  };
+
+  //*************************************************************************
+  // A byte-sized alternative with non-trivial copying and trivial destruction.
+  struct NonTrivialCopyByte
+  {
+    unsigned char value;
+
+    NonTrivialCopyByte(const NonTrivialCopyByte& other)
+      : value(other.value)
+    {
+    }
+  };
+
+  //*************************************************************************
+  // Generate repeated fundamental alternatives so the test can exceed the
+  // fixed-arity C++03 largest_type limit even with fallback type traits.
+  template <size_t Index>
+  using ByteAlternative = unsigned char;
+
+  template <typename TSequence>
+  struct ByteVariant;
+
+  template <size_t... Indices>
+  struct ByteVariant<etl::index_sequence<Indices...> >
+  {
+    using type = etl::variant<ByteAlternative<Indices>...>;
+  };
+
+  //*************************************************************************
+  // Identify the variant's storage base independently of its empty control bases.
+  template <typename TVariant>
+  struct VariantStorage;
+
+  template <typename... TTypes>
+  struct VariantStorage<etl::variant<TTypes...> >
+  {
+    using type = etl::private_variant::variant_base<etl::private_variant::are_all_trivially_destructible<TTypes...>::value, TTypes...>;
+  };
+
+  //*************************************************************************
+  // Check the exact size and alignment of the compact storage. Allow space for
+  // the two empty control bases and alignment padding in the complete variant.
+  template <typename TExpectedStorage, typename TVariant>
+  void CheckCompactVariantLayout()
+  {
+    using Storage = typename VariantStorage<TVariant>::type;
+
+    struct MaximumLayout
+    {
+      TExpectedStorage data;
+      unsigned char    constructor_control;
+      unsigned char    assignment_control;
+    };
+
+    CHECK_EQUAL(sizeof(TExpectedStorage), sizeof(Storage));
+    CHECK_EQUAL(alignof(TExpectedStorage), alignof(Storage));
+    CHECK_EQUAL(alignof(TExpectedStorage), alignof(TVariant));
+    CHECK(sizeof(TVariant) <= sizeof(MaximumLayout));
+  }
+
   SUITE(test_variant)
   {
+    //*************************************************************************
+    // Verify that variants with few alternatives use byte-sized index storage
+    // for trivial copying, non-trivial copying and non-trivial destruction. Compare equivalent layouts
+    // so that the expected sizes account for platform-specific alignment and padding.
+    TEST(test_compact_index_size)
+    {
+      struct ByteStorage
+      {
+        unsigned char data;
+        uint_least8_t index;
+      };
+
+      struct ShortStorage
+      {
+        uint16_t      data;
+        uint_least8_t index;
+      };
+
+      struct IntStorage
+      {
+        uint32_t      data;
+        uint_least8_t index;
+      };
+
+      struct DoubleStorage
+      {
+        double        data;
+        uint_least8_t index;
+      };
+
+      CheckCompactVariantLayout<ByteStorage, etl::variant<char, unsigned char> >();
+      CheckCompactVariantLayout<ByteStorage, etl::variant<char, NonTrivialCopyByte> >();
+      CheckCompactVariantLayout<ByteStorage, etl::variant<char, NonTrivialByte> >();
+      CheckCompactVariantLayout<ShortStorage, etl::variant<char, uint16_t> >();
+      CheckCompactVariantLayout<IntStorage, etl::variant<char, uint32_t> >();
+      CheckCompactVariantLayout<DoubleStorage, etl::variant<char, double> >();
+    }
+
+    //*************************************************************************
+    // An 8-bit index can represent 255 alternatives and the valueless sentinel.
+    // A variant with 256 alternatives needs a wider index to reserve that sentinel.
+    // Verify both object layouts and access to the highest valid alternative indices.
+    TEST(test_compact_index_width_boundary)
+    {
+      using SmallVariant  = ByteVariant<etl::make_index_sequence<255> >::type;
+      using MediumVariant = ByteVariant<etl::make_index_sequence<256> >::type;
+
+      struct SmallStorage
+      {
+        unsigned char data;
+        uint_least8_t index;
+      };
+
+      struct MediumStorage
+      {
+        unsigned char  data;
+        uint_least16_t index;
+      };
+
+      CheckCompactVariantLayout<SmallStorage, SmallVariant>();
+      CheckCompactVariantLayout<MediumStorage, MediumVariant>();
+
+      SmallVariant  small(etl::in_place_index_t<254>{}, ByteAlternative<254>{42});
+      MediumVariant medium(etl::in_place_index_t<255>{}, ByteAlternative<255>{43});
+
+      CHECK_EQUAL(size_t(254), small.index());
+      CHECK_EQUAL(size_t(255), medium.index());
+      CHECK(!small.valueless_by_exception());
+      CHECK(!medium.valueless_by_exception());
+      CHECK_EQUAL(42, etl::get<254>(small));
+      CHECK_EQUAL(43, etl::get<255>(medium));
+
+      // The internal sentinel of either width must map to the public variant_npos.
+      SmallVariant  empty_small(etl::private_variant::valueless_t{});
+      MediumVariant empty_medium(etl::private_variant::valueless_t{});
+      CHECK(empty_small.valueless_by_exception());
+      CHECK(empty_medium.valueless_by_exception());
+      CHECK_EQUAL(etl::variant_npos, empty_small.index());
+      CHECK_EQUAL(etl::variant_npos, empty_medium.index());
+    }
+
     TEST(test_alignment)
     {
       using test_variant_a = etl::variant<char, unsigned char>;
@@ -1220,6 +1369,8 @@ namespace
     //*************************************************************************
     // A throwing emplace() must leave the variant valueless-after-exception
     // (index() == variant_npos) rather than reporting the stale old index.
+    // Copying, moving and assigning a valueless variant must preserve that public
+    // sentinel, and a subsequent successful emplace() must restore a valid index.
     struct ThrowOnConstruct
     {
       struct exception
@@ -1255,6 +1406,18 @@ namespace
         CHECK(threw);
         CHECK(v.valueless_by_exception());
         CHECK_EQUAL(etl::variant_npos, v.index());
+        auto copy(v);
+        CHECK(copy.valueless_by_exception());
+        CHECK_EQUAL(etl::variant_npos, copy.index());
+        auto moved(etl::move(copy));
+        CHECK(moved.valueless_by_exception());
+        CHECK_EQUAL(etl::variant_npos, moved.index());
+        v.emplace<0>();
+        CHECK(!v.valueless_by_exception());
+        CHECK_EQUAL(size_t(0), v.index());
+        v = moved;
+        CHECK(v.valueless_by_exception());
+        CHECK_EQUAL(etl::variant_npos, v.index());
       }
 
       // Non-trivially destructible suite (uninitialized_buffer storage).
@@ -1275,6 +1438,18 @@ namespace
         }
 
         CHECK(threw);
+        CHECK(v.valueless_by_exception());
+        CHECK_EQUAL(etl::variant_npos, v.index());
+        auto copy(v);
+        CHECK(copy.valueless_by_exception());
+        CHECK_EQUAL(etl::variant_npos, copy.index());
+        auto moved(etl::move(copy));
+        CHECK(moved.valueless_by_exception());
+        CHECK_EQUAL(etl::variant_npos, moved.index());
+        v.emplace<0>();
+        CHECK(!v.valueless_by_exception());
+        CHECK_EQUAL(size_t(0), v.index());
+        v = moved;
         CHECK(v.valueless_by_exception());
         CHECK_EQUAL(etl::variant_npos, v.index());
       }
