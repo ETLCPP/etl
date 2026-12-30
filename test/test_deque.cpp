@@ -2479,9 +2479,9 @@ namespace
         DataSelfMove data;
         fill_self_move_data(data);
 
-        DataSelfMove::iterator itr = data.erase(data.cbegin() + offset, data.cbegin() + offset);
+        DataSelfMove::iterator itr = data.erase(data.cbegin() + static_cast<ptrdiff_t>(offset), data.cbegin() + static_cast<ptrdiff_t>(offset));
 
-        CHECK(itr == data.begin() + offset);
+        CHECK(itr == data.begin() + static_cast<ptrdiff_t>(offset));
         CHECK(self_move_data_unchanged(data));
       }
     }
@@ -2496,9 +2496,9 @@ namespace
         DataSelfMove data;
         fill_self_move_data(data);
 
-        DataSelfMove::iterator itr = data.insert(data.cbegin() + offset, source, source);
+        DataSelfMove::iterator itr = data.insert(data.cbegin() + static_cast<ptrdiff_t>(offset), source, source);
 
-        CHECK(itr == data.begin() + offset);
+        CHECK(itr == data.begin() + static_cast<ptrdiff_t>(offset));
         CHECK(self_move_data_unchanged(data));
       }
     }
@@ -2511,9 +2511,9 @@ namespace
         DataSelfMove data;
         fill_self_move_data(data);
 
-        DataSelfMove::iterator itr = data.insert(data.cbegin() + offset, 0U, SelfMoveUnsafe(9));
+        DataSelfMove::iterator itr = data.insert(data.cbegin() + static_cast<ptrdiff_t>(offset), 0U, SelfMoveUnsafe(9));
 
-        CHECK(itr == data.begin() + offset);
+        CHECK(itr == data.begin() + static_cast<ptrdiff_t>(offset));
         CHECK(self_move_data_unchanged(data));
       }
     }

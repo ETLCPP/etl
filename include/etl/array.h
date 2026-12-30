@@ -463,6 +463,11 @@ namespace etl
       iterator p = to_iterator(position);
       iterator result(p);
 
+      if (first == last)
+      {
+        return result;
+      }
+
       size_t source_size       = static_cast<size_t>(etl::distance(first, last));
       size_t destination_space = static_cast<size_t>(etl::distance(position, cend()));
 
