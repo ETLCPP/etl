@@ -2444,7 +2444,7 @@ namespace
     typedef etl::deque<SelfMoveUnsafe, 8> DataSelfMove;
 
     //*************************************************************************
-    static void fill_self_move_data(DataSelfMove& data)
+    static void fill_self_move_data(DataSelfMove & data)
     {
       for (int i = 0; i < 6; ++i)
       {
