@@ -429,6 +429,7 @@ namespace
 
       // Check that both return successful return results
       CHECK_EQUAL(*data_result.first, *compare_result.first);
+      CHECK(data_result.second);
 
       // Try adding a duplicate (should return iterator pointing to duplicate)
       data_result    = data.insert(0);
@@ -436,6 +437,8 @@ namespace
 
       // Check that both return successful return results
       CHECK_EQUAL(*data_result.first, *compare_result.first);
+      CHECK(!data_result.second);
+      CHECK(data_result.first == data.find(0));
 
       // Check that elements in set are the same
       bool isEqual = Check_Equal(data.begin(), data.end(), compare_data.begin());

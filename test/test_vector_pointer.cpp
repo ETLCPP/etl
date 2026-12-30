@@ -239,6 +239,24 @@ namespace
     }
 
     //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_constructor_range_excess)
+    {
+      Compare_Data excess_data(initial_data.begin(), initial_data.end());
+      excess_data.push_back(&n11);
+
+      CHECK_THROW(Data data(excess_data.begin(), excess_data.end()), etl::vector_full);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_constructor_pointer_range_excess)
+    {
+      Compare_Data excess_data(initial_data.begin(), initial_data.end());
+      excess_data.push_back(&n11);
+
+      CHECK_THROW(Data data(excess_data.data(), excess_data.data() + excess_data.size()), etl::vector_full);
+    }
+
+    //*************************************************************************
     TEST_FIXTURE(SetupFixture, test_const_constructor_range)
     {
       CCompare_Data compare_data(initial_data.begin(), initial_data.end());
@@ -921,6 +939,36 @@ namespace
       bool is_equal = std::equal(data.begin(), data.end(), compare_data.begin());
 
       CHECK(is_equal);
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assign_range_excess)
+    {
+      Compare_Data excess_data(initial_data.begin(), initial_data.end());
+      excess_data.push_back(&n11);
+
+      Data data(swap_data.begin(), swap_data.end());
+
+      CHECK_THROW(data.assign(excess_data.begin(), excess_data.end()), etl::vector_full);
+
+      // The vector is left unchanged.
+      CHECK_EQUAL(swap_data.size(), data.size());
+      CHECK(std::equal(swap_data.begin(), swap_data.end(), data.begin()));
+    }
+
+    //*************************************************************************
+    TEST_FIXTURE(SetupFixture, test_assign_pointer_range_excess)
+    {
+      Compare_Data excess_data(initial_data.begin(), initial_data.end());
+      excess_data.push_back(&n11);
+
+      Data data(swap_data.begin(), swap_data.end());
+
+      CHECK_THROW(data.assign(excess_data.data(), excess_data.data() + excess_data.size()), etl::vector_full);
+
+      // The vector is left unchanged.
+      CHECK_EQUAL(swap_data.size(), data.size());
+      CHECK(std::equal(swap_data.begin(), swap_data.end(), data.begin()));
     }
 
     //*************************************************************************

@@ -5,188 +5,289 @@ weight: 2002
 
 Click on the links to see the original Github page.
 
+## 20.50.0
+
+**Breaking change**
+
+Operators `==` and `!=` have been deleted from `etl::span` to match the API of `std::span`.  
+See [#1717](https://github.com/ETLCPP/etl/pull/1717)  
+
+**Pull requests:**  
+
+[#1597](https://github.com/ETLCPP/etl/pull/1597) Add referenced clamped values with shared ranges  
+[#1598](https://github.com/ETLCPP/etl/pull/1598) Help the compiler optimize unaligned_type  
+[#1600](https://github.com/ETLCPP/etl/pull/1600) Fix is_swappable for MSVC in C++14  
+[#1602](https://github.com/ETLCPP/etl/pull/1602) Exclude operator <=> from chrono when STL not available  
+[#1604](https://github.com/ETLCPP/etl/pull/1604) Implement spaceship operator <=> for No-STL case  
+[#1606](https://github.com/ETLCPP/etl/pull/1606) Simplify noexcept expressions using ETL_NOT_USING_EXCEPTIONS  
+[#1607](https://github.com/ETLCPP/etl/pull/1607) Optimise cyclic value  
+[#1608](https://github.com/ETLCPP/etl/pull/1608) Add docs and tutorial for etl::intrusive_avl_tree  
+[#1609](https://github.com/ETLCPP/etl/pull/1609) Do not enforce default constructability for const_(multi)(map|set) values  
+[#1610](https://github.com/ETLCPP/etl/pull/1610) to string float uses double math  
+[#1611](https://github.com/ETLCPP/etl/pull/1611) Fix circular reference in callback_timer_*  
+[#1613](https://github.com/ETLCPP/etl/pull/1613) error_handler.h: Remove return statements after throw  
+[#1614](https://github.com/ETLCPP/etl/pull/1614) Constrain variant value constructor to supported types  
+[#1615](https://github.com/ETLCPP/etl/pull/1615) Fix callbacks for Boolean byte-stream writes  
+[#1616](https://github.com/ETLCPP/etl/pull/1616) Removed ETL_USE_TYPE_TRAITS_BUILTINS macro  
+[#1617](https://github.com/ETLCPP/etl/pull/1617) Deque check index operator  
+[#1618](https://github.com/ETLCPP/etl/pull/1618) Add future.h 
+[#1620](https://github.com/ETLCPP/etl/pull/1620) Share one dispatch for variant assign and construct  
+[#1621](https://github.com/ETLCPP/etl/pull/1621) Make non STL builds independent of STL headers  
+[#1622](https://github.com/ETLCPP/etl/pull/1622) Expose more Zephyr Kconfigs for error handling  
+[#1623](https://github.com/ETLCPP/etl/pull/1623) Reduce the compiled code size for etl::variant  
+[#1625](https://github.com/ETLCPP/etl/pull/1625) Prevent invalid etl::visit dispatch  
+[#1626](https://github.com/ETLCPP/etl/pull/1626) Derive inverse configuration macros  
+[#1627](https://github.com/ETLCPP/etl/pull/1627) Fix of issue #497  
+[#1630](https://github.com/ETLCPP/etl/pull/1630) Fix vector insert of a value that refers to an element of the vector  
+[#1631](https://github.com/ETLCPP/etl/pull/1631) Update atomic and fix other documentation  
+[#1632](https://github.com/ETLCPP/etl/pull/1632) Gate chrono comparisons on STL availability  
+[#1633](https://github.com/ETLCPP/etl/pull/1633) Add C++26 reflection  
+[#1634](https://github.com/ETLCPP/etl/pull/1634) Allow implicit conversions in variant's constructor and operator=  
+[#1636](https://github.com/ETLCPP/etl/pull/1636) Fix indirect_vector range overloads matching integral arguments  
+[#1637](https://github.com/ETLCPP/etl/pull/1637) Fix find and rfind position handling in string and string_view  
+[#1638](https://github.com/ETLCPP/etl/pull/1638) Add intrusive_timer  
+[#1640](https://github.com/ETLCPP/etl/pull/1640) Fix noexcept macros when ETL exceptions are disabled  
+[#1642](https://github.com/ETLCPP/etl/pull/1642) Fix bitset shifts by a multiple of the element size  
+[#1643](https://github.com/ETLCPP/etl/pull/1643) Restore relative private header paths  
+[#1646](https://github.com/ETLCPP/etl/pull/1646) Make span trivially copyable on C++11 and upwards  
+[#1647](https://github.com/ETLCPP/etl/pull/1647) Implement etl::is_iec559  
+[#1648](https://github.com/ETLCPP/etl/pull/1648) Make etl::string_view trivially copyable on C++11 and upwards  
+[#1649](https://github.com/ETLCPP/etl/pull/1649) Make etl::array_view trivially copyable  
+[#1650](https://github.com/ETLCPP/etl/pull/1650) Make etl::poly_span<> trivially copyable  
+[#1651](https://github.com/ETLCPP/etl/pull/1651) Make etl::reference_wrapper trivially copyable  
+[#1652](https://github.com/ETLCPP/etl/pull/1652) Make etl::pair trivially copyable in C++11 and later  
+[#1653](https://github.com/ETLCPP/etl/pull/1653) Make etl::bitset trivially copyable in C++11 and later  
+[#1654](https://github.com/ETLCPP/etl/pull/1654) Make etl::optional trivially copyable for fundamental types in C++11 and later  
+[#1656](https://github.com/ETLCPP/etl/pull/1656) Add optional CMake generation of C++03 fixed-arity headers  
+[#1657](https://github.com/ETLCPP/etl/pull/1657) Fix insert/emplace of an existing key when map, unordered_map, flat_map or flat_set is full  
+[#1658](https://github.com/ETLCPP/etl/pull/1658) Check etl::expected error()  
+[#1660](https://github.com/ETLCPP/etl/pull/1660) Limit the length in compare() with a C string or string_view  
+[#1661](https://github.com/ETLCPP/etl/pull/1661) Make etl::chrono types trivially copyable in C++11 and later  
+[#1662](https://github.com/ETLCPP/etl/pull/1662) Make etl::not_null<T*> trivially copyable in C++11 and later
+[#1663](https://github.com/ETLCPP/etl/pull/1663) Make etl::flags trivially copyable in C++11 and later  
+[#1664](https://github.com/ETLCPP/etl/pull/1664) Make etl::clamped_value trivially copyable in C++11 and later
+[#1665](https://github.com/ETLCPP/etl/pull/1665) Make etl::cyclic_value trivially copyable in C++11 and later  
+[#1666](https://github.com/ETLCPP/etl/pull/1666) Make etl::unaligned_type trivially copyable in C++11 and later  
+[#1667](https://github.com/ETLCPP/etl/pull/1667) Add etl::debounce_multi and etl::debounce_value  
+[#1668](https://github.com/ETLCPP/etl/pull/1668) Fix the half up and half down examples in the rounding docs  
+[#1669](https://github.com/ETLCPP/etl/pull/1669) Add is_trivially_copyable specializations for types in development
+[#1670](https://github.com/ETLCPP/etl/pull/1670) Make make_pair constexpr  
+[#1671](https://github.com/ETLCPP/etl/pull/1671) Constrain unique_ptr and default_delete converting constructors  
+[#1673](https://github.com/ETLCPP/etl/pull/1673) Fix etl::ranges::to moving elements out of an lvalue range  
+[#1674](https://github.com/ETLCPP/etl/pull/1674) Fix unique_ptr move constructor for reference and non-default-constructible deleters  
+[#1675](https://github.com/ETLCPP/etl/pull/1675) Add unique_ptr comparison operators for nullptr  
+[#1676](https://github.com/ETLCPP/etl/pull/1676) Add operator!= for comparing two unique_ptrs  
+[#1677](https://github.com/ETLCPP/etl/pull/1677) Reject deleting a void pointer with etl::default_delete  
+[#1678](https://github.com/ETLCPP/etl/pull/1678) Make etl::make_pair decay its arguments like std::make_pair  
+[#1679](https://github.com/ETLCPP/etl/pull/1679) Fix floating point to_arithmetic for exponents outside the type range and text without digits  
+[#1680](https://github.com/ETLCPP/etl/pull/1680) Optimize etl::ranges::to  
+[#1681](https://github.com/ETLCPP/etl/pull/1681) Fix unique_ptr move with reference deleters and unique_ptr<void>  
+[#1682](https://github.com/ETLCPP/etl/pull/1682) Fix unique_ptr ordering comparisons for const element types  
+[#1683](https://github.com/ETLCPP/etl/pull/1683) Qualify internal calls in algorithm.h so std overloads are not found  
+[#1685](https://github.com/ETLCPP/etl/pull/1685) Fix null memmove/memcpy when using an empty string_view  
+[#1691](https://github.com/ETLCPP/etl/pull/1691) Correct stale macro references in docs and VS test configs  
+[#1692](https://github.com/ETLCPP/etl/pull/1692) Always check capacity in vector and priority_queue range assign  
+[#1693](https://github.com/ETLCPP/etl/pull/1693) Report invalid etl::optional access in all builds, matching etl::expected  
+[#1697](https://github.com/ETLCPP/etl/pull/1697) Use the bounded string length in replace's array-reference overload  
+[#1698](https://github.com/ETLCPP/etl/pull/1698) Fix self-subrange string assignment  
+[#1699](https://github.com/ETLCPP/etl/pull/1699) Stop shell_sort inner loop when no swap is needed  
+[#1701](https://github.com/ETLCPP/etl/pull/1701) Include GNUInstallDirs only when ETL is the top-level project  
+[#1703](https://github.com/ETLCPP/etl/pull/1703) Fix poly_span iterator distance for derived elements  
+[#1704](https://github.com/ETLCPP/etl/pull/1704) Fix duplicate insert results in unordered containers  
+[#1706](https://github.com/ETLCPP/etl/pull/1706) Set defauls format spec for pointers  
+[#1707](https://github.com/ETLCPP/etl/pull/1707) Fix deque insert/emplace of a value taken from the deque itself  
+[#1708](https://github.com/ETLCPP/etl/pull/1708) docs: correct random_xorshift constructor names  
+[#1709](https://github.com/ETLCPP/etl/pull/1709) Honor character traits in basic_string_view comparisons and searches  
+[#1710](https://github.com/ETLCPP/etl/pull/1710) Remove redundant copy & move members  
+[#1711](https://github.com/ETLCPP/etl/pull/1711) Skip matching prefixes in etl::is_permutation  
+[#1712](https://github.com/ETLCPP/etl/pull/1712) Add keyboard matrix driver  
+[#1715](https://github.com/ETLCPP/etl/pull/1715) Move rvalues in queue_lockable::push_unlocked  
+[#1717](https://github.com/ETLCPP/etl/pull/1717) Remove etl::span equality comparison operators
+[#1726](https://github.com/ETLCPP/etl/pull/1726) Fix the include guard of etl/crc32_q.h, which reused the guard of etl/crc32_d.h
+[#1729](https://github.com/ETLCPP/etl/pull/1729) Fix etl::cyclic_value compile error with older MSVC in C++20 mode
+
 ## 20.49.0
 
 **Pull requests:**  
 
-[#1502](https://github.com/ETLCPP/etl/pull/1502) Remove the documentation page for `etl::type_id`
-[#1503](https://github.com/ETLCPP/etl/pull/1503) Add `difference_type` to span
-[#1504](https://github.com/ETLCPP/etl/pull/1504) Add missing `array` `get<>` overloads, and noexcept/constexpr 
-[#1505](https://github.com/ETLCPP/etl/pull/1505) Support structured bindings for array
-[#1506](https://github.com/ETLCPP/etl/pull/1506) Add safe integer comparisons
-[#1507](https://github.com/ETLCPP/etl/pull/1507) Various fixes and cleanup
-[#1508](https://github.com/ETLCPP/etl/pull/1508) Remove redundant `reinterpret_cast`
-[#1509](https://github.com/ETLCPP/etl/pull/1509) Add `etl::apply`
-[#1510](https://github.com/ETLCPP/etl/pull/1510) Fix `variant` `emplace` to be valueless after a throwing construction
-[#1511](https://github.com/ETLCPP/etl/pull/1511) Fix deep const-cast in `ivector` pointer repair for const pointee types
-[#1513](https://github.com/ETLCPP/etl/pull/1513) `string_view`: clamp n in `remove_prefix` and remove_suffix
-[#1514](https://github.com/ETLCPP/etl/pull/1514) Fix `variant` copy operations enabled with non-copyable alternatives
-[#1515](https://github.com/ETLCPP/etl/pull/1515) Clean up the use of type traits by using C++11 forms wherever possible
-[#1516](https://github.com/ETLCPP/etl/pull/1516) Restore .devcontainer/context directory removed by #1422
-[#1517](https://github.com/ETLCPP/etl/pull/1517) Update Github Actions to checkout@v6.0.3
-[#1519](https://github.com/ETLCPP/etl/pull/1519) fix(devcontainer): resolve missing packages in bullseye image
-[#1522](https://github.com/ETLCPP/etl/pull/1522) Fix ODR violation in `optional`
-[#1524](https://github.com/ETLCPP/etl/pull/1524) Fixed signed/unsigned mismatch warnings in VS2022
-[#1525](https://github.com/ETLCPP/etl/pull/1525) Fix `operator[]` for const `iota_view` and repeat_view
-[#1526](https://github.com/ETLCPP/etl/pull/1526) Fix `make_array` and `make_deque` rejecting const-qualified lvalues of the element type
-[#1528](https://github.com/ETLCPP/etl/pull/1528) Change `make_list` to take its arguments by forwarding reference
-[#1529](https://github.com/ETLCPP/etl/pull/1529) Fix `etl::common_type` decaying both arguments to `T2`
-[#1530](https://github.com/ETLCPP/etl/pull/1530) Correct the documented make_xxx factory signatures and examples
-[#1534](https://github.com/ETLCPP/etl/pull/1534) Prevent usage of `N` as template value parameter
-[#1535](https://github.com/ETLCPP/etl/pull/1535) Make `etl_profile` Incompatible by Default
-[#1537](https://github.com/ETLCPP/etl/pull/1537) Fix ambiguous `byte_stream_reader` construction from `etl::span<uint8_t>`
-[#1538](https://github.com/ETLCPP/etl/pull/1538) Fix `expected::operator*() const&` and `&&` failing to compile
-[#1540](https://github.com/ETLCPP/etl/pull/1540) Fix flat_map/reference_flat_map to use random-access iterators in lower_bound
-[#1542](https://github.com/ETLCPP/etl/pull/1542) Remove redundant `noexcept` expr- #1542
-[#1544](https://github.com/ETLCPP/etl/pull/1544) Various cleanup
-[#1545](https://github.com/ETLCPP/etl/pull/1545) Add etl::`is_standard_layout` and other type traits according to std
-[#1546](https://github.com/ETLCPP/etl/pull/1546) Fix `delegate` clear through assignment
-[#1548](https://github.com/ETLCPP/etl/pull/1548) `delegate`: restore argument deduction behaviour
-[#1550](https://github.com/ETLCPP/etl/pull/1550) Add span deduction guide for types with `data()` and `size()`
-[#1552](https://github.com/ETLCPP/etl/pull/1552) Add Macro for Inline Control
-[#1553](https://github.com/ETLCPP/etl/pull/1553) Adopt the Library Fundamentals TS `make_array` design for the sequence factories
-[#1554](https://github.com/ETLCPP/etl/pull/1554) Fix PowerPC Dockerfile to use Snapshot consistently
-[#1555](https://github.com/ETLCPP/etl/pull/1555) Constexpr for unaligned_type
-[#1556](https://github.com/ETLCPP/etl/pull/1556) `circular_buffer`: add initialization and assignment overloads
-[#1557](https://github.com/ETLCPP/etl/pull/1557) CI: cancel superseded workflow runs
-[#1558](https://github.com/ETLCPP/etl/pull/1558) CI: Filter compiler workflows by path
-[#1559](https://github.com/ETLCPP/etl/pull/1559) Remove redundant `ETL_USING_STL` in tests
-[#1560](https://github.com/ETLCPP/etl/pull/1560) Set default compare for `iconst_map`
-[#1561](https://github.com/ETLCPP/etl/pull/1561) Allow easier construction of const_(multi_)map
-[#1562](https://github.com/ETLCPP/etl/pull/1562) Various cleanup
-[#1563](https://github.com/ETLCPP/etl/pull/1563) Cherry pick the Docker fixes for PowerPC
-[#1564](https://github.com/ETLCPP/etl/pull/1564) Update `etl::expected` documentation
-[#1565](https://github.com/ETLCPP/etl/pull/1565) Implement clamped_value utility
-[#1566](https://github.com/ETLCPP/etl/pull/1566) Fix guards in `array.h` and `test/test_array.h`
-[#1568](https://github.com/ETLCPP/etl/pull/1568) For optional monadic operations, add docs, tests, and complete type
-[#1569](https://github.com/ETLCPP/etl/pull/1569) Add missing `etl::ranges::distance` overload
-[#1570](https://github.com/ETLCPP/etl/pull/1570) Fix `FreeRTOS.h/semphr.h` include paths for ESP-IDF (fixes #1439)
-[#1571](https://github.com/ETLCPP/etl/pull/1571) Drop Debian 11 (bullseye) support
-[#1572](https://github.com/ETLCPP/etl/pull/1572) Fixed building and unit tests run under XCode 2027 Beta 6
-[#1573](https://github.com/ETLCPP/etl/pull/1573) Add missing type traits
-[#1574](https://github.com/ETLCPP/etl/pull/1574) Make `etl::variant` trivially copyable
-[#1576](https://github.com/ETLCPP/etl/pull/1576) Remove spurious link in documentation
-[#1578](https://github.com/ETLCPP/etl/pull/1578) Fix implicit conversion in binary rotations
-[#1579](https://github.com/ETLCPP/etl/pull/1579) Fix sanitizer builds
-[#1580](https://github.com/ETLCPP/etl/pull/1580) Support variable number of arguments to inject at runtime
-[#1581](https://github.com/ETLCPP/etl/pull/1581) Detect builtins
-[#1582](https://github.com/ETLCPP/etl/pull/1582) Fix symbols to be exportable from C++20 named modules
-[#1583](https://github.com/ETLCPP/etl/pull/1583) absolute and casting updates
-[#1586](https://github.com/ETLCPP/etl/pull/1586) Fix size type of `string_view`
-[#1588](https://github.com/ETLCPP/etl/pull/1588) Optimize `format.h`
-[#1589](https://github.com/ETLCPP/etl/pull/1589) Fix MSVC C4244 warning in format specifiers
-[#1591](https://github.com/ETLCPP/etl/pull/1591) Fix false positive warning from GCC 16
-[#1595](https://github.com/ETLCPP/etl/pull/1595) Support runtime floating-point clamped_value before C++20
+[#1502](https://github.com/ETLCPP/etl/pull/1502) Remove the documentation page for `etl::type_id`  
+[#1503](https://github.com/ETLCPP/etl/pull/1503) Add `difference_type` to span  
+[#1504](https://github.com/ETLCPP/etl/pull/1504) Add missing `array` `get<>` overloads, and noexcept/constexpr  
+[#1505](https://github.com/ETLCPP/etl/pull/1505) Support structured bindings for array  
+[#1506](https://github.com/ETLCPP/etl/pull/1506) Add safe integer comparisons  
+[#1507](https://github.com/ETLCPP/etl/pull/1507) Various fixes and cleanup  
+[#1508](https://github.com/ETLCPP/etl/pull/1508) Remove redundant `reinterpret_cast`  
+[#1509](https://github.com/ETLCPP/etl/pull/1509) Add `etl::apply`  
+[#1510](https://github.com/ETLCPP/etl/pull/1510) Fix `variant` `emplace` to be valueless after a throwing construction  
+[#1511](https://github.com/ETLCPP/etl/pull/1511) Fix deep const-cast in `ivector` pointer repair for const pointee types  
+[#1513](https://github.com/ETLCPP/etl/pull/1513) `string_view`: clamp n in `remove_prefix` and remove_suffix  
+[#1514](https://github.com/ETLCPP/etl/pull/1514) Fix `variant` copy operations enabled with non-copyable alternatives  
+[#1515](https://github.com/ETLCPP/etl/pull/1515) Clean up the use of type traits by using C++11 forms wherever possible  
+[#1516](https://github.com/ETLCPP/etl/pull/1516) Restore .devcontainer/context directory removed by #1422  
+[#1517](https://github.com/ETLCPP/etl/pull/1517) Update Github Actions to checkout@v6.0.3  
+[#1519](https://github.com/ETLCPP/etl/pull/1519) fix(devcontainer): resolve missing packages in bullseye image  
+[#1522](https://github.com/ETLCPP/etl/pull/1522) Fix ODR violation in `optional`  
+[#1524](https://github.com/ETLCPP/etl/pull/1524) Fixed signed/unsigned mismatch warnings in VS2022  
+[#1525](https://github.com/ETLCPP/etl/pull/1525) Fix `operator[]` for const `iota_view` and repeat_view  
+[#1526](https://github.com/ETLCPP/etl/pull/1526) Fix `make_array` and `make_deque` rejecting const-qualified lvalues of the element type  
+[#1528](https://github.com/ETLCPP/etl/pull/1528) Change `make_list` to take its arguments by forwarding reference  
+[#1529](https://github.com/ETLCPP/etl/pull/1529) Fix `etl::common_type` decaying both arguments to `T2`  
+[#1530](https://github.com/ETLCPP/etl/pull/1530) Correct the documented make_xxx factory signatures and examples  
+[#1534](https://github.com/ETLCPP/etl/pull/1534) Prevent usage of `N` as template value parameter  
+[#1535](https://github.com/ETLCPP/etl/pull/1535) Make `etl_profile` Incompatible by Default  
+[#1537](https://github.com/ETLCPP/etl/pull/1537) Fix ambiguous `byte_stream_reader` construction from `etl::span<uint8_t>`  
+[#1538](https://github.com/ETLCPP/etl/pull/1538) Fix `expected::operator*() const&` and `&&` failing to compile  
+[#1540](https://github.com/ETLCPP/etl/pull/1540) Fix flat_map/reference_flat_map to use random-access iterators in lower_bound  
+[#1542](https://github.com/ETLCPP/etl/pull/1542) Remove redundant `noexcept` expr- #1542  
+[#1544](https://github.com/ETLCPP/etl/pull/1544) Various cleanup  
+[#1545](https://github.com/ETLCPP/etl/pull/1545) Add etl::`is_standard_layout` and other type traits according to std  
+[#1546](https://github.com/ETLCPP/etl/pull/1546) Fix `delegate` clear through assignment  
+[#1548](https://github.com/ETLCPP/etl/pull/1548) `delegate`: restore argument deduction behaviour  
+[#1550](https://github.com/ETLCPP/etl/pull/1550) Add span deduction guide for types with `data()` and `size()`  
+[#1552](https://github.com/ETLCPP/etl/pull/1552) Add Macro for Inline Control  
+[#1553](https://github.com/ETLCPP/etl/pull/1553) Adopt the Library Fundamentals TS `make_array` design for the sequence factories  
+[#1554](https://github.com/ETLCPP/etl/pull/1554) Fix PowerPC Dockerfile to use Snapshot consistently  
+[#1555](https://github.com/ETLCPP/etl/pull/1555) Constexpr for unaligned_type  
+[#1556](https://github.com/ETLCPP/etl/pull/1556) `circular_buffer`: add initialization and assignment overloads  
+[#1557](https://github.com/ETLCPP/etl/pull/1557) CI: cancel superseded workflow runs  
+[#1558](https://github.com/ETLCPP/etl/pull/1558) CI: Filter compiler workflows by path  
+[#1559](https://github.com/ETLCPP/etl/pull/1559) Remove redundant `ETL_USING_STL` in tests  
+[#1560](https://github.com/ETLCPP/etl/pull/1560) Set default compare for `iconst_map`  
+[#1561](https://github.com/ETLCPP/etl/pull/1561) Allow easier construction of const_(multi_)map  
+[#1562](https://github.com/ETLCPP/etl/pull/1562) Various cleanup  
+[#1563](https://github.com/ETLCPP/etl/pull/1563) Cherry pick the Docker fixes for PowerPC  
+[#1564](https://github.com/ETLCPP/etl/pull/1564) Update `etl::expected` documentation  
+[#1565](https://github.com/ETLCPP/etl/pull/1565) Implement clamped_value utility  
+[#1566](https://github.com/ETLCPP/etl/pull/1566) Fix guards in `array.h` and `test/test_array.h`  
+[#1568](https://github.com/ETLCPP/etl/pull/1568) For optional monadic operations, add docs, tests, and complete type  
+[#1569](https://github.com/ETLCPP/etl/pull/1569) Add missing `etl::ranges::distance` overload  
+[#1570](https://github.com/ETLCPP/etl/pull/1570) Fix `FreeRTOS.h/semphr.h` include paths for ESP-IDF (fixes #1439)  
+[#1571](https://github.com/ETLCPP/etl/pull/1571) Drop Debian 11 (bullseye) support  
+[#1572](https://github.com/ETLCPP/etl/pull/1572) Fixed building and unit tests run under XCode 2027 Beta 6  
+[#1573](https://github.com/ETLCPP/etl/pull/1573) Add missing type traits  
+[#1574](https://github.com/ETLCPP/etl/pull/1574) Make `etl::variant` trivially copyable  
+[#1576](https://github.com/ETLCPP/etl/pull/1576) Remove spurious link in documentation  
+[#1578](https://github.com/ETLCPP/etl/pull/1578) Fix implicit conversion in binary rotations  
+[#1579](https://github.com/ETLCPP/etl/pull/1579) Fix sanitizer builds  
+[#1580](https://github.com/ETLCPP/etl/pull/1580) Support variable number of arguments to inject at runtime  
+[#1581](https://github.com/ETLCPP/etl/pull/1581) Detect builtins  
+[#1582](https://github.com/ETLCPP/etl/pull/1582) Fix symbols to be exportable from C++20 named modules  
+[#1583](https://github.com/ETLCPP/etl/pull/1583) absolute and casting updates  
+[#1586](https://github.com/ETLCPP/etl/pull/1586) Fix size type of `string_view`  
+[#1588](https://github.com/ETLCPP/etl/pull/1588) Optimize `format.h`  
+[#1589](https://github.com/ETLCPP/etl/pull/1589) Fix MSVC C4244 warning in format specifiers  
+[#1591](https://github.com/ETLCPP/etl/pull/1591) Fix false positive warning from GCC 16  
+[#1595](https://github.com/ETLCPP/etl/pull/1595) Support runtime floating-point clamped_value before C++20  
 
 ## 20.48.1
 
 **Pull requests:**  
 
-[#1477](https://github.com/ETLCPP/etl/pull/1477) Fix for 1405: etl::exchange doesn't work with unique_ptr
-[#1484](https://github.com/ETLCPP/etl/pull/1484) Fix `etl::message_timer` firing following timers early on unregister
-[#1485](https://github.com/ETLCPP/etl/pull/1485) Fix `etl::histogram` copy/move not preserving start_index
-[#1486](https://github.com/ETLCPP/etl/pull/1486) Fix `etl::bitset` single-element `from_string` shift on empty string
-[#1487](https://github.com/ETLCPP/etl/pull/1487) Fix `etl::pearson::reset()` not resetting the first-byte flag
-[#1488](https://github.com/ETLCPP/etl/pull/1488) Fix `etl::mem_cast` cross-size copy constructor and assignment
-[#1489](https://github.com/ETLCPP/etl/pull/1489) Add missing interfaces to `etl::chrono`
-[#1490](https://github.com/ETLCPP/etl/pull/1490) Add missing memory functions, according the standard
-[#1491](https://github.com/ETLCPP/etl/pull/1491) Add optional `etl_profile` `label_flag` for Bazel profile injection
-[#1492](https://github.com/ETLCPP/etl/pull/1492) Allow `etl::vector` to store pointers to functions and member functions
-[#1494](https://github.com/ETLCPP/etl/pull/1494) Refactor `variant::emplace` to perfect forward args instead of copy/move construct
-[#1495](https://github.com/ETLCPP/etl/pull/1495) Separate bit order and endianness in `bit_stream.h`
-[#1496](https://github.com/ETLCPP/etl/pull/1496) Fix non-assignable alternatives in variant
+[#1477](https://github.com/ETLCPP/etl/pull/1477) Fix for 1405: etl::exchange doesn't work with unique_ptr  
+[#1484](https://github.com/ETLCPP/etl/pull/1484) Fix `etl::message_timer` firing following timers early on unregister  
+[#1485](https://github.com/ETLCPP/etl/pull/1485) Fix `etl::histogram` copy/move not preserving start_index  
+[#1486](https://github.com/ETLCPP/etl/pull/1486) Fix `etl::bitset` single-element `from_string` shift on empty string  
+[#1487](https://github.com/ETLCPP/etl/pull/1487) Fix `etl::pearson::reset()` not resetting the first-byte flag  
+[#1488](https://github.com/ETLCPP/etl/pull/1488) Fix `etl::mem_cast` cross-size copy constructor and assignment  
+[#1489](https://github.com/ETLCPP/etl/pull/1489) Add missing interfaces to `etl::chrono`  
+[#1490](https://github.com/ETLCPP/etl/pull/1490) Add missing memory functions, according the standard  
+[#1491](https://github.com/ETLCPP/etl/pull/1491) Add optional `etl_profile` `label_flag` for Bazel profile injection  
+[#1492](https://github.com/ETLCPP/etl/pull/1492) Allow `etl::vector` to store pointers to functions and member functions  
+[#1494](https://github.com/ETLCPP/etl/pull/1494) Refactor `variant::emplace` to perfect forward args instead of copy/move construct  
+[#1495](https://github.com/ETLCPP/etl/pull/1495) Separate bit order and endianness in `bit_stream.h`  
+[#1496](https://github.com/ETLCPP/etl/pull/1496) Fix non-assignable alternatives in variant  
 
 ## 20.48.0
 
 **Pull requests:**  
 
-[#1375](https://github.com/ETLCPP/etl/pull/1375) Support for C++26
-[#1376](https://github.com/ETLCPP/etl/pull/1376) Run generator_test.py in CO checks
-[#1377](https://github.com/ETLCPP/etl/pull/1377) Add installed dependencies for docker, documentation
-[#1378](https://github.com/ETLCPP/etl/pull/1378) Document etl::format_to and etl::print
-[#1379](https://github.com/ETLCPP/etl/pull/1379) Optimize formatting in format.h for float values
-[#1380](https://github.com/ETLCPP/etl/pull/1380) Extensions for testing
-[#1381](https://github.com/ETLCPP/etl/pull/1381) Add missing syntax checks
-[#1382](https://github.com/ETLCPP/etl/pull/1382) Make etl::vector methods noexcept
-[#1383](https://github.com/ETLCPP/etl/pull/1383) Make etl::variant and etl::vector methods noexcept
-[#1384](https://github.com/ETLCPP/etl/pull/1384) Fix coverage workflow for action version
-[#1385](https://github.com/ETLCPP/etl/pull/1385) Fix broken syntax from clang-format reformat
-[#1387](https://github.com/ETLCPP/etl/pull/1387) Rename _current to _current_it in ranges.h
-[#1389](https://github.com/ETLCPP/etl/pull/1389) Suppress false positive compiler warnings when compiling with -O3
-[#1392](https://github.com/ETLCPP/etl/pull/1392) Kick-off use of etl algorithms to replace the raw loops in byte_stream
-[#1393](https://github.com/ETLCPP/etl/pull/1393) Add the ability to specify the callback type to etl closure
-[#1394](https://github.com/ETLCPP/etl/pull/1394) Fix red unit tests on 32 bits big-endian platform
-[#1395](https://github.com/ETLCPP/etl/pull/1395) Fix etl::ranges operator| conflict with std::ranges
-[#1396](https://github.com/ETLCPP/etl/pull/1396) Fix chrono.h year_month_weekday_last and year_month_weekday sysdays()
-[#1398](https://github.com/ETLCPP/etl/pull/1398) Actually use ETL_USE_BUILTIN_MEM_FUNCTIONS to decide about macro defi…
-[#1401](https://github.com/ETLCPP/etl/pull/1401) Fix delegate not being cleared by assigning empty braces
-[#1402](https://github.com/ETLCPP/etl/pull/1402) Replace deprecated builtin __is_trivially_relocatable if possible
-[#1407](https://github.com/ETLCPP/etl/pull/1407) Fix missing tuple_size
-[#1408](https://github.com/ETLCPP/etl/pull/1408) Move operators for etl::unique_ptr to etl namespace
-[#1409](https://github.com/ETLCPP/etl/pull/1409) Add test/run-clang-tidy.sh
-[#1410](https://github.com/ETLCPP/etl/pull/1410) Add begin() and end() to etl::expected
-[#1411](https://github.com/ETLCPP/etl/pull/1411) Global namespace bitset free functions cleanup
-[#1412](https://github.com/ETLCPP/etl/pull/1412) Add invocable and further missing concepts to concepts.h
-[#1413](https://github.com/ETLCPP/etl/pull/1413) Expected actually doesn't require a monostate
-[#1414](https://github.com/ETLCPP/etl/pull/1414) Swap can be part of the etl namespace and let ADL do its thing
-[#1415](https://github.com/ETLCPP/etl/pull/1415) Activate -O3 in CI builds for C++23
-[#1417](https://github.com/ETLCPP/etl/pull/1417) Consolidate Dockerfile non-root user to vscode
-[#1418](https://github.com/ETLCPP/etl/pull/1418) Add format checks at compile time to format.h
-[#1419](https://github.com/ETLCPP/etl/pull/1419) Add format checks at compile time to format.h
-[#1420](https://github.com/ETLCPP/etl/pull/1420) Add bazel support
-[#1421](https://github.com/ETLCPP/etl/pull/1421) Run C++26 workflows with docker
-[#1422](https://github.com/ETLCPP/etl/pull/1422) Remove unused reinstall-cmake.sh
-[#1425](https://github.com/ETLCPP/etl/pull/1425) Add etl::intrusive_avl_tree class
-[#1426](https://github.com/ETLCPP/etl/pull/1426) Apply the rule of zero for etl::optional type
-[#1427](https://github.com/ETLCPP/etl/pull/1427) Remove dead code
-[#1428](https://github.com/ETLCPP/etl/pull/1428) Various bugfixes
-[#1429](https://github.com/ETLCPP/etl/pull/1429) Fix sanitizer use
-[#1430](https://github.com/ETLCPP/etl/pull/1430) Fix meson build
-[#1431](https://github.com/ETLCPP/etl/pull/1431) Fix meson build
-[#1432](https://github.com/ETLCPP/etl/pull/1432) Simplify and fix test/run-syntax-checks.sh
-[#1433](https://github.com/ETLCPP/etl/pull/1433) Fix the case of using STL without pthreads but with mutexes
-[#1434](https://github.com/ETLCPP/etl/pull/1434) Remove unnecessary includes
-[#1437](https://github.com/ETLCPP/etl/pull/1437) ranges: Fix conflict with Zephyr preprocessor definition
-[#1440](https://github.com/ETLCPP/etl/pull/1440) Make etl::variant capable for ROM placement and optimize runtime size
-[#1441](https://github.com/ETLCPP/etl/pull/1441) Make etl::variant capable for ROM placement and optimize runtime size
-[#1442](https://github.com/ETLCPP/etl/pull/1442) Fix format: float zero-padding, nested replacement width, octal alter…
-[#1445](https://github.com/ETLCPP/etl/pull/1445) added Pico and additional Teensy defines
-[#1446](https://github.com/ETLCPP/etl/pull/1446) Add missing constexpr to intrusive_links.h constructors
-[#1447](https://github.com/ETLCPP/etl/pull/1447) Fix iterator_traits: make SFINAE-friendly for iterators
-[#1449](https://github.com/ETLCPP/etl/pull/1449) Add hugo support for documentation
-[#1450](https://github.com/ETLCPP/etl/pull/1450) Add more constexpr to constructors
-[#1453](https://github.com/ETLCPP/etl/pull/1453) Make Constructors of Atomics for trivial Types constexpr
-[#1454](https://github.com/ETLCPP/etl/pull/1454) Fix copy and move in signal.h
-[#1455](https://github.com/ETLCPP/etl/pull/1455) to_string() does not handle floating point number with integer part exceeding max uint64_t
-[#1456](https://github.com/ETLCPP/etl/pull/1456) Documentation updates
-[#1458](https://github.com/ETLCPP/etl/pull/1456) Add etl::infinite_loop
-[#1459](https://github.com/ETLCPP/etl/pull/1459) Make ipriority_queue non-sized base class
-[#1460](https://github.com/ETLCPP/etl/pull/1460) Fixes and additional metafunctions for etl::type_list
-[#1462](https://github.com/ETLCPP/etl/pull/1462) Add emplace() to etl::map and further containers
-[#1463](https://github.com/ETLCPP/etl/pull/1463) Fix using libc++
-[#1465](https://github.com/ETLCPP/etl/pull/1465) Invalid version detected with CMake FetchContent from URL
-[#1466](https://github.com/ETLCPP/etl/pull/1466) Add etl::stable partition
-[#1467](https://github.com/ETLCPP/etl/pull/1467) Only enable the assign and insert member functions for class ivector<…
-[#1468](https://github.com/ETLCPP/etl/pull/1468) SFTP the documentation to the website on push to master
-[#1469](https://github.com/ETLCPP/etl/pull/1469) Documentation updates
-[#1470](https://github.com/ETLCPP/etl/pull/1470) Format user defined types in format.h
-[#1471](https://github.com/ETLCPP/etl/pull/1471) Fix code examples in documentation
-[#1473](https://github.com/ETLCPP/etl/pull/1473) Add constexpr support for delegate construction and assignment
-[#1474](https://github.com/ETLCPP/etl/pull/1474) Remove file writing tests for etl::random
-[#1475](https://github.com/ETLCPP/etl/pull/1475) Fix ranges
-[#1476](https://github.com/ETLCPP/etl/pull/1476) Add constexpr support for delegate construction and assignment
-[#1478](https://github.com/ETLCPP/etl/pull/1478) Drop problematic T& emplace(const optional_impl& other)
-[#1482](https://github.com/ETLCPP/etl/pull/1482) Fix etl::unique_ptr::swap() for deleters
+[#1375](https://github.com/ETLCPP/etl/pull/1375) Support for C++26  
+[#1376](https://github.com/ETLCPP/etl/pull/1376) Run generator_test.py in CO checks  
+[#1377](https://github.com/ETLCPP/etl/pull/1377) Add installed dependencies for docker, documentation  
+[#1378](https://github.com/ETLCPP/etl/pull/1378) Document etl::format_to and etl::print  
+[#1379](https://github.com/ETLCPP/etl/pull/1379) Optimize formatting in format.h for float values  
+[#1380](https://github.com/ETLCPP/etl/pull/1380) Extensions for testing  
+[#1381](https://github.com/ETLCPP/etl/pull/1381) Add missing syntax checks  
+[#1382](https://github.com/ETLCPP/etl/pull/1382) Make etl::vector methods noexcept  
+[#1383](https://github.com/ETLCPP/etl/pull/1383) Make etl::variant and etl::vector methods noexcept  
+[#1384](https://github.com/ETLCPP/etl/pull/1384) Fix coverage workflow for action version  
+[#1385](https://github.com/ETLCPP/etl/pull/1385) Fix broken syntax from clang-format reformat  
+[#1387](https://github.com/ETLCPP/etl/pull/1387) Rename _current to _current_it in ranges.h  
+[#1389](https://github.com/ETLCPP/etl/pull/1389) Suppress false positive compiler warnings when compiling with -O3  
+[#1392](https://github.com/ETLCPP/etl/pull/1392) Kick-off use of etl algorithms to replace the raw loops in byte_stream  
+[#1393](https://github.com/ETLCPP/etl/pull/1393) Add the ability to specify the callback type to etl closure  
+[#1394](https://github.com/ETLCPP/etl/pull/1394) Fix red unit tests on 32 bits big-endian platform  
+[#1395](https://github.com/ETLCPP/etl/pull/1395) Fix etl::ranges operator| conflict with std::ranges  
+[#1396](https://github.com/ETLCPP/etl/pull/1396) Fix chrono.h year_month_weekday_last and year_month_weekday sysdays()  
+[#1398](https://github.com/ETLCPP/etl/pull/1398) Actually use ETL_USE_BUILTIN_MEM_FUNCTIONS to decide about macro defi…  
+[#1401](https://github.com/ETLCPP/etl/pull/1401) Fix delegate not being cleared by assigning empty braces  
+[#1402](https://github.com/ETLCPP/etl/pull/1402) Replace deprecated builtin __is_trivially_relocatable if possible  
+[#1407](https://github.com/ETLCPP/etl/pull/1407) Fix missing tuple_size  
+[#1408](https://github.com/ETLCPP/etl/pull/1408) Move operators for etl::unique_ptr to etl namespace  
+[#1409](https://github.com/ETLCPP/etl/pull/1409) Add test/run-clang-tidy.sh  
+[#1410](https://github.com/ETLCPP/etl/pull/1410) Add begin() and end() to etl::expected  
+[#1411](https://github.com/ETLCPP/etl/pull/1411) Global namespace bitset free functions cleanup  
+[#1412](https://github.com/ETLCPP/etl/pull/1412) Add invocable and further missing concepts to concepts.h  
+[#1413](https://github.com/ETLCPP/etl/pull/1413) Expected actually doesn't require a monostate  
+[#1414](https://github.com/ETLCPP/etl/pull/1414) Swap can be part of the etl namespace and let ADL do its thing  
+[#1415](https://github.com/ETLCPP/etl/pull/1415) Activate -O3 in CI builds for C++23  
+[#1417](https://github.com/ETLCPP/etl/pull/1417) Consolidate Dockerfile non-root user to vscode  
+[#1418](https://github.com/ETLCPP/etl/pull/1418) Add format checks at compile time to format.h  
+[#1419](https://github.com/ETLCPP/etl/pull/1419) Add format checks at compile time to format.h  
+[#1420](https://github.com/ETLCPP/etl/pull/1420) Add bazel support  
+[#1421](https://github.com/ETLCPP/etl/pull/1421) Run C++26 workflows with docker  
+[#1422](https://github.com/ETLCPP/etl/pull/1422) Remove unused reinstall-cmake.sh  
+[#1425](https://github.com/ETLCPP/etl/pull/1425) Add etl::intrusive_avl_tree class  
+[#1426](https://github.com/ETLCPP/etl/pull/1426) Apply the rule of zero for etl::optional type  
+[#1427](https://github.com/ETLCPP/etl/pull/1427) Remove dead code  
+[#1428](https://github.com/ETLCPP/etl/pull/1428) Various bugfixes  
+[#1429](https://github.com/ETLCPP/etl/pull/1429) Fix sanitizer use  
+[#1430](https://github.com/ETLCPP/etl/pull/1430) Fix meson build  
+[#1431](https://github.com/ETLCPP/etl/pull/1431) Fix meson build  
+[#1432](https://github.com/ETLCPP/etl/pull/1432) Simplify and fix test/run-syntax-checks.sh  
+[#1433](https://github.com/ETLCPP/etl/pull/1433) Fix the case of using STL without pthreads but with mutexes  
+[#1434](https://github.com/ETLCPP/etl/pull/1434) Remove unnecessary includes  
+[#1437](https://github.com/ETLCPP/etl/pull/1437) ranges: Fix conflict with Zephyr preprocessor definition  
+[#1440](https://github.com/ETLCPP/etl/pull/1440) Make etl::variant capable for ROM placement and optimize runtime size  
+[#1441](https://github.com/ETLCPP/etl/pull/1441) Make etl::variant capable for ROM placement and optimize runtime size  
+[#1442](https://github.com/ETLCPP/etl/pull/1442) Fix format: float zero-padding, nested replacement width, octal alter…  
+[#1445](https://github.com/ETLCPP/etl/pull/1445) added Pico and additional Teensy defines  
+[#1446](https://github.com/ETLCPP/etl/pull/1446) Add missing constexpr to intrusive_links.h constructors  
+[#1447](https://github.com/ETLCPP/etl/pull/1447) Fix iterator_traits: make SFINAE-friendly for iterators  
+[#1449](https://github.com/ETLCPP/etl/pull/1449) Add hugo support for documentation  
+[#1450](https://github.com/ETLCPP/etl/pull/1450) Add more constexpr to constructors  
+[#1453](https://github.com/ETLCPP/etl/pull/1453) Make Constructors of Atomics for trivial Types constexpr  
+[#1454](https://github.com/ETLCPP/etl/pull/1454) Fix copy and move in signal.h  
+[#1455](https://github.com/ETLCPP/etl/pull/1455) to_string() does not handle floating point number with integer part exceeding max uint64_t  
+[#1456](https://github.com/ETLCPP/etl/pull/1456) Documentation updates  
+[#1458](https://github.com/ETLCPP/etl/pull/1456) Add etl::infinite_loop  
+[#1459](https://github.com/ETLCPP/etl/pull/1459) Make ipriority_queue non-sized base class  
+[#1460](https://github.com/ETLCPP/etl/pull/1460) Fixes and additional metafunctions for etl::type_list  
+[#1462](https://github.com/ETLCPP/etl/pull/1462) Add emplace() to etl::map and further containers  
+[#1463](https://github.com/ETLCPP/etl/pull/1463) Fix using libc++  
+[#1465](https://github.com/ETLCPP/etl/pull/1465) Invalid version detected with CMake FetchContent from URL  
+[#1466](https://github.com/ETLCPP/etl/pull/1466) Add etl::stable partition  
+[#1467](https://github.com/ETLCPP/etl/pull/1467) Only enable the assign and insert member functions for class ivector<…  
+[#1468](https://github.com/ETLCPP/etl/pull/1468) SFTP the documentation to the website on push to master  
+[#1469](https://github.com/ETLCPP/etl/pull/1469) Documentation updates  
+[#1470](https://github.com/ETLCPP/etl/pull/1470) Format user defined types in format.h  
+[#1471](https://github.com/ETLCPP/etl/pull/1471) Fix code examples in documentation  
+[#1473](https://github.com/ETLCPP/etl/pull/1473) Add constexpr support for delegate construction and assignment  
+[#1474](https://github.com/ETLCPP/etl/pull/1474) Remove file writing tests for etl::random  
+[#1475](https://github.com/ETLCPP/etl/pull/1475) Fix ranges  
+[#1476](https://github.com/ETLCPP/etl/pull/1476) Add constexpr support for delegate construction and assignment  
+[#1478](https://github.com/ETLCPP/etl/pull/1478) Drop problematic T& emplace(const optional_impl& other)  
+[#1482](https://github.com/ETLCPP/etl/pull/1482) Fix etl::unique_ptr::swap() for deleters  
 
 ## 20.46.2
 
 **Pull requests:**  
-[#1320](https://github.com/ETLCPP/etl/pull/1320) Changed `std::is_same` to `etl::is_same` in `struct type_list_is_unique`
+[#1320](https://github.com/ETLCPP/etl/pull/1320) Changed `std::is_same` to `etl::is_same` in `struct type_list_is_unique`  
 
 ## 20.46.1
 
 **Pull requests:**  
-[#1317](https://github.com/ETLCPP/etl/pull/1317) `etl` `multiset` `iterator` invalidation during erase leads to incorrect sorted order in depth first traversal. Also fixed `multimap` `erase` and added tests for both.
+[#1317](https://github.com/ETLCPP/etl/pull/1317) `etl` `multiset` `iterator` invalidation during erase leads to incorrect sorted order in depth first traversal. Also fixed `multimap` `erase` and added tests for both.  
 
 ## 20.46.0
 
@@ -280,347 +381,329 @@ Added perfect forwarding for alternative callback for etl::delegate::call_or()
 &emsp;Fixed `ETL_NOEXCEPT_EXPR` for `etl::array`  
 &emsp;Added `ETL_NOEXCEPT` for zero sized `etl::array` specialisation.  
 
+## 20.44.0
+
+**Updates**  
+Added etl::type_list_has_duplicates_of and etl::type_list_count_of  
+
+**Fixes**  
+#1186 Fix usage of noexcept  
+#1203 Potential issue with forwarding in etl::delegate  
+      Improved forwarding of arguments to bound functions.  
+      Added compile time checks for functors and lambdas argument compatibility.  
+
+**Pull Requests**  
+#1012 Implement Signal  
+      A signal/slot implementation.  
+#1155 Added callbacks when a timer is inserted or removed  
+#1175 Debug assert  
+      Added ETL_DEBUG_ASSERT macro, which is a debug only assert.  
+      Added extra assert enable/disable macros.  
+#1188 etl::array checks  
+#1190 Enforce semicolon after ETL_ASSERT  
+#1191 Introduce cast to void for condition of assert  
+      Avoids compiler warnings for unused results of ETL_ASSERT and ETL_DEBUG_ASSERT  
+#1192 Allow easy creation of generic exceptions with just a text  
+#1195 Added conditional support of noexcept to fix IAR support  
+#1196 Added back in support for populating non 8 bit strings with 8 bit data  
+#1198 Add etl::is_constant_evaluated  
+#1199 Added support for transitions on state enter for HFSM  
+#1201 etl::span checks  
+
+## 20.43.4
+
+#1185 Remove noexcept from delegate method stubs.  
+
+## 20.43.3
+
+Removed ETL_NOEXCEPT from delegate operator(), call_if(), and call_or()  
+Removed ETL_NOEXCEPT from closure  
+
+## 20.43.2
+
+**Pull Requests**  
+#1182 Fix etl::typed_storage by supporting omitted destructors  
+#1183 Regression fix: Support zero arguments emplace() in etl::optional  
+
+## 20.43.1
+
+**Updates**  
+Added automatic use of __builtin_memcpy, __builtin_memmove, __builtin_memset, __builtin_memcmp, and __builtin_memchr for GCC and Clang, if available.  
+#1170 Place a typed pointer instead of a bool into etl::typed_storage  
+      Modified the storage used by etl::typed_storage to be a union, along the lines of etl::optional.  
+      Added etl::typed_storage_ext to wrap external storage.  
+
+**Fixes**  
+#1171 optional of a const array can't be emplaced with gcc-15  
+#1176 Fix GCC __builtin_memcpy errors when compiling with -O2 optimisation  
+#1180 Duplicate definition of const_reference in etl::const_set_ext  
+#1181 Compilation errors on basic_string  
+
+**Pull Requests**  
+#1169 Remove Unreachable Break Statements  
+#1172 Make call interfaces in etl::delegate and etl::closure conditionally noexcept  
+#1177 Fix .clang-format  
+#1179 Made all 'noexcept' statements use ETL_NOEXCEPT macro  
+
+## 20.43.0
+
+**Updates**  
+Added 'emplace' constructor to etl::optional  
+Added etl::delegate_observable  
+Added return_type and argument_types to etl::delegate  
+Added etl::nontype_t<>  
+Added etl::not_null<>  
+#1054 Using #pragma once  
+#1159 etl::fsm helper to check states id sequence at compile time  
+#1160 Feature request: rounded division (similar to scaled rounding)  
+
+**Fixes**  
+Fix gamma tests (removed integral tests)  
+#1126 to_arithmetic does not compile on C++98  
+#1150 Bug in the void etl::unlink(first, last) for bidirectional links.  
+#1151 test failure in i386 in 20.42.1: test_replace_strings in test_string_utilities.c fails  
+#1152 Patch: use "python3 -m cogapp" instead of "cog" in generate.bat  
+#1153 ROM size increase after algorithm_exception introduction  
+#1156 Name conflict between template parameter and status register macro on MSP430 devices  
+#1158 Bug: Inverted logic in ! __has_include(<version>) check causes compilation failure on compilers without <version> header  
+
+**Pull Requests**  
+#955  Implements deferred callback timer with optional priority  
+#1147 Fix compile error in closure.h by using etl::forward  
+
+## 20.42.2
+
+**Updates**  
+Added etl::crc8_opensafety  
+Added etl::crc16_opensafety_a and etl::crc16_opensafety_b  
+Added etl::crc64_iso  
+Added etl::type_lists_are_convertible  
+Made etl::closure constexpr for C++14  
+Made invocation of delegate consrexpr for C++14  
+#1132 Request: Make type_def Methods Noexcept  
+
+## 20.42.1
 
-20.44.0
+**Pull Requests**  
+#1147 Fix compile error in closure.h by using etl::forward  
 
-Updates:
-Added etl::type_list_has_duplicates_of and etl::type_list_count_of
-
-Fixes:
-#1186 Fix usage of noexcept
-#1203 Potential issue with forwarding in etl::delegate
-      Improved forwarding of arguments to bound functions.
-      Added compile time checks for functors and lambdas argument compatibility.
+## 20.42.0
 
-Pull Requests:
-#1012 Implement Signal
-      A signal/slot implementation.
-#1155 Added callbacks when a timer is inserted or removed
-#1175 Debug assert
-      Added ETL_DEBUG_ASSERT macro, which is a debug only assert.
-      Added extra assert enable/disable macros.
-#1188 etl::array checks
-#1190 Enforce semicolon after ETL_ASSERT
-#1191 Introduce cast to void for condition of assert
-      Avoids compiler warnings for unused results of ETL_ASSERT and ETL_DEBUG_ASSERT
-#1192 Allow easy creation of generic exceptions with just a text
-#1195 Added conditional support of noexcept to fix IAR support
-#1196 Added back in support for populating non 8 bit strings with 8 bit data
-#1198 Add etl::is_constant_evaluated
-#1199 Added support for transitions on state enter for HFSM
-#1201 etl::span checks
-
-
-20.43.4
-
-#1185 Remove noexcept from delegate method stubs.
-
-
-20.43.3
-
-Removed ETL_NOEXCEPT from delegate operator(), call_if(), and call_or()
-Removed ETL_NOEXCEPT from closure
-
-
-20.43.2
-
-Pull Requests:
-#1182 Fix etl::typed_storage by supporting omitted destructors
-#1183 Regression fix: Support zero arguments emplace() in etl::optional
-
-
-20.43.1
-
-Updates:
-Added automatic use of __builtin_memcpy, __builtin_memmove, __builtin_memset, __builtin_memcmp, and __builtin_memchr for GCC and Clang, if available.
-#1170 Place a typed pointer instead of a bool into etl::typed_storage
-      Modified the storage used by etl::typed_storage to be a union, along the lines of etl::optional.
-      Added etl::typed_storage_ext to wrap external storage.
-
-Fixes:
-#1171 optional of a const array can't be emplaced with gcc-15
-#1176 Fix GCC __builtin_memcpy errors when compiling with -O2 optimisation
-#1180 Duplicate definition of const_reference in etl::const_set_ext
-#1181 Compilation errors on basic_string
-
-Pull Requests:
-#1169 Remove Unreachable Break Statements
-#1172 Make call interfaces in etl::delegate and etl::closure conditionally noexcept
-#1177 Fix .clang-format
-#1179 Made all 'noexcept' statements use ETL_NOEXCEPT macro
-
-
-20.43.0
-
-Updates:
-Added 'emplace' constructor to etl::optional
-Added etl::delegate_observable
-Added return_type and argument_types to etl::delegate
-Added etl::nontype_t<>
-Added etl::not_null<>
-#1054 Using #pragma once
-#1159 etl::fsm helper to check states id sequence at compile time
-#1160 Feature request: rounded division (similar to scaled rounding)
-
-Fixes:
-Fix gamma tests (removed integral tests)
-#1126 to_arithmetic does not compile on C++98
-#1150 Bug in the void etl::unlink(first, last) for bidirectional links.
-#1151 test failure in i386 in 20.42.1: test_replace_strings in test_string_utilities.c fails
-#1152 Patch: use "python3 -m cogapp" instead of "cog" in generate.bat
-#1153 ROM size increase after algorithm_exception introduction
-#1156 Name conflict between template parameter and status register macro on MSP430 devices
-#1158 Bug: Inverted logic in ! __has_include(<version>) check causes compilation failure on compilers without <version> header
-
-Pull Requests:
-#955  Implements deferred callback timer with optional priority
-#1147 Fix compile error in closure.h by using etl::forward
-
-
-20.42.2
-
-Updates:
-Added etl::crc8_opensafety
-Added etl::crc16_opensafety_a and etl::crc16_opensafety_b
-Added etl::crc64_iso
-Added etl::type_lists_are_convertible
-Made etl::closure constexpr for C++14
-Made invocation of delegate consrexpr for C++14
-#1132 Request: Make type_def Methods Noexcept
-
-
-20.42.1
-
-Pull Requests:
-#1147 Fix compile error in closure.h by using etl::forward
-
-
-20.42.0
-
-Updates:
-Removed redundant ETL_USING_WIDE_CHARACTERS
-#1118 Constexpr constructible flat_map, map, and set containers.
-      Added etl::const_map,      etl::const_map_ext,
-            etl::const_multimap, etl::const multimap_ext
-            etl::const_set,      etl::const_set_ext,
-            etl::const_multiset, etl::const multiset_ext
-
-Fixes:
-#1126 to_arithmetic-does-not-compile-on-C++98
-#1128 Request: Make Delegate Methods noexcept
-#1130 Use of etl::mem_copy for overlapped areas
-#1132 Make type_def Methods Noexcept
-#1143 v20.41.x, risc-v (esp32-c3) "No user defined specialisation of etl::underlying_type for this type"
-
-Pull Requests:
-#1131 Fix usage of template keyword
-#1136 Fix gamma.h on i386
-#1137 Add etl::closure
-#1138 Ignore deprecation of std::float_denorm_style
-#1139 Cleanup to get more independent of std
-#1140 Use std::byteswap only if available
-#1141 Fix build of tuple on clang >= 19
-#1142 Fix tests on big endian
-#1144 Add support for CRC8-NRSC5
-#1145 Workaround for link libraries call on Zephyr platform
-
-
-20.41.7
-
-Fixes:
-Fixed std::string_view include warning for < C++17
-#1123 Bug: Possible NULL Pointer Dereference in set.h
-#1124 alignment.h won't compile as C++03
-#1125 For cogapp, use cog instead of python
-
-
-20.41.6
-
-Updates:
-Further optimisation of etl::basic_string::insert by using etl::mem_move()
-Used mem_copy and mem_move to optimise vectors of pointers
-Added C++23 Preview configuration to VS2022 project
-
-Fixes:
-Fixed tuple const&& move constructors
-Fixed usage of structured bindings for tuple, when not using the STL
-Disable std::tuple_index and std::tuple_element forward declarations for MacOS and Clang
-#1119 Forced compiler error in nth_type.h breaks containers for C++03
-
-Pull Requests:
-#1116 Fix forward in tuple ctor
-#1122 Add Newline at end of Span
-
-
-20.41.5
-
-Pull Requests:
-#1115 Conditionally use wchar.h
-
-
-20.41.4
-
-Updates:
-Optimisation of etl::basic_string<T>::initialize_free_space() using etl::mem_set
-
-Pull Requests:
-#1113 Add missing header wchar.h for usage of wcslen()
-#1114 Fix West support and add ETL configuration options to Kconfig
-
-
-20.41.3
-
-Updates:
-#1100 Optimise string class initialisation
-Optimised etl::string_view::copy for non-STL
-Added char8_t, char16_t and char32_t to is_integral and is_signed traits
-Hardened etl::mem_set and etl::mem_char parameter requirements
-
-Pull Requests:
-#1110 Remove -Wuseless-cast
-
-
-20.41.2
-
-Fixes:
-#936 HFSM Self Transition
-
-Pull Requests:
-#1109 Add detection of C++23
-#1108 Add unit tests for bit_stream
-
-
-20.41.1
-
-Fixes:
-Added missing comparison operators.
-Replaced 'typedef' with 'using' for C++11 chrono features.
-Added inline namespaces for chrono literals.
-Added additional chrono arithmetic tests.
-
-Pull Requests:
-#1106 Make public function definition inline
-
-
-20.41.0
-
-Updates:
-Added etl::tuple
-Added get_token_list to string_utilities to retrieve multiple tokens
-#757  Add etl::chrono time/date classes
-#962  Allow (overload) string append a string_view
-#966  A constructor for delegate with a freestanding function
-#1047 Deprecate etl::parameter_pack and replace with etl::type_list
-#1068 Add swap(circular_buffer_ext&&) for circular_buffer_ext
-#1084 Add 'type' Alias to Strong Types
-#1085 Add The Remaining Math Operators To ETL_TYPEDEF
-
-Fixes:
-#1041 Incorrect rounding of scaled natural numbers in scaled_rounding
-#1042 Incorrect rounding in scaled_rounding with scale of 1
-#1056 variadic_variant doesn't use the type_id_t type to store type_id
-#1057 ETL_DECLARE_DEBUG_COUNT increases RAM usage even when ETL_DEBUG_COUNT NOT defined
-#1064 v20.40.0 error: has no member named ‘is_secure’
-#1070 MacOs Circlular buffer type conversion error (-Werror)
-#1073 Test failure on 32-bit x86 arches
-#1076 circular_buffer::pop(N) when holding trivially destructible items
-#1077 Builds on i386 trigger -Werror=useless-cast
-#1078 Have etl::make_array Check for noexcept Condition
-#1079 Compilation errors in algorithm.h in C++03
-#1095 bit_stream_writer::empty() compares the wrong values to determine empty or not
-#1096 bit_stream_reader constructors do not accept const pointers
-#1101 etl::array supports array sizes of zero
-#1102 Optimise clear of sequence containers for trivially destructible types
-
-Pull Requests:
-#1033 Add newline to end of parameter_pack.h
-#1036 Add contains() and contains_node() to etl::intrusive_forward_list
-#1039 Minor cleanup
-#1040 Implement << operator for std basic_ostream and etl string_view
-#1043 Added iterator and const_iterator to etl::ipool
-#1044 Add traits to type_list
-#1045 Support etl::underlying_type with compiler builtin
-#1049 Various cleanup changes
-#1052 Returning const ref of member from const member function
-#1055 Add enable_if restriction for span constructor from c array
-#1065 Fix cmake helper functions collision
-#1067 Fix missing is_secure function
-#1069 Support C++23
-#1072 Add swap(circular_buffer_ext&&) (#1068)
-#1074 Add Zephyr build system module.yml
-#1075 Add full West support for ETL in Zephyr builds
-#1080 Fixed compilation errors in algorithm.h in C++03 and compiler warning
-#1082 Support const pointers in etl::is_aligned()
-#1083 Add take() to etl::span
-#1088 Fix numeric overflow in bip buffer's get_write_reserve
-#1089 Cleanup fixes for C++03
-#1090 Fix copy_s() for C++03
-#1103 Add IWYU pragmas to private headers which provide library symbols
-#1104 Use etl::clamp for setting value in cyclic_value
-
-
-20.40.0
-
-Updates:
-Added new C++17 function wrappers
-Simplified definition of is_base_of
-Fixed static definition for etl::string
-Redefined ETL_DEPRECATED
-Updated nth_type to handle a type list of zero length
-Updated Github Actions to checkout@v4
-Added make_delegate for C++17
-Added starts_with and ends_with to basic_string
-Made construction from std::basic_string_view explicit
-Added contains member function to string_view
-Fixed possible null dereference for etl::multi_span operator ->
-Fixed shadowing warnings
-Changed etl::mem_cast to support bidirectional iterators
-Make 'packed' have better cross platform functionality
-
-Fixes:
-#937  ETL_USING_LEGACY_VARIANT Is always getting evaluated to 1
-#940  Allow etl::observer notification without argument
-#942  Warning on pragma c++20-compat
-#951  Can't get call_if to work because of etl::optional
-#956  Fix build error (etl::circular_buffer)
-#957  Support heterogeneous lookup for maps
-#959  Treat bitset with size_type
-#972  Template not allowed warning in parameter pack
-#979  QueuedMessageRouter does not work : message are not sent to queue
-#980  Documentation clarification: Add link from endianness to unaligned_type
-#982  Added return to etl::optional emplace, fixed typo
-#984  Update Base64 Documentation
-#986  Added const iterators to span
-#987  Fix test loop
-#992  Return reference from emplace() in etl::queue. Added return reference from stack::emplace
-#993  Need "lighter weight" ETL_ASSERT
-#997  Request: operator[ ](https://github.com/ETLCPP/etl/pull/) for containers can be configured to emit an exception
-#1000 Make ETL_TYPEDEF Trivially Copyable
-#1017 etl::max_element has undefined behavior if the range is empty
-#1016 Allow compile time CRC calculation
-#1019 UB when passing a temporary lambda to a delegate
-#1022 Request: Add option to disable non-lock-free atomics - Added is_always_lock_free member constant to etl::atomic
-#1030 Modify etl::message_packet to not require polymorphic messages
-#1031 etl::string is invalid if calling assign() with itself. Added additional checks for self assignment.
-#1032 Tasking Compiler Failure For parameter_pack.h
-
-Pull Requests:
-#947  Remove unused git submodule config
-#965  Fix accident creation of a delegate to an rvalue delegate when copying/assigning from delegate with mismatching signature
-#985  Add uncopyable.h, class uncopyable
-#986  Added const iterators to span
-#989  Packed unaligned_type
-#990  Add contains() method to etl::unordered_map and etl::unordered_set
-#992  Return reference from emplace() in etl::queue
-#999  Add at_address() to etl::unaligned_type. Added etl::unaligned_type_ext instead at_address()
-#1001 Add max_item_size() to etl::ipool
-#1002 Add singleton_base
-#1005 Fixed memory.h: mem_copy, mem_move, mem_compare for pointers to const
-#1006 Fix arm64 signed char
-#1007 Fix fixed extent span empty()
-#1021 Some minor cleanup changes
-#1014 Added missing rational arithmetic functions from <ratio>
-#1027 Add etl::make_span()
+**Updates**  
+Removed redundant ETL_USING_WIDE_CHARACTERS  
+#1118 Constexpr constructible flat_map, map, and set containers.  
+      Added etl::const_map,      etl::const_map_ext,  
+            etl::const_multimap, etl::const multimap_ext  
+            etl::const_set,      etl::const_set_ext,  
+            etl::const_multiset, etl::const multiset_ext  
+
+***Fixes**  
+#1126 to_arithmetic-does-not-compile-on-C++98  
+#1128 Request: Make Delegate Methods noexcept  
+#1130 Use of etl::mem_copy for overlapped areas  
+#1132 Make type_def Methods Noexcept  
+#1143 v20.41.x, risc-v (esp32-c3) "No user defined specialisation of etl::underlying_type for this type"  
+
+**Pull Requests**  
+#1131 Fix usage of template keyword  
+#1136 Fix gamma.h on i386  
+#1137 Add etl::closure  
+#1138 Ignore deprecation of std::float_denorm_style  
+#1139 Cleanup to get more independent of std  
+#1140 Use std::byteswap only if available  
+#1141 Fix build of tuple on clang >= 19  
+#1142 Fix tests on big endian  
+#1144 Add support for CRC8-NRSC5  
+#1145 Workaround for link libraries call on Zephyr platform  
+
+## 20.41.7
+
+**Fixes**  
+Fixed std::string_view include warning for < C++17  
+#1123 Bug: Possible NULL Pointer Dereference in set.h  
+#1124 alignment.h won't compile as C++03  
+#1125 For cogapp, use cog instead of python  
+
+## 20.41.6
+
+**Updates**  
+Further optimisation of etl::basic_string::insert by using etl::mem_move()  
+Used mem_copy and mem_move to optimise vectors of pointers  
+Added C++23 Preview configuration to VS2022 project  
+
+**Fixes**
+Fixed tuple const&& move constructors  
+Fixed usage of structured bindings for tuple, when not using the STL  
+Disable std::tuple_index and std::tuple_element forward declarations for MacOS and Clang  
+#1119 Forced compiler error in nth_type.h breaks containers for C++03  
+
+**Pull Requests**  
+#1116 Fix forward in tuple ctor  
+#1122 Add Newline at end of Span  
+
+## 20.41.5
+
+**Pull Requests**  
+#1115 Conditionally use wchar.h  
+
+## 20.41.4
+
+**Updates**  
+Optimisation of etl::basic_string<T>::initialize_free_space() using etl::mem_set  
+
+**Pull Requests**  
+#1113 Add missing header wchar.h for usage of wcslen()  
+#1114 Fix West support and add ETL configuration options to Kconfig  
+
+## 20.41.3
+
+**Updates**  
+#1100 Optimise string class initialisation  
+Optimised etl::string_view::copy for non-STL  
+Added char8_t, char16_t and char32_t to is_integral and is_signed traits  
+Hardened etl::mem_set and etl::mem_char parameter requirements  
+
+**Pull Requests**  
+#1110 Remove -Wuseless-cast  
+
+## 20.41.2
+
+**Fixes**  
+#936 HFSM Self Transition  
+
+**Pull Requests**  
+#1109 Add detection of C++23  
+#1108 Add unit tests for bit_stream  
+
+## 20.41.1
+
+**Fixes**  
+Added missing comparison operators.  
+Replaced 'typedef' with 'using' for C++11 chrono features.  
+Added inline namespaces for chrono literals.  
+Added additional chrono arithmetic tests.  
+
+**Pull Requests**  
+#1106 Make public function definition inline  
+
+## 20.41.0
+
+**Updates**  
+Added etl::tuple  
+Added get_token_list to string_utilities to retrieve multiple tokens  
+#757  Add etl::chrono time/date classes  
+#962  Allow (overload) string append a string_view  
+#966  A constructor for delegate with a freestanding function  
+#1047 Deprecate etl::parameter_pack and replace with etl::type_list  
+#1068 Add swap(circular_buffer_ext&&) for circular_buffer_ext  
+#1084 Add 'type' Alias to Strong Types  
+#1085 Add The Remaining Math Operators To ETL_TYPEDEF  
+
+**Fixes**  
+#1041 Incorrect rounding of scaled natural numbers in scaled_rounding  
+#1042 Incorrect rounding in scaled_rounding with scale of 1  
+#1056 variadic_variant doesn't use the type_id_t type to store type_id  
+#1057 ETL_DECLARE_DEBUG_COUNT increases RAM usage even when ETL_DEBUG_COUNT NOT defined  
+#1064 v20.40.0 error: has no member named `is_secure`  
+#1070 MacOs Circlular buffer type conversion error (-Werror)  
+#1073 Test failure on 32-bit x86 arches  
+#1076 circular_buffer::pop(N) when holding trivially destructible items  
+#1077 Builds on i386 trigger -Werror=useless-cast  
+#1078 Have etl::make_array Check for noexcept Condition  
+#1079 Compilation errors in algorithm.h in C++03  
+#1095 bit_stream_writer::empty() compares the wrong values to determine empty or not  
+#1096 bit_stream_reader constructors do not accept const pointers  
+#1101 etl::array supports array sizes of zero  
+#1102 Optimise clear of sequence containers for trivially destructible types  
+
+**Pull Requests**  
+#1033 Add newline to end of parameter_pack.h  
+#1036 Add contains() and contains_node() to etl::intrusive_forward_list  
+#1039 Minor cleanup  
+#1040 Implement << operator for std basic_ostream and etl string_view  
+#1043 Added iterator and const_iterator to etl::ipool  
+#1044 Add traits to type_list  
+#1045 Support etl::underlying_type with compiler builtin  
+#1049 Various cleanup changes  
+#1052 Returning const ref of member from const member function  
+#1055 Add enable_if restriction for span constructor from c array  
+#1065 Fix cmake helper functions collision  
+#1067 Fix missing is_secure function  
+#1069 Support C++23  
+#1072 Add swap(circular_buffer_ext&&) (#1068)  
+#1074 Add Zephyr build system module.yml  
+#1075 Add full West support for ETL in Zephyr builds  
+#1080 Fixed compilation errors in algorithm.h in C++03 and compiler warning  
+#1082 Support const pointers in etl::is_aligned()  
+#1083 Add take() to etl::span  
+#1088 Fix numeric overflow in bip buffer's get_write_reserve  
+#1089 Cleanup fixes for C++03  
+#1090 Fix copy_s() for C++03  
+#1103 Add IWYU pragmas to private headers which provide library symbols  
+#1104 Use etl::clamp for setting value in cyclic_value  
+
+## 20.40.0
+
+**Updates**  
+Added new C++17 function wrappers  
+Simplified definition of is_base_of  
+Fixed static definition for etl::string  
+Redefined ETL_DEPRECATED  
+Updated nth_type to handle a type list of zero length  
+Updated Github Actions to checkout@v4  
+Added make_delegate for C++17  
+Added starts_with and ends_with to basic_string  
+Made construction from std::basic_string_view explicit  
+Added contains member function to string_view  
+Fixed possible null dereference for etl::multi_span operator ->  
+Fixed shadowing warnings  
+Changed etl::mem_cast to support bidirectional iterators  
+Make 'packed' have better cross platform functionality  
+
+**Fixes**  
+#937  ETL_USING_LEGACY_VARIANT Is always getting evaluated to 1  
+#940  Allow etl::observer notification without argument  
+#942  Warning on pragma c++20-compat  
+#951  Can't get call_if to work because of etl::optional  
+#956  Fix build error (etl::circular_buffer)  
+#957  Support heterogeneous lookup for maps  
+#959  Treat bitset with size_type  
+#972  Template not allowed warning in parameter pack  
+#979  QueuedMessageRouter does not work : message are not sent to queue  
+#980  Documentation clarification: Add link from endianness to unaligned_type  
+#982  Added return to etl::optional emplace, fixed typo  
+#984  Update Base64 Documentation  
+#986  Added const iterators to span  
+#987  Fix test loop  
+#992  Return reference from emplace() in etl::queue. Added return reference from stack::emplace  
+#993  Need "lighter weight" ETL_ASSERT  
+#997  Request: operator[ ](https://github.com/ETLCPP/etl/pull/) for containers can be configured to emit an exception  
+#1000 Make ETL_TYPEDEF Trivially Copyable  
+#1017 etl::max_element has undefined behavior if the range is empty  
+#1016 Allow compile time CRC calculation  
+#1019 UB when passing a temporary lambda to a delegate  
+#1022 Request: Add option to disable non-lock-free atomics - Added is_always_lock_free member constant to etl::atomic  
+#1030 Modify etl::message_packet to not require polymorphic messages  
+#1031 etl::string is invalid if calling assign() with itself. Added additional checks for self assignment.  
+#1032 Tasking Compiler Failure For parameter_pack.h  
+
+**Pull Requests** 
+#947  Remove unused git submodule config  
+#965  Fix accident creation of a delegate to an rvalue delegate when copying/assigning from delegate with mismatching signature  
+#985  Add uncopyable.h, class uncopyable  
+#986  Added const iterators to span  
+#989  Packed unaligned_type  
+#990  Add contains() method to etl::unordered_map and etl::unordered_set  
+#992  Return reference from emplace() in etl::queue  
+#999  Add at_address() to etl::unaligned_type. Added etl::unaligned_type_ext instead at_address()  
+#1001 Add max_item_size() to etl::ipool  
+#1002 Add singleton_base  
+#1005 Fixed memory.h: mem_copy, mem_move, mem_compare for pointers to const  
+#1006 Fix arm64 signed char  
+#1007 Fix fixed extent span empty()  
+#1021 Some minor cleanup changes  
+#1014 Added missing rational arithmetic functions from <ratio>  
+#1027 Add etl::make_span()  
 
 
 20.39.4

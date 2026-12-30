@@ -41,6 +41,7 @@ SOFTWARE.
 #include "integral_limits.h"
 #include "iterator.h"
 #include "memory.h"
+#include "type_traits.h"
 #include "private/minmax_push.h"
 
 #if ETL_USING_STL && ETL_USING_CPP17
@@ -172,15 +173,6 @@ namespace etl
     ETL_CONSTEXPR basic_string_view(const T* begin_, size_type size_) ETL_NOEXCEPT
       : mbegin(begin_)
       , mend(begin_ + size_)
-    {
-    }
-
-    //*************************************************************************
-    /// Copy constructor
-    //*************************************************************************
-    ETL_CONSTEXPR basic_string_view(const basic_string_view& other) ETL_NOEXCEPT
-      : mbegin(other.mbegin)
-      , mend(other.mend)
     {
     }
 
@@ -323,16 +315,6 @@ namespace etl
     }
 
     //*************************************************************************
-    /// Assign from a view.
-    //*************************************************************************
-    ETL_CONSTEXPR14 etl::basic_string_view<T, TTraits>& operator=(const etl::basic_string_view<T, TTraits>& other) ETL_NOEXCEPT
-    {
-      mbegin = other.mbegin;
-      mend   = other.mend;
-      return *this;
-    }
-
-    //*************************************************************************
     /// Assign from iterators
     //*************************************************************************
     ETL_CONSTEXPR14 void assign(const_pointer begin_, const_pointer end_) ETL_NOEXCEPT
@@ -355,7 +337,7 @@ namespace etl
     /// If asserts or exceptions are enabled, throws an etl::string_view_bounds
     /// if the index is out of bounds.
     //*************************************************************************
-    ETL_CONSTEXPR const_reference operator[](size_type i) const ETL_NOEXCEPT_EXPR(ETL_NOT_USING_EXCEPTIONS || ETL_NOT_CHECKING_INDEX_OPERATOR)
+    ETL_CONSTEXPR const_reference operator[](size_type i) const ETL_NOEXCEPT_EXPR(ETL_NOT_CHECKING_INDEX_OPERATOR)
     {
 #if ETL_USING_CPP11 && ETL_NOT_USING_CPP14 && ETL_USING_EXCEPTIONS && ETL_CHECKING_INDEX_OPERATOR
       return i < size() ? mbegin[i] : throw(ETL_ERROR(string_view_bounds));
@@ -451,7 +433,18 @@ namespace etl
     //*************************************************************************
     ETL_CONSTEXPR14 int compare(basic_string_view<T, TTraits> view) const ETL_NOEXCEPT
     {
-      return (*this == view) ? 0 : ((*this > view) ? 1 : -1);
+      const size_type length        = size();
+      const size_type other_length  = view.size();
+      const size_type common_length = etl::min(length, other_length);
+
+      const int result = TTraits::compare(data(), view.data(), common_length);
+
+      if (result != 0)
+      {
+        return result;
+      }
+
+      return (length > other_length) - (length < other_length);
     }
 
     ETL_CONSTEXPR14 int compare(size_type position, size_type count, basic_string_view view) const ETL_NOEXCEPT
@@ -472,11 +465,11 @@ namespace etl
 
       while (view_itr != mend && *text_itr != T(0))
       {
-        if (*view_itr < *text_itr)
+        if (TTraits::lt(*view_itr, *text_itr))
         {
           return -1;
         }
-        else if (*view_itr > *text_itr)
+        else if (TTraits::lt(*text_itr, *view_itr))
         {
           return 1;
         }
@@ -518,7 +511,7 @@ namespace etl
 
     ETL_CONSTEXPR14 bool starts_with(T c) const ETL_NOEXCEPT
     {
-      return !empty() && (front() == c);
+      return !empty() && TTraits::eq(front(), c);
     }
 
     ETL_CONSTEXPR14 bool starts_with(const T* text) const ETL_NOEXCEPT
@@ -538,7 +531,7 @@ namespace etl
 
     ETL_CONSTEXPR14 bool ends_with(T c) const
     {
-      return !empty() && (back() == c);
+      return !empty() && TTraits::eq(back(), c);
     }
 
     ETL_CONSTEXPR14 bool ends_with(const T* text) const
@@ -554,12 +547,17 @@ namespace etl
     //*************************************************************************
     ETL_CONSTEXPR14 size_type find(etl::basic_string_view<T, TTraits> view, size_type position = 0) const ETL_NOEXCEPT
     {
-      if ((size() < view.size()))
+      if ((position > size()) || (view.size() > (size() - position)))
       {
         return npos;
       }
 
-      const_iterator iposition = etl::search(begin() + position, end(), view.begin(), view.end());
+      if (view.empty())
+      {
+        return position;
+      }
+
+      const_iterator iposition = etl::search(begin() + position, end(), view.begin(), view.end(), TTraits::eq);
 
       if (iposition == end())
       {
@@ -598,9 +596,11 @@ namespace etl
 
       position = etl::min(position, size() - view.size());
 
-      const_iterator iposition = etl::find_end(begin(), begin() + position + view.size(), view.begin(), view.end());
+      const_iterator search_end = begin() + position + view.size();
+      const_iterator iposition  = etl::find_end(begin(), search_end, view.begin(), view.end(), TTraits::eq);
 
-      if (iposition == end())
+      // find_end returns the end of the searched range when there is no match.
+      if ((iposition == search_end) && !view.empty())
       {
         return npos;
       }
@@ -640,7 +640,7 @@ namespace etl
 
           for (size_type j = 0UL; j < length_view; ++j)
           {
-            if (mbegin[i] == view[j])
+            if (TTraits::eq(mbegin[i], view[j]))
             {
               return i;
             }
@@ -686,7 +686,7 @@ namespace etl
 
         for (size_type j = 0UL; j < view_length; ++j)
         {
-          if (mbegin[position] == view[j])
+          if (TTraits::eq(mbegin[position], view[j]))
           {
             return position;
           }
@@ -731,7 +731,7 @@ namespace etl
 
           for (size_type j = 0UL; j < view_length; ++j)
           {
-            if (mbegin[i] == view[j])
+            if (TTraits::eq(mbegin[i], view[j]))
             {
               found = true;
               break;
@@ -785,7 +785,7 @@ namespace etl
 
         for (size_type j = 0UL; j < view_length; ++j)
         {
-          if (mbegin[position] == view[j])
+          if (TTraits::eq(mbegin[position], view[j]))
           {
             found = true;
             break;
@@ -848,7 +848,7 @@ namespace etl
     //*************************************************************************
     friend ETL_CONSTEXPR14 bool operator==(const etl::basic_string_view<T, TTraits>& lhs, const etl::basic_string_view<T, TTraits>& rhs)
     {
-      return (lhs.size() == rhs.size()) && etl::equal(lhs.begin(), lhs.end(), rhs.begin());
+      return (lhs.size() == rhs.size()) && (lhs.compare(rhs) == 0);
     }
 
     //*************************************************************************
@@ -864,7 +864,7 @@ namespace etl
     //*************************************************************************
     friend ETL_CONSTEXPR14 bool operator<(const etl::basic_string_view<T, TTraits>& lhs, const etl::basic_string_view<T, TTraits>& rhs)
     {
-      return etl::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
+      return lhs.compare(rhs) < 0;
     }
 
     //*************************************************************************
@@ -996,6 +996,15 @@ namespace etl
                                                      reinterpret_cast<const uint8_t*>(text.data() + text.size()));
     }
   };
+#endif
+
+#if ETL_USING_CPP11
+  #if ETL_NOT_USING_STL && !ETL_USING_BUILTIN_IS_TRIVIALLY_COPYABLE
+  template <typename T, typename TTraits>
+  struct is_trivially_copyable<etl::basic_string_view<T, TTraits>> : etl::true_type
+  {
+  };
+  #endif
 #endif
 } // namespace etl
 

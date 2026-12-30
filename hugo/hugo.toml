@@ -1,6 +1,6 @@
 baseURL = 'http://localhost/'
 #baseURL = 'https://www.etlcpp.com/hugo/'
-languageCode = 'en-gb'
+locale = 'en-gb'
 title = 'Embedded Template Library'
 includeFiles = [".htaccess"]
 
