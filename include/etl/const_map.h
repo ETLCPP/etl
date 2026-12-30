@@ -483,10 +483,10 @@ namespace etl
     size_type         max_elements;
   };
 
-  namespace etl_priv
+  namespace private_const_map
   {
     inline void const_map_elements_are_not_sorted() {} // non-constexpr -> not usable in a constant expression
-  } // namespace etl_priv
+  } // namespace private_const_map
 
   //*********************************************************************
   /// Map type designed for constexpr.
@@ -532,7 +532,7 @@ namespace etl
 
       if (!this->is_valid())
       {
-        etl_priv::const_map_elements_are_not_sorted();
+        private_const_map::const_map_elements_are_not_sorted();
         // runtime assert here for run time variables?
       }
     }
