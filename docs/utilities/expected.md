@@ -16,6 +16,8 @@ template <typename TValue, typename TError>
 class expected
 ```
 
+In C++11 and later, `etl::expected` is trivially copyable when `TValue` and `TError` are trivially copyable.
+
 Specialisation for `void` result.
 ```cpp
 template <typename TError>
@@ -52,6 +54,8 @@ template <typename TError>
 class unexpected<TError>
 ```
 
+In C++11 and later, `etl::unexpected` is trivially copyable when `TError` is trivially copyable.
+
 ### Types
 
 `error_type = TError`
@@ -59,8 +63,7 @@ class unexpected<TError>
 ### Member functions
 
 ```cpp
-ETL_CONSTEXPR
-unexpected(const unexpected& other)
+unexpected(const unexpected& other) = default;
 ```
 **Description**  
 Copy constructor
@@ -68,8 +71,7 @@ Copy constructor
 ---
 
 ```cpp
-ETL_CONSTEXPR 
-unexpected(unexpected&& other)
+unexpected(unexpected&& other) = default;
 ```
 **Description**  
 Move constructor.  
@@ -118,8 +120,7 @@ Since: C++11
 ---
 
 ```cpp
-ETL_CONSTEXPR14
-etl::unexpected<TError>& operator =(const etl::unexpected<TError>& rhs)
+unexpected& operator =(const unexpected& other) = default;
 ```
 **Description**  
 Assign from etl::unexpected
@@ -127,8 +128,7 @@ Assign from etl::unexpected
 ---
 
 ```cpp
-ETL_CONSTEXPR14
-etl::unexpected<TError>& operator =(etl::unexpected<TError>&& rhs)
+unexpected& operator =(unexpected&& other) = default;
 ```
 **Description**  
 Move assign from etl::unexpected
@@ -303,7 +303,7 @@ Since: C++11
 ---
 
 ```cpp
-ETL_CONSTEXPR14 expected(const expected& other) ETL_NOEXCEPT
+expected(const expected& other) = default;
 ```
 **Description**  
 Copy constructor
@@ -311,7 +311,7 @@ Copy constructor
 ---
 
 ```cpp
-ETL_CONSTEXPR14 expected(expected&& other) ETL_NOEXCEPT
+expected(expected&& other) = default;
 ```
 **Description**  
 Move constructor
@@ -386,7 +386,7 @@ Since: C++11
 ---
 
 ```cpp
-this_type& operator =(const this_type& other)
+expected& operator =(const expected& other) = default;
 ```
 **Description**  
 Copy assign 
@@ -394,7 +394,7 @@ Copy assign
 ---
 
 ```cpp
-this_type& operator =(this_type&& other)
+expected& operator =(expected&& other) = default;
 ```
 **Description**  
 Move assign

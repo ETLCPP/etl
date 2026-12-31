@@ -33,6 +33,7 @@ SOFTWARE.
 
 #include <iterator>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 namespace
@@ -2010,6 +2011,86 @@ namespace
 
       CHECK_THROW(Error error = cexpected.error(), etl::expected_no_error);
       CHECK_THROW(Error error = static_cast<const ExpectedV&&>(cexpected).error(), etl::expected_no_error);
+    }
+
+    //*************************************************************************
+    TEST(test_trivially_copyable_when_value_and_error_are)
+    {
+      CHECK_TRUE((std::is_trivially_copyable<etl::unexpected<int>>::value));
+      CHECK_TRUE((std::is_trivially_copyable<etl::expected<int, char>>::value));
+      CHECK_EQUAL((std::is_trivially_copyable<etl::variant<etl::monostate, int>>::value),
+                  (std::is_trivially_copyable<etl::expected<void, int>>::value));
+
+      CHECK_FALSE((std::is_trivially_copyable<Unexpected>::value));
+      CHECK_FALSE((std::is_trivially_copyable<etl::expected<int, Error>>::value));
+      CHECK_FALSE((std::is_trivially_copyable<etl::expected<Value, int>>::value));
+      CHECK_FALSE((std::is_trivially_copyable<ExpectedV>::value));
+    }
+
+    //*************************************************************************
+    TEST(test_copyable_only_when_value_and_error_are)
+    {
+      CHECK_TRUE(std::is_copy_constructible<Unexpected>::value);
+      CHECK_TRUE(std::is_copy_constructible<Expected>::value);
+      CHECK_TRUE(std::is_copy_constructible<ExpectedV>::value);
+      CHECK_TRUE(std::is_copy_assignable<Unexpected>::value);
+      CHECK_TRUE(std::is_copy_assignable<Expected>::value);
+      CHECK_TRUE(std::is_copy_assignable<ExpectedV>::value);
+
+      CHECK_FALSE(std::is_copy_constructible<UnexpectedM>::value);
+      CHECK_FALSE((std::is_copy_constructible<etl::expected<ValueM, int>>::value));
+      CHECK_FALSE((std::is_copy_constructible<etl::expected<int, ErrorM>>::value));
+      CHECK_FALSE(std::is_copy_constructible<ExpectedVM>::value);
+      CHECK_FALSE(std::is_copy_assignable<UnexpectedM>::value);
+      CHECK_FALSE((std::is_copy_assignable<etl::expected<ValueM, int>>::value));
+      CHECK_FALSE((std::is_copy_assignable<etl::expected<int, ErrorM>>::value));
+      CHECK_FALSE(std::is_copy_assignable<ExpectedVM>::value);
+    }
+
+    //*************************************************************************
+    TEST(test_move_only_value_and_error_are_nothrow_movable)
+    {
+      CHECK_TRUE(std::is_nothrow_move_constructible<UnexpectedM>::value);
+      CHECK_TRUE(std::is_nothrow_move_constructible<ExpectedM>::value);
+      CHECK_TRUE(std::is_nothrow_move_constructible<ExpectedVM>::value);
+      CHECK_TRUE(std::is_nothrow_move_assignable<UnexpectedM>::value);
+      CHECK_TRUE(std::is_nothrow_move_assignable<ExpectedM>::value);
+      CHECK_TRUE(std::is_nothrow_move_assignable<ExpectedVM>::value);
+    }
+
+    //*************************************************************************
+    TEST(test_copy_assign_switches_between_value_and_error)
+    {
+      const Expected value(Value("value 1"));
+      const Expected error(Unexpected(Error("error 1")));
+
+      Expected expected(value);
+
+      expected = error;
+      CHECK_FALSE(expected.has_value());
+      CHECK_EQUAL("error 1", expected.error().e);
+      CHECK_EQUAL("error 1", error.error().e);
+
+      expected = value;
+      CHECK_TRUE(expected.has_value());
+      CHECK_EQUAL("value 1", expected.value().v);
+      CHECK_EQUAL("value 1", value.value().v);
+    }
+
+    //*************************************************************************
+    TEST(test_move_assign_switches_between_value_and_error)
+    {
+      ExpectedM value(ValueM("value 1"));
+      ExpectedM error(UnexpectedM(ErrorM("error 1")));
+      ExpectedM expected(ValueM("value 2"));
+
+      expected = etl::move(error);
+      CHECK_FALSE(expected.has_value());
+      CHECK_EQUAL("error 1", expected.error().e);
+
+      expected = etl::move(value);
+      CHECK_TRUE(expected.has_value());
+      CHECK_EQUAL("value 1", expected.value().v);
     }
   }
 } // namespace
