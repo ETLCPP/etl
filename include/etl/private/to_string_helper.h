@@ -618,8 +618,7 @@ namespace etl
     /// For integrals less than 64 bits.
     //***************************************************************************
     template <typename T, typename TIString>
-    typename etl::enable_if<etl::is_integral<T>::value && !etl::is_same<T, bool>::value && !etl::is_one_of<T, int64_t, uint64_t>::value,
-                            const TIString&>::type
+    typename etl::enable_if<etl::is_integral<T>::value && !etl::is_same<T, bool>::value && (sizeof(T) <= sizeof(int32_t)), const TIString&>::type
       to_string(const T value, TIString& str, const etl::basic_format_spec<TIString>& format, const bool append = false)
     {
       typedef typename etl::conditional<etl::is_signed<T>::value, int32_t, uint32_t>::type type;
@@ -633,11 +632,12 @@ namespace etl
     /// For 64 bit integrals.
     //***************************************************************************
     template <typename T, typename TIString>
-    typename etl::enable_if<etl::is_integral<T>::value && !etl::is_same<T, bool>::value && etl::is_one_of<T, int64_t, uint64_t>::value,
-                            const TIString&>::type
+    typename etl::enable_if<etl::is_integral<T>::value && !etl::is_same<T, bool>::value && (sizeof(T) > sizeof(int32_t)), const TIString&>::type
       to_string(const T value, TIString& str, const etl::basic_format_spec<TIString>& format, const bool append = false)
     {
-      etl::private_to_string::add_integral(value, str, format, append, etl::is_negative(value));
+      typedef typename etl::conditional<etl::is_signed<T>::value, int64_t, uint64_t>::type type;
+
+      etl::private_to_string::add_integral(type(value), str, format, append, etl::is_negative(value));
 
       return str;
     }
@@ -646,8 +646,7 @@ namespace etl
     /// For denominated integrals less than 64 bits.
     //***************************************************************************
     template <typename T, typename TIString>
-    typename etl::enable_if<etl::is_integral<T>::value && !etl::is_same<T, bool>::value && !etl::is_one_of<T, int64_t, uint64_t>::value,
-                            const TIString&>::type
+    typename etl::enable_if<etl::is_integral<T>::value && !etl::is_same<T, bool>::value && (sizeof(T) <= sizeof(int32_t)), const TIString&>::type
       to_string(const T value, uint32_t denominator_exponent, TIString& str, const etl::basic_format_spec<TIString>& format,
                 const bool append = false)
     {
@@ -662,12 +661,13 @@ namespace etl
     /// For denominated 64 bit integrals.
     //***************************************************************************
     template <typename T, typename TIString>
-    typename etl::enable_if<etl::is_integral<T>::value && !etl::is_same<T, bool>::value && etl::is_one_of<T, int64_t, uint64_t>::value,
-                            const TIString&>::type
+    typename etl::enable_if<etl::is_integral<T>::value && !etl::is_same<T, bool>::value && (sizeof(T) > sizeof(int32_t)), const TIString&>::type
       to_string(const T value, uint32_t denominator_exponent, TIString& str, const etl::basic_format_spec<TIString>& format,
                 const bool append = false)
     {
-      etl::private_to_string::add_integral_denominated(value, denominator_exponent, str, format, append);
+      typedef typename etl::conditional<etl::is_signed<T>::value, int64_t, uint64_t>::type type;
+
+      etl::private_to_string::add_integral_denominated(type(value), denominator_exponent, str, format, append);
 
       return str;
     }
