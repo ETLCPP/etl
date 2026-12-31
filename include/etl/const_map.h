@@ -483,6 +483,11 @@ namespace etl
     size_type         max_elements;
   };
 
+  namespace private_const_map
+  {
+    inline void const_map_elements_are_not_sorted() {} // non-constexpr -> not usable in a constant expression
+  } // namespace private_const_map
+
   //*********************************************************************
   /// Map type designed for constexpr.
   //*********************************************************************
@@ -526,6 +531,12 @@ namespace etl
                     "key_type must be default constructible, if providing less than Size elements");
       static_assert(sizeof...(elements) == Size || etl::is_default_constructible<mapped_type>::value,
                     "mapped_type must be default constructible, if providing less than Size elements");
+
+      if (!this->is_valid())
+      {
+        private_const_map::const_map_elements_are_not_sorted();
+        // runtime assert here for run time variables?
+      }
     }
   #include "private/diagnostic_pop.h"
 
