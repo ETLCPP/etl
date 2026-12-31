@@ -875,6 +875,11 @@ namespace etl
   template <typename TString>
   void to_sentence_case(TString& s)
   {
+    if (s.empty())
+    {
+      return;
+    }
+
     typename TString::iterator itr = s.begin();
 
     *itr = typename TString::value_type(::toupper(*itr));

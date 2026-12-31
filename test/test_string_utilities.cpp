@@ -1805,6 +1805,16 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_to_sentence_case_empty)
+    {
+      String text;
+
+      etl::to_sentence_case(text);
+
+      CHECK(text.empty());
+    }
+
+    //*************************************************************************
     TEST(test_str_n_copy_destination_larger)
     {
       STR_PTR  src = STR("Hello World");

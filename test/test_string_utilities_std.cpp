@@ -1588,6 +1588,16 @@ namespace
 
       CHECK(text == expected);
     }
+
+    //*************************************************************************
+    TEST(test_to_sentence_case_empty)
+    {
+      String text;
+
+      etl::to_sentence_case(text);
+
+      CHECK(text.empty());
+    }
   }
 } // namespace
 
