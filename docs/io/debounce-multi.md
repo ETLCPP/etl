@@ -47,12 +47,11 @@ This is generally useful anywhere you need debounced, simultaneous multi-bit dig
 
 The debouncer can use one of four sets of state transitions, dependant on the values of `Valid_Count`, `Hold_Count`, `Repeat_Count`.  
 Any state can transition directly to `Off`.
-```cpp
-Off -> Valid
-Off -> Valid -> Held
-Off -> Valid -> Repeating
-Off -> Valid -> Held -> Repeating
-```
+
+The keys can use one of four sets of state transitions, dependant on the values of `Valid_Count`, `Hold_Count`, `Repeat_Count`.  
+Any state can transition directly to `Off`.
+
+![Key Matrix States](debounce-multi-states.png)
 
 The diagram below shows the effect of the various parameters.
 
@@ -119,6 +118,16 @@ The state is set to `Off` and the count is reset to `0`.
 `n` : The bit number `[0, Width)`. If `n` is out of range then it is ignored.  
 `initial` : The default initial value is 'inactive'. The value is the physical state of the input.  
 
+### clear(value_type)
+```cpp
+void clear(value_type mask)
+```
+**Description**  
+Clears the state of all set bits in the mask.
+
+**Parameters**  
+`mask` : The bits states to clear.
+
 ### bool update_incremental(value_type)
 ```cpp
 bool update_incremental(value_type next)
@@ -133,6 +142,26 @@ Do not call `update()` after `update_incremental()` on the same instance unless 
 
 **Return**  
 `true` if all of the bits have been processed.
+
+### bool update_incremental(value_type, size_t, size_t)
+```cpp
+bool update_incremental(value_type bits, const size_t offset, size_t count)
+```
+**Description**  
+Updates a contiguous group of bits, starting at `offset`, using the least significant `count` bits of `bits` as the new sample values for that group.
+This allows the full Width of bits to be supplied over several calls, e.g. a 9 bit field may be updated 3 bits at a time over 3 calls.  
+
+The supplied groups must not overlap and, taken together over a full cycle, must cover every bit in `[0, Width)` exactly once. The order in which groups are supplied within a cycle does not matter, but a full cycle must complete (return `true`) before starting another, and the non-group_count bits of 'bits' are ignored.  
+
+Do not call `update()` or the single-bit `update_incremental()` on the same instance unless this has completed a full cycle (returned `true`).  
+
+**Parameters**  
+`bits` : The new sample values.  
+`offset` : The bit number of the first bit in the group `[0, Width)`.  
+`count` : The number of bits in the group. `offset + count` must not exceed `Width`.
+
+**Return**  
+`true` if all of the bits in the field have now been processed.
 
 ### bool update(value_type)
 ```cpp
@@ -161,22 +190,33 @@ Checks if a bit's state has changed.
 **Return**  
 Returns `true` if the bit changed state on the last update.  
 
-### bool is_set(size_t)
+### bool is_on(size_t)
 ```cpp
-bool is_set(size_t n) const
+bool is_on(size_t n) const
 ```
 **Description**  
-Returns `true` if the bit is currently set.  
+Returns `true` if the bit is currently in state `On`.  
 
 **Parameters**  
 `n` : The bit number `[0, Width)`.
+
+### bool is_off(size_t)
+```cpp
+bool is_off(size_t n) const
+```
+**Description**  
+Returns `true` if the bit is currently in state `Off`.  
+
+**Parameters**  
+`n` : The bit number `[0, Width)`.
+
 
 ### bool is_held(size_t)
 ```cpp
 bool is_held(size_t n) const
 ```
 **Description**  
-Returns `true` if the bit is currently held.  
+Returns `true` if the bit is currently in state `Held`.  
 
 **Parameters**  
  `n` :  The bit number [0, Width).
@@ -186,7 +226,7 @@ Returns `true` if the bit is currently held.
 bool is_repeating(size_t n) const
 ```
 **Description**  
-Returns `true` if the bit is currently repeating.  
+Returns `true` if the bit is currently in state `Repeating`.  
 
 **Parameters**  
  `n` :  The bit number [0, Width).
@@ -198,16 +238,23 @@ ETL_CONSTEXPR size_t get_width() const
 **Description**  
 Returns the width of the bit field.
 
-### value_type get_active_mask()
+### value_type get_sample()
 ```cpp
-value_type get_active_mask() const
+value_type get_sample() const
+```
+**Description**  
+Returns a mask of the current sample bits.  
+
+### value_type get_active()
+```cpp
+value_type get_active() const
 ```
 **Description**  
 Returns a mask of all currently active bits (where state is `On`, `Held`, or `repeating`).  
 
-### state_id::type get_state(size_t)
+### bit_state_type get_state(size_t)
 ```cpp
-state_id::type get_state(size_t n) const
+bit_state_type get_state(size_t n) const
 ```
 **Description**  
 Returns the current state id of a bit.
