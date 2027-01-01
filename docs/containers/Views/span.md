@@ -13,6 +13,9 @@ It will support construction from any class that supports `data()` and `size()` 
 From: `20.34.0`  
 The ETL's span adds the ability to access circular iterators that will loop through the span when the beginning or end is reached.
 
+From: `20.50.0`  
+The `==` and `!=` operators have been deleted to match the API of `std::span`.  
+
 ```cpp
 etl::span<typename T, size_t Extent = etl::dynamic_extent>
 ```
@@ -171,7 +174,17 @@ Construct from a const STL array.
 ETL_CONSTEXPR span(const span& other) ETL_NOEXCEPT
 ```
 **Description**  
-Copy constructor.
+Copy constructor.  
+Defaulted for C++11 and above.
+
+---
+
+```cpp
+ETL_CONSTEXPR14 span& operator=(const span& other) ETL_NOEXCEPT
+```
+**Description**  
+Copy assignment.  
+Defaulted for C++11 and above.
 
 ---
 
@@ -179,6 +192,12 @@ Copy constructor.
 template <typename U, size_t N>
 ETL_CONSTEXPR span(const etl::span<U, N>& other) ETL_NOEXCEPT
 ```
+
+## Trivially copyable
+From: `20.50.0`  
+For C++11 and above, `etl::span` is trivially copyable, trivially copy/move constructible, trivially copy/move assignable
+and trivially destructible, as is `std::span`.  
+This allows spans to be passed in registers and copied with `memcpy`.
 
 ## Access
 
@@ -323,32 +342,6 @@ ETL_NODISCARD ETL_CONSTEXPR size_t size_bytes() const ETL_NOEXCEPT
 Returns the size of the span in bytes.
 
 ## Non-member functions
-
-```cpp
-template <typename T1, size_t N1, typename T2, size_t N2>
-ETL_NODISCARD 
-ETL_CONSTEXPR
-bool operator ==(const etl::span<T1, N1>& lhs, const etl::span<T2, N2>& rhs) ETL_NOEXCEPT
-```
-**Description**  
-Compare two spans for equality.  
-Returns true if they both point to the same range of data.  
-From: `20.35.12`
-
----
-
-```cpp
-template <typename T1, size_t N1, typename T2, size_t N2>
-ETL_NODISCARD
-ETL_CONSTEXPR
-bool operator !=(const etl::span<T1, N1>& lhs, const etl::span<T2, N2>& rhs) ETL_NOEXCEPT
-```
-**Description**  
-Compare two spans for inequality.  
-Returns true if they don't both point to the same range of data.  
-From: `20.35.12`
-
----
 
 ```cpp
 template <typename T1, size_t N1, typename T2, size_t N2>

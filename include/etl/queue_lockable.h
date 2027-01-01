@@ -315,7 +315,7 @@ namespace etl
     //*************************************************************************
     bool push_unlocked(rvalue_reference value)
     {
-      return push_implementation(value);
+      return push_implementation(etl::move(value));
     }
 
     //*************************************************************************

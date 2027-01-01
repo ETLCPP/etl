@@ -414,6 +414,26 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_poly_span_iterator_difference_with_derived_larger_than_base)
+    {
+      Derived                  data[] = {1, 2, 3, 4, 5};
+      etl::poly_span<Base, 5U> s(data);
+
+      CHECK_EQUAL(5, s.end() - s.begin());
+      CHECK_EQUAL(-5, s.begin() - s.end());
+      CHECK_EQUAL(5, std::distance(s.begin(), s.end()));
+
+      size_t visited = 0;
+      bool   found   = std::any_of(s.begin(), s.end(),
+                                   [&visited](const Base&)
+                                   {
+                                 ++visited;
+                                 return false;
+                               });
+      CHECK(!found);
+      CHECK_EQUAL(5U, visited);
+    }
+    //*************************************************************************
     TEST(test_poly_span_subspan_dynamic)
     {
       Derived                  data[] = {1, 2, 3, 4, 5};
@@ -562,6 +582,22 @@ namespace
       CHECK_EQUAL(etl::dynamic_extent, s.extent);
       CHECK_EQUAL(4U, s.size());
       CHECK((std::is_same_v<int, std::remove_reference_t<decltype(s.front())>>));
+    }
+#endif
+
+    //*************************************************************************
+#if ETL_USING_CPP11
+    TEST(test_is_trivially_copyable)
+    {
+      CHECK_TRUE((etl::is_trivially_copyable<etl::poly_span<int, 4U>>::value));
+      CHECK_TRUE((etl::is_trivially_copyable<etl::poly_span<const int, 4U>>::value));
+  #if ETL_USING_STL
+      CHECK_TRUE((std::is_trivially_copyable<etl::poly_span<int, 4U>>::value));
+      CHECK_TRUE((std::is_trivially_copyable<etl::poly_span<const int, 4U>>::value));
+      CHECK_TRUE((std::is_trivially_copy_constructible<etl::poly_span<int, 4U>>::value));
+      CHECK_TRUE((std::is_trivially_copy_assignable<etl::poly_span<int, 4U>>::value));
+      CHECK_TRUE((std::is_trivially_destructible<etl::poly_span<int, 4U>>::value));
+  #endif
     }
 #endif
   }

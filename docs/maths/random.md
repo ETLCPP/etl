@@ -21,7 +21,7 @@ Uses a 128bit XOR shift algorithm for producing a pseudo-random sequence of inte
 The result is a 32 bit integer between 0 and 4,294,967,295 (2^32 - 1).
 
 ```cpp
-random_xor_shift()
+random_xorshift()
 ```
 **Description**  
 Constructor.  
@@ -30,7 +30,7 @@ Uses the address of the object as the seed for the sequence.
 ---
 
 ```cpp
-random_xor_shift(uint32_t seed)
+random_xorshift(uint32_t seed)
 ```
 **Description**  
 Constructor.  

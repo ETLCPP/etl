@@ -442,9 +442,11 @@ namespace
       data.insert(N2);  // Inserted
       data.insert(N1);  // Inserted
       data.insert(N11); // Duplicate hash. Inserted
-      data.insert(N3);  // Inserted
+      ETL_OR_STD::pair<DataNDC::iterator, bool> result = data.insert(N1);
+      CHECK_FALSE(result.second);
+      CHECK(result.first == data.find(N1));
 
-      CHECK_EQUAL(5U, data.size());
+      CHECK_EQUAL(4U, data.size());
 
       DataNDC::iterator idata;
 
@@ -601,6 +603,9 @@ namespace
       data.insert(N9); // Inserted
 
       // Try to insert existing item when unordered_set is full should not fail
+      ETL_OR_STD::pair<DataNDC::iterator, bool> result = data.insert(N0);
+      CHECK_FALSE(result.second);
+      CHECK(result.first == data.find(N0));
       CHECK_NO_THROW(data.insert(N0));
       CHECK_NO_THROW(data.insert(N1));
       CHECK_NO_THROW(data.insert(N2));
