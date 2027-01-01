@@ -879,7 +879,7 @@ namespace etl
     {
       if (callback.is_valid())
       {
-        if (bits_available_in_char != 0U)
+        if (bits_available_in_char != CHAR_BIT)
         {
           char_index = 1U; // Indicate that the first char is actually 'full'.
           flush_full_bytes();
@@ -980,7 +980,7 @@ namespace etl
 
         bits_available = CHAR_BIT * length_chars;
 
-        if (bits_available_in_char != 0U)
+        if (bits_available_in_char != CHAR_BIT)
         {
           // Move a partially filled last byte to the start of the buffer.
           pdata[0] = pdata[char_index];
