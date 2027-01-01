@@ -325,7 +325,7 @@ namespace etl
   template <typename TIterator1, typename TIterator2>
   ETL_CONSTEXPR14 TIterator2 move(TIterator1 sb, TIterator1 se, TIterator2 db)
   {
-    return copy(sb, se, db);
+    return etl::copy(sb, se, db);
   }
 #endif
 
@@ -335,9 +335,9 @@ namespace etl
   template <typename TIterator1, typename TIterator2>
   ETL_CONSTEXPR20 TIterator2 move_backward(TIterator1 sb, TIterator1 se, TIterator2 de)
   {
-  #include "etl/private/diagnostic_array_bounds_push.h"
+  #include "private/diagnostic_array_bounds_push.h"
     return std::move_backward(sb, se, de);
-  #include "etl/private/diagnostic_pop.h"
+  #include "private/diagnostic_pop.h"
   }
 #elif ETL_USING_CPP11
   // For C++11
@@ -899,7 +899,7 @@ namespace etl
     {
       TDistance parent = (value_index - 1) / 2;
 
-#include "etl/private/diagnostic_array_bounds_push.h"
+#include "private/diagnostic_array_bounds_push.h"
       while ((value_index > top_index) && compare(*(first + parent), value))
       {
         *(first + value_index) = ETL_MOVE(*(first + parent));
@@ -908,7 +908,7 @@ namespace etl
       }
 
       *(first + value_index) = ETL_MOVE(value);
-#include "etl/private/diagnostic_pop.h"
+#include "private/diagnostic_pop.h"
     }
 
     // Adjust Heap Helper
@@ -918,7 +918,7 @@ namespace etl
       TDistance top_index = value_index;
       TDistance child2nd  = (2 * value_index) + 2;
 
-#include "etl/private/diagnostic_array_bounds_push.h"
+#include "private/diagnostic_array_bounds_push.h"
       while (child2nd < length)
       {
         if (compare(*(first + child2nd), *(first + (child2nd - 1))))
@@ -936,7 +936,7 @@ namespace etl
         *(first + value_index) = ETL_MOVE(*(first + (child2nd - 1)));
         value_index            = child2nd - 1;
       }
-#include "etl/private/diagnostic_pop.h"
+#include "private/diagnostic_pop.h"
 
       push_heap(first, value_index, top_index, ETL_MOVE(value), compare);
     }
@@ -1313,9 +1313,9 @@ namespace etl
       TIterator result = first;
       etl::advance(result, etl::distance(middle, last));
 
-      reverse(first, middle);
-      reverse(middle, last);
-      reverse(first, last);
+      etl::reverse(first, middle);
+      etl::reverse(middle, last);
+      etl::reverse(first, last);
 
       return result;
     }
@@ -1369,9 +1369,9 @@ namespace etl
       value_type temp(ETL_MOVE(*first));
 
       // Move the rest.
-#include "etl/private/diagnostic_stringop_overread_push.h"
+#include "private/diagnostic_stringop_overread_push.h"
       TIterator result = etl::move(etl::next(first), last, first);
-#include "etl/private/diagnostic_pop.h"
+#include "private/diagnostic_pop.h"
 
       // Restore the first item in its rotated position.
       *result = ETL_MOVE(temp);
@@ -1471,7 +1471,7 @@ namespace etl
   {
     typedef etl::equal_to<typename etl::iterator_traits<TIterator1>::value_type> predicate;
 
-    return find_end(b, e, sb, se, predicate());
+    return etl::find_end(b, e, sb, se, predicate());
   }
 
   //***************************************************************************
@@ -1813,6 +1813,12 @@ namespace etl
   template <typename TIterator1, typename TIterator2>
   ETL_NODISCARD ETL_CONSTEXPR14 bool is_permutation(TIterator1 begin1, TIterator1 end1, TIterator2 begin2)
   {
+    while (begin1 != end1 && (*begin1 == *begin2))
+    {
+      ++begin1;
+      ++begin2;
+    }
+
     if (begin1 != end1)
     {
       TIterator2 end2 = begin2;
@@ -1844,6 +1850,12 @@ namespace etl
   template <typename TIterator1, typename TIterator2, typename TBinaryPredicate>
   ETL_NODISCARD ETL_CONSTEXPR14 bool is_permutation(TIterator1 begin1, TIterator1 end1, TIterator2 begin2, TBinaryPredicate predicate)
   {
+    while (begin1 != end1 && predicate(*begin1, *begin2))
+    {
+      ++begin1;
+      ++begin2;
+    }
+
     if (begin1 != end1)
     {
       TIterator2 end2 = begin2;
@@ -1881,6 +1893,12 @@ namespace etl
       return false;
     }
 
+    while (begin1 != end1 && (*begin1 == *begin2))
+    {
+      ++begin1;
+      ++begin2;
+    }
+
     if (begin1 != end1)
     {
       for (TIterator1 i = begin1; i != end1; ++i)
@@ -1911,6 +1929,12 @@ namespace etl
     if (etl::distance(begin1, end1) != etl::distance(begin2, end2))
     {
       return false;
+    }
+
+    while (begin1 != end1 && predicate(*begin1, *begin2))
+    {
+      ++begin1;
+      ++begin2;
     }
 
     if (begin1 != end1)
@@ -2362,7 +2386,7 @@ namespace etl
   template <typename T>
   ETL_CONSTEXPR T clamp(const T& value, const T& low, const T& high)
   {
-    return clamp(value, low, high, etl::less<T>());
+    return etl::clamp(value, low, high, etl::less<T>());
   }
 
   template <typename T, T Low, T High, typename TCompare>
@@ -2827,9 +2851,9 @@ namespace etl
     d_size_type   d_size   = etl::distance(o_begin, o_end);
     min_size_type min_size = etl::min<min_size_type>(s_size, d_size);
 
-  #include "etl/private/diagnostic_null_dereference_push.h"
+  #include "private/diagnostic_null_dereference_push.h"
     return etl::move(i_begin, i_begin + min_size, o_begin);
-  #include "etl/private/diagnostic_pop.h"
+  #include "private/diagnostic_pop.h"
   }
 
   //***************************************************************************
@@ -3212,6 +3236,10 @@ namespace etl
           if (compare(*itr2, *itr1))
           {
             etl::iter_swap(itr1, itr2);
+          }
+          else
+          {
+            break;
           }
         }
       }
@@ -3780,7 +3808,7 @@ namespace etl
   {
     typedef etl::less<typename etl::iterator_traits<TIterator>::value_type> compare_t;
 
-    nth_element(first, nth, last, compare_t());
+    etl::nth_element(first, nth, last, compare_t());
   }
 #endif
 
@@ -5856,7 +5884,7 @@ namespace etl
       {
         ETL_STATIC_ASSERT(etl::is_random_access_iterator<I>::value, "partial_sort requires random access iterators");
 
-  #include "etl/private/diagnostic_array_bounds_push.h"
+  #include "private/diagnostic_array_bounds_push.h"
 
         I last_it = ranges::next(first, last);
 
@@ -5895,7 +5923,7 @@ namespace etl
 
         return last_it;
 
-  #include "etl/private/diagnostic_pop.h"
+  #include "private/diagnostic_pop.h"
       }
 
       template <class R, class Comp = ranges::less, class Proj = etl::identity, typename = etl::enable_if_t<etl::is_range_v<R>>>
@@ -5949,7 +5977,7 @@ namespace etl
       {
         ETL_STATIC_ASSERT(etl::is_random_access_iterator<I2>::value, "partial_sort_copy requires the output to be random access iterators");
 
-  #include "etl/private/diagnostic_array_bounds_push.h"
+  #include "private/diagnostic_array_bounds_push.h"
 
         I1 in_last  = ranges::next(first, last);
         I2 out_last = ranges::next(result_first, result_last);
@@ -5994,7 +6022,7 @@ namespace etl
           etl::iter_swap(result_first, result_first + heap_end);
           sift_down(result_first, decltype(heap_size){0}, heap_end, comp, proj2);
         }
-  #include "etl/private/diagnostic_pop.h"
+  #include "private/diagnostic_pop.h"
 
         return {etl::move(in_last), etl::move(r)};
       }
@@ -7042,7 +7070,7 @@ namespace etl
       {
         ETL_STATIC_ASSERT(etl::is_random_access_iterator<I>::value, "pop_heap requires random access iterators");
 
-  #include "etl/private/diagnostic_array_bounds_push.h"
+  #include "private/diagnostic_array_bounds_push.h"
 
         I last_it = ranges::next(first, last);
 
@@ -7061,7 +7089,7 @@ namespace etl
 
         return ranges::next(first, last);
 
-  #include "etl/private/diagnostic_pop.h"
+  #include "private/diagnostic_pop.h"
       }
 
       template <class R, class Comp = ranges::less, class Proj = etl::identity, typename = etl::enable_if_t<etl::is_range_v<R>>>

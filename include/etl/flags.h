@@ -73,11 +73,6 @@ namespace etl
     {
     }
 
-    ETL_CONSTEXPR flags(const flags<T, MASK>& pattern) ETL_NOEXCEPT
-      : data(pattern.value())
-    {
-    }
-
     //*************************************************************************
     /// Tests bits.
     //*************************************************************************
@@ -314,16 +309,6 @@ namespace etl
     //*************************************************************************
     /// operator =
     //*************************************************************************
-    ETL_CONSTEXPR14 flags<T, MASK>& operator=(flags<T, MASK> other) ETL_NOEXCEPT
-    {
-      data = other.data;
-
-      return *this;
-    }
-
-    //*************************************************************************
-    /// operator =
-    //*************************************************************************
     ETL_CONSTEXPR14 flags<T, MASK>& operator=(value_type pattern) ETL_NOEXCEPT
     {
       data = (pattern & MASK);
@@ -380,6 +365,15 @@ namespace etl
   {
     lhs.swap(rhs);
   }
+
+#if ETL_USING_CPP11
+  #if ETL_NOT_USING_STL && !ETL_USING_BUILTIN_IS_TRIVIALLY_COPYABLE
+  template <typename T, T MASK>
+  struct is_trivially_copyable<etl::flags<T, MASK>> : etl::true_type
+  {
+  };
+  #endif
+#endif
 } // namespace etl
 
 #endif

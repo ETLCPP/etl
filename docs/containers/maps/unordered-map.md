@@ -308,11 +308,24 @@ Clears the container before assigning.
 
 ```cpp
 pair<iterator, bool> insert(const value_type& key_value_pair)
-iterator insert(const_iterator, const value_type& key_value_pair)
+pair<iterator, bool> insert(value_type&& key_value_pair)
+iterator insert(const_iterator position, const value_type& key_value_pair)
+iterator insert(const_iterator position, value_type&& key_value_pair)
 ```
 **Description**  
-Assigns elements from the range [`first`, `last`)].  
-Clears the container before assigning.
+Inserts `key_value_pair` if its key is not already present. The returned pair contains an iterator to the inserted element, or to the existing element with an equivalent key, and a boolean that is `true` only when insertion took place. The position hint overloads return an iterator to the inserted or existing element.
+If the map is full and the key is not already present, the operation emits an `etl::unordered_map_full` error when asserts or exceptions are enabled. Otherwise, undefined behaviour occurs.
+
+---
+
+```cpp
+template <typename... Args>
+pair<iterator, bool> emplace(Args&&... args)
+pair<iterator, bool> emplace(const value_type& key_value_pair)
+```
+**Description**
+Constructs a value from the arguments and inserts it if an equivalent key is not already present. The returned pair contains an iterator to the inserted or existing element, and a boolean that is `true` only when insertion took place.
+If the map is full and the key is not already present, the operation emits an `etl::unordered_map_full` error when asserts or exceptions are enabled. Otherwise, undefined behaviour occurs. When the map is full, the variadic overload constructs a temporary value to obtain its key before deciding whether to insert or report that the map is full.
 
 ---
 
