@@ -107,6 +107,7 @@ See [#1717](https://github.com/ETLCPP/etl/pull/1717)
 [#1712](https://github.com/ETLCPP/etl/pull/1712) Add keyboard matrix driver  
 [#1715](https://github.com/ETLCPP/etl/pull/1715) Move rvalues in queue_lockable::push_unlocked  
 [#1717](https://github.com/ETLCPP/etl/pull/1717) Remove etl::span equality comparison operators
+[#1725](https://github.com/ETLCPP/etl/pull/1725) The default overloads of `lower_bound`, `upper_bound`, `equal_range` and `binary_search` now compare the search key directly with the elements. If you specialize `etl::less<T>` for the iterator's value type, pass it explicitly to keep that ordering. This also affects `binary_find`, which calls `lower_bound`. Use its five-argument overload to supply both the ordering and equality predicates.
 [#1726](https://github.com/ETLCPP/etl/pull/1726) Fix the include guard of etl/crc32_q.h, which reused the guard of etl/crc32_d.h
 [#1729](https://github.com/ETLCPP/etl/pull/1729) Fix etl::cyclic_value compile error with older MSVC in C++20 mode
 
