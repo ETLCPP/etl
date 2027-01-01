@@ -225,6 +225,27 @@ namespace
       CHECK_EQUAL(11016, sd.time_since_epoch().count());
     }
 
+    //*************************************************************************
+    TEST(test_adding_months_carries_into_the_year)
+    {
+      const Chrono::year_month_day_last november = Chrono::year_month_day_last(Chrono::year(2023), Chrono::month_day_last(Chrono::November));
+      const Chrono::year_month_day_last february = Chrono::year_month_day_last(Chrono::year(2024), Chrono::month_day_last(Chrono::February));
+
+      CHECK_TRUE((november + Chrono::months(3)) == february);
+      CHECK_TRUE((Chrono::months(3) + november) == february);
+      CHECK_TRUE((november + Chrono::months(27)) == Chrono::year_month_day_last(Chrono::year(2026), Chrono::month_day_last(Chrono::February)));
+      CHECK_TRUE((february - Chrono::months(3)) == november);
+      CHECK_TRUE((february + Chrono::months(-27)) == Chrono::year_month_day_last(Chrono::year(2021), Chrono::month_day_last(Chrono::November)));
+      CHECK_TRUE((february + Chrono::months(10)) == Chrono::year_month_day_last(Chrono::year(2024), Chrono::month_day_last(Chrono::December)));
+
+      Chrono::year_month_day_last value = november;
+
+      value += Chrono::months(3);
+      CHECK_TRUE(value == february);
+      value -= Chrono::months(3);
+      CHECK_TRUE(value == november);
+    }
+
 #if ETL_USING_CPP11
     //*************************************************************************
     TEST(test_is_trivially_copyable)

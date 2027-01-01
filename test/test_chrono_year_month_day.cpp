@@ -226,6 +226,27 @@ namespace
       CHECK_TRUE(ym1 != ym4);  // Different day
     }
 
+    //*************************************************************************
+    TEST(test_adding_months_carries_into_the_year)
+    {
+      const Chrono::year_month_day november = Chrono::year_month_day(Chrono::year(2023), Chrono::November, Chrono::day(15));
+      const Chrono::year_month_day february = Chrono::year_month_day(Chrono::year(2024), Chrono::February, Chrono::day(15));
+
+      CHECK_TRUE((november + Chrono::months(3)) == february);
+      CHECK_TRUE((Chrono::months(3) + november) == february);
+      CHECK_TRUE((november + Chrono::months(27)) == Chrono::year_month_day(Chrono::year(2026), Chrono::February, Chrono::day(15)));
+      CHECK_TRUE((february - Chrono::months(3)) == november);
+      CHECK_TRUE((february + Chrono::months(-27)) == Chrono::year_month_day(Chrono::year(2021), Chrono::November, Chrono::day(15)));
+      CHECK_TRUE((february + Chrono::months(10)) == Chrono::year_month_day(Chrono::year(2024), Chrono::December, Chrono::day(15)));
+
+      Chrono::year_month_day value = november;
+
+      value += Chrono::months(3);
+      CHECK_TRUE(value == february);
+      value -= Chrono::months(3);
+      CHECK_TRUE(value == november);
+    }
+
 #if ETL_USING_CPP11
     //*************************************************************************
     TEST(test_is_trivially_copyable)
