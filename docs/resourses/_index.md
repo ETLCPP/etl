@@ -48,7 +48,10 @@ A C++, compile-time, reactive RTOS.
 Lightweight open-source OS designed specifically for low-power wireless IoT sensor networks.  
 
 [RT Linux](https://realtime-linux.org/)  
-a modified Linux kernel utilizing the PREEMPT_RT patchset (now in mainline since 6.12) to provide deterministic, low-latency, and predictable response times.  
+A modified Linux kernel utilizing the PREEMPT_RT patchset (now in mainline since 6.12) to provide deterministic, low-latency, and predictable response times.  
+
+[QP™ Real-Time Event Frameworks (RTEFs)](https://www.state-machine.com/products/qp/)  
+A family of real-time event frameworks (RTEFs) that provide a lightweight implementation of the asynchronous, event-driven, and non-blocking Active Object model of computation (a.k.a. Actors) 
 
 ## Libraries
 

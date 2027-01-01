@@ -5,6 +5,10 @@ weight: 2002
 
 Click on the links to see the original Github page.
 
+## 20.50.1
+
+Edited the Hugo and Hextra files to support latest version of Hugo.
+
 ## 20.50.0
 
 **Breaking change**

@@ -1224,5 +1224,74 @@ namespace
   #endif
     }
 #endif
+
+#if ETL_USING_CPP11
+    //*************************************************************************
+    // A type whose move assignment does not support self move.
+    struct SelfMoveUnsafe
+    {
+      SelfMoveUnsafe(int value_ = 0)
+        : value(value_)
+      {
+      }
+
+      SelfMoveUnsafe(const SelfMoveUnsafe& other)
+        : value(other.value)
+      {
+      }
+
+      SelfMoveUnsafe(SelfMoveUnsafe&& other)
+        : value(other.value)
+      {
+        other.value = -1;
+      }
+
+      SelfMoveUnsafe& operator=(const SelfMoveUnsafe& other)
+      {
+        value = other.value;
+        return *this;
+      }
+
+      SelfMoveUnsafe& operator=(SelfMoveUnsafe&& other)
+      {
+        value       = other.value;
+        other.value = -1;
+        return *this;
+      }
+
+      int value;
+    };
+
+    typedef etl::array<SelfMoveUnsafe, 5> DataSelfMove;
+
+    static bool self_move_data_unchanged(const DataSelfMove& data)
+    {
+      for (size_t i = 0; i < data.size(); ++i)
+      {
+        if (data[i].value != static_cast<int>(i))
+        {
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    //*************************************************************************
+    TEST(test_insert_empty_range_does_not_self_move)
+    {
+      const SelfMoveUnsafe source[] = {SelfMoveUnsafe(9)};
+
+      for (size_t offset = 0; offset < 5; ++offset)
+      {
+        DataSelfMove data = {SelfMoveUnsafe(0), SelfMoveUnsafe(1), SelfMoveUnsafe(2), SelfMoveUnsafe(3), SelfMoveUnsafe(4)};
+
+        DataSelfMove::const_iterator position = data.cbegin() + static_cast<ptrdiff_t>(offset);
+
+        CHECK(data.insert(position, source, source) == position);
+        CHECK(self_move_data_unchanged(data));
+      }
+    }
+#endif
   }
 } // namespace
