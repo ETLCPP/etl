@@ -2110,6 +2110,11 @@ namespace etl
     template <typename OutputIt, typename T>
     void format_floating(OutputIt& it, T value, const format_spec_t& spec)
     {
+      if (etl::is_nan(value) || etl::is_infinity(value))
+      {
+        private_format::format_sign<OutputIt, int>(it, etl::private_math::sign_bit(value) ? -1 : 0, spec);
+      }
+
       if (etl::is_nan(value))
       {
         if (spec.type.has_value() && (is_uppercase(spec.type.value())))
@@ -2342,9 +2347,13 @@ namespace etl
       size_t prefix_size = 0;
       size_t suffix_size = 0;
 
+      // The '0' option has no effect on infinity and NaN
+      const bool zero_pad =
+        fmt_ctx.format_spec.zero && fmt_ctx.format_spec.align == spec_align_t::NONE && !etl::is_nan(arg) && !etl::is_infinity(arg);
+
       // For zero-padding ({:0Nf}), use '0' as fill and right-align (padding after sign)
       char_type fill_char = fmt_ctx.format_spec.fill;
-      if (fmt_ctx.format_spec.zero && fmt_ctx.format_spec.align == spec_align_t::NONE)
+      if (zero_pad)
       {
         fill_char = '0';
       }
@@ -2357,7 +2366,7 @@ namespace etl
         if (counter.value() < fmt_ctx.format_spec.width.value())
         {
           size_t pad = fmt_ctx.format_spec.width.value() - counter.value();
-          if (fmt_ctx.format_spec.zero && fmt_ctx.format_spec.align == spec_align_t::NONE)
+          if (zero_pad)
           {
             // Zero-padding: all padding goes between sign and digits
             prefix_size = pad;
@@ -2372,7 +2381,7 @@ namespace etl
       // actual output
       OutputIt it = fmt_ctx.out();
 
-      if (fmt_ctx.format_spec.zero && fmt_ctx.format_spec.align == spec_align_t::NONE)
+      if (zero_pad)
       {
         // Output sign first, then zero-fill, then the unsigned part
         bool sign = etl::private_math::sign_bit(arg);

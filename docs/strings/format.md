@@ -301,6 +301,8 @@ Requires `ETL_USING_FORMAT_FLOATING_POINT`.
 | `a` / `A` | Hexadecimal floating-point | `1.5f` → `"0x1.8p+0"` |
 
 `nan`, `inf` (lowercase for `e`/`f`/`g`/`a`, uppercase for `E`/`F`/`G`/`A`).
+They take a sign like any other value (`-inf`, `+nan`), and the `0` option has no effect on them:
+`{:08}` with `-INFINITY` gives `"    -inf"`.
 
 ## Formatting User-Defined Types
 

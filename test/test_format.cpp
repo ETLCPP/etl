@@ -304,6 +304,36 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_format_float_infinity_nan_sign_and_padding)
+    {
+      etl::string<100> s;
+
+      // Sign
+      CHECK_EQUAL("-inf", test_format(s, "{}", -INFINITY));
+      CHECK_EQUAL("+inf", test_format(s, "{:+}", INFINITY));
+      CHECK_EQUAL(" inf", test_format(s, "{: }", INFINITY));
+      CHECK_EQUAL("-INF", test_format(s, "{:E}", -INFINITY));
+      CHECK_EQUAL("-nan", test_format(s, "{}", -NAN));
+      CHECK_EQUAL("+nan", test_format(s, "{:+}", NAN));
+      CHECK_EQUAL("-NAN", test_format(s, "{:F}", -NAN));
+
+      // Alignment includes the sign
+      CHECK_EQUAL("    -inf", test_format(s, "{:8}", -INFINITY));
+      CHECK_EQUAL("-inf    ", test_format(s, "{:<8}", -INFINITY));
+      CHECK_EQUAL("**-nan***", test_format(s, "{:*^9}", -NAN));
+
+      // '0' has no effect on infinity and NaN
+      CHECK_EQUAL("     inf", test_format(s, "{:08}", INFINITY));
+      CHECK_EQUAL("    -inf", test_format(s, "{:08}", -INFINITY));
+      CHECK_EQUAL("    +inf", test_format(s, "{:+08}", INFINITY));
+      CHECK_EQUAL("     nan", test_format(s, "{:08f}", NAN));
+      CHECK_EQUAL("    -NAN", test_format(s, "{:08F}", -NAN));
+
+      // '0' still pads finite values
+      CHECK_EQUAL("-00001.5", test_format(s, "{:08}", -1.5));
+    }
+
+    //*************************************************************************
     TEST(test_format_negative_zero)
     {
       etl::string<100> s;
