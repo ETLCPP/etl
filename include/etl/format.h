@@ -2613,7 +2613,9 @@ namespace etl
         if (counter.value() < fmt_ctx.format_spec.width.value())
         {
           size_t pad = fmt_ctx.format_spec.width.value() - counter.value();
-          compute_padding(pad, fmt_ctx.format_spec.align, false, prefix_size, suffix_size);
+          // bool as text defaults to left-align, integer presentation defaults to right-align
+          bool default_start = !fmt_ctx.format_spec.type.has_value() || fmt_ctx.format_spec.type.value() == 's';
+          compute_padding(pad, fmt_ctx.format_spec.align, default_start, prefix_size, suffix_size);
         }
       }
 
