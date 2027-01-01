@@ -211,6 +211,18 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_ratio_minimum_intmax)
+    {
+      using r1 = etl::ratio<INTMAX_MIN, INTMAX_MIN>;
+      using r2 = etl::ratio<INTMAX_MIN, 1>;
+
+      CHECK_EQUAL(1, r1::num);
+      CHECK_EQUAL(1, r1::den);
+      CHECK_EQUAL(INTMAX_MIN, r2::num);
+      CHECK_EQUAL(1, r2::den);
+    }
+
+    //*************************************************************************
     TEST(test_ratio_less_equal)
     {
       using r1 = etl::ratio<1, 2>;

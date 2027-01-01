@@ -509,6 +509,16 @@ namespace
       CHECK_EQUAL(12, l4);
     }
 
+    //*************************************************************************
+    TEST(test_lcm_const_minimum_intmax)
+    {
+      const intmax_t l1 = etl::lcm_const<0, INTMAX_MIN>::value;
+      const intmax_t l2 = etl::lcm_const<INTMAX_MIN, 0>::value;
+
+      CHECK_EQUAL(0, l1);
+      CHECK_EQUAL(0, l2);
+    }
+
 #if ETL_USING_CPP14
     //*************************************************************************
     TEST(test_constexpr_gcd)
