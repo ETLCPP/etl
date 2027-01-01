@@ -183,7 +183,7 @@ format_spec       ::= [[fill]align] [sign] ['#'] ['0'] [width] ['.' precision] [
 | **`#` (alt form)** | `#` | Adds `0x`/`0X` for hex, `0b`/`0B` for binary, `0` for octal. |
 | **`0` (zero-pad)** | `0` | Pads the number with leading zeros (after sign/prefix). |
 | **Width** | integer, or `{}` / `{n}` | Minimum field width.  Supports nested replacement fields for dynamic width. |
-| **Precision** | `.` integer, or `.{}` / `.{n}` | For strings: maximum characters to output.  For floats: number of decimal digits.  Supports nested replacement fields. |
+| **Precision** | `.` integer, or `.{}` / `.{n}` | For strings: maximum characters to output.  For floats: number of decimal digits with `e` and `f`, ignored by the other types.  Supports nested replacement fields. |
 | **`L`** | `L` | Locale-specific flag (parsed but currently ignored). |
 | **Type** | see [Presentation Types](#7-presentation-types-per-argument-kind) | Selects the output representation. |
 
