@@ -1667,14 +1667,6 @@ namespace etl
       ++it;
     }
 
-    inline void adjust_width_from_spec(const format_spec_t& spec, size_t& width)
-    {
-      if (spec.zero && spec.width.has_value())
-      {
-        width = etl::max(width, spec.width.value());
-      }
-    }
-
     inline void check_precision(const format_spec_t& spec)
     {
       if (spec.precision.has_value())
@@ -1719,18 +1711,6 @@ namespace etl
 
         highest_digit /= base;
       }
-    }
-
-    // for integers
-    template <typename OutputIt, typename T>
-    void format_num(OutputIt& it, T value, const format_spec_t& spec)
-    {
-      size_t width = 0;
-      format_sign<OutputIt, T>(it, value, spec);
-      format_alternate_form<OutputIt, T>(it, value, spec);
-      adjust_width_from_spec(spec, width);
-      check_precision(spec);
-      format_plain_num(it, value, spec, width);
     }
 
   #if ETL_USING_FORMAT_FLOATING_POINT
@@ -2088,6 +2068,17 @@ namespace etl
       size_t count;
     };
 
+    // for integers
+    template <typename OutputIt, typename T>
+    void format_num(OutputIt& it, T value, const format_spec_t& spec, size_t zeros)
+    {
+      check_precision(spec);
+      format_sign<OutputIt, T>(it, value, spec);
+      format_alternate_form<OutputIt, T>(it, value, spec);
+      fill<OutputIt>(it, zeros, '0');
+      format_plain_num(it, value, spec);
+    }
+
   #if ETL_USING_FORMAT_FLOATING_POINT
     template <typename OutputIt, typename T>
     void format_floating_g(OutputIt& it, T value, const format_spec_t& spec)
@@ -2314,23 +2305,32 @@ namespace etl
     {
       size_t prefix_size = 0;
       size_t suffix_size = 0;
+      size_t zeros       = 0;
 
       if (fmt_ctx.format_spec.width)
       {
         private_format::counter_iterator counter;
-        private_format::format_num<private_format::counter_iterator, Int>(counter, arg, fmt_ctx.format_spec);
+        private_format::format_num<private_format::counter_iterator, Int>(counter, arg, fmt_ctx.format_spec, 0);
 
         if (counter.value() < fmt_ctx.format_spec.width.value())
         {
           size_t pad = fmt_ctx.format_spec.width.value() - counter.value();
-          compute_padding(pad, fmt_ctx.format_spec.align, false, prefix_size, suffix_size);
+          if (fmt_ctx.format_spec.zero && fmt_ctx.format_spec.align == spec_align_t::NONE)
+          {
+            // The zeros go between the sign or prefix and the digits
+            zeros = pad;
+          }
+          else
+          {
+            compute_padding(pad, fmt_ctx.format_spec.align, false, prefix_size, suffix_size);
+          }
         }
       }
 
       // actual output
       OutputIt it = fmt_ctx.out();
       private_format::fill<OutputIt>(it, prefix_size, fmt_ctx.format_spec.fill);
-      private_format::format_num<OutputIt, Int>(it, arg, fmt_ctx.format_spec);
+      private_format::format_num<OutputIt, Int>(it, arg, fmt_ctx.format_spec, zeros);
       private_format::fill<OutputIt>(it, suffix_size, fmt_ctx.format_spec.fill);
       return it;
     }
@@ -2498,6 +2498,21 @@ namespace etl
       return format_aligned_string_view<OutputIt>(etl::string_view(arg), fmt_ctx);
     }
 
+    // integer presentation of char and bool
+    inline bool has_integer_type(const format_spec_t& spec)
+    {
+      switch (spec.type.value_or('\0'))
+      {
+        case 'b':
+        case 'B':
+        case 'd':
+        case 'o':
+        case 'x':
+        case 'X': return true;
+        default: return false;
+      }
+    }
+
     inline void check_char_spec(const format_spec_t& spec)
     {
       if ((!spec.type.has_value() || spec.type.value() == 'c' || spec.type.value() == '?')
@@ -2525,12 +2540,6 @@ namespace etl
             format_escaped_char(it, c);
             format_plain_char(it, '\'');
             break;
-          case 'b':
-          case 'B':
-          case 'd':
-          case 'o':
-          case 'x':
-          case 'X': private_format::format_num<OutputIt, unsigned int>(it, static_cast<unsigned int>(static_cast<unsigned char>(c)), spec); break;
           default:
             // invalid type for string
             ETL_ASSERT_FAIL(ETL_ERROR(bad_format_string_exception));
@@ -2545,6 +2554,11 @@ namespace etl
     template <typename OutputIt>
     typename format_context<OutputIt>::iterator format_aligned_char(char_type arg, format_context<OutputIt>& fmt_ctx)
     {
+      if (has_integer_type(fmt_ctx.format_spec))
+      {
+        return format_aligned_int<OutputIt, unsigned int>(static_cast<unsigned int>(static_cast<unsigned char>(arg)), fmt_ctx);
+      }
+
       size_t prefix_size = 0;
       size_t suffix_size = 0;
 
@@ -2556,10 +2570,7 @@ namespace etl
         if (counter.value() < fmt_ctx.format_spec.width.value())
         {
           size_t pad = fmt_ctx.format_spec.width.value() - counter.value();
-          // char type defaults to left-align, integer presentation defaults to right-align
-          bool default_start =
-            !fmt_ctx.format_spec.type.has_value() || fmt_ctx.format_spec.type.value() == 'c' || fmt_ctx.format_spec.type.value() == '?';
-          compute_padding(pad, fmt_ctx.format_spec.align, default_start, prefix_size, suffix_size);
+          compute_padding(pad, fmt_ctx.format_spec.align, true, prefix_size, suffix_size);
         }
       }
 
@@ -2582,12 +2593,6 @@ namespace etl
             // default output
             format_sequence(it, value ? "true" : "false");
             break;
-          case 'b':
-          case 'B':
-          case 'd':
-          case 'o':
-          case 'x':
-          case 'X': private_format::format_num<OutputIt, unsigned int>(it, static_cast<unsigned int>(static_cast<unsigned char>(value)), spec); break;
           default:
             // invalid type for string
             ETL_ASSERT_FAIL(ETL_ERROR(bad_format_string_exception));
@@ -2602,6 +2607,11 @@ namespace etl
     template <typename OutputIt>
     typename format_context<OutputIt>::iterator format_aligned_bool(bool arg, format_context<OutputIt>& fmt_ctx)
     {
+      if (has_integer_type(fmt_ctx.format_spec))
+      {
+        return format_aligned_int<OutputIt, unsigned int>(static_cast<unsigned int>(static_cast<unsigned char>(arg)), fmt_ctx);
+      }
+
       size_t prefix_size = 0;
       size_t suffix_size = 0;
 
