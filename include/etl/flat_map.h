@@ -1244,16 +1244,7 @@ namespace etl
     ETL_OR_STD::pair<iterator, bool> insert_node(iterator i_element, value_type& value)
     {
       ETL_OR_STD::pair<iterator, bool> result = refmap_t::insert_at(i_element, value);
-
-      if (result.second)
-      {
-        ETL_INCREMENT_DEBUG_COUNT;
-      }
-      else
-      {
-        value.~value_type();
-        storage.release(etl::addressof(value));
-      }
+      ETL_INCREMENT_DEBUG_COUNT;
 
       return result;
     }
