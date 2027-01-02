@@ -31,6 +31,7 @@
 #include <algorithm>
 #include <array>
 #include <memory>
+#include <stdexcept>
 #include <vector>
 
 #include "data.h"
@@ -1568,6 +1569,135 @@ namespace
 
       CHECK_THROW(etl_data.swap(etl_data2), etl::vector_full);
       CHECK_THROW(etl_data2.swap(etl_data), etl::vector_full);
+    }
+
+    //*************************************************************************
+    struct VectorThrowControl
+    {
+      size_t remaining;
+
+      explicit VectorThrowControl(size_t remaining_ = 0U)
+        : remaining(remaining_)
+      {
+      }
+
+      void touch()
+      {
+        if ((remaining != 0U) && (--remaining == 0U))
+        {
+          throw std::runtime_error("injected vector operation failure");
+        }
+      }
+    };
+
+    struct TrackedVectorElem : etl::instance_count<TrackedVectorElem>
+    {
+      int                 value;
+      VectorThrowControl* control;
+
+      TrackedVectorElem(int v, VectorThrowControl* ctrl)
+        : value(v)
+        , control(ctrl)
+      {
+      }
+
+      TrackedVectorElem(const TrackedVectorElem& o)
+        : etl::instance_count<TrackedVectorElem>(o)
+        , value(o.value)
+        , control(o.control)
+      {
+        control->touch();
+      }
+
+      TrackedVectorElem(TrackedVectorElem&& o)
+        : etl::instance_count<TrackedVectorElem>(o)
+        , value(o.value)
+        , control(o.control)
+      {
+        control->touch();
+      }
+
+      TrackedVectorElem& operator=(const TrackedVectorElem& o)
+      {
+        if (this != &o)
+        {
+          control->touch();
+          value   = o.value;
+          control = o.control;
+        }
+        return *this;
+      }
+
+      TrackedVectorElem& operator=(TrackedVectorElem&& o)
+      {
+        if (this != &o)
+        {
+          control->touch();
+          value   = o.value;
+          control = o.control;
+        }
+        return *this;
+      }
+    };
+
+    static void check_failed_vector_insert(bool is_range, size_t insert_count, size_t fail_step)
+    {
+      VectorThrowControl control(0U);
+
+      {
+        etl::vector<TrackedVectorElem, 16> v;
+        v.emplace_back(1, &control);
+        v.emplace_back(2, &control);
+        v.emplace_back(3, &control);
+        v.emplace_back(4, &control);
+
+        TrackedVectorElem source[5] = {
+          TrackedVectorElem(10, &control), TrackedVectorElem(11, &control), TrackedVectorElem(12, &control),
+          TrackedVectorElem(13, &control), TrackedVectorElem(14, &control),
+        };
+
+        const int before = TrackedVectorElem::get_instance_count();
+
+        control.remaining = fail_step;
+        if (is_range)
+        {
+          CHECK_THROW(v.insert(v.begin() + 1, source, source + insert_count), std::runtime_error);
+        }
+        else
+        {
+          CHECK_THROW(v.insert(v.begin() + 1, insert_count, source[0]), std::runtime_error);
+        }
+        control.remaining = 0U;
+
+        // Live instance count and size must be unchanged immediately after unwind.
+        CHECK_EQUAL(4U, v.size());
+        CHECK_EQUAL(before, TrackedVectorElem::get_instance_count());
+
+        // Subsequent push_back must construct into clean uninitialized storage without overwriting live objects.
+        v.push_back(source[0]);
+        CHECK_EQUAL(5U, v.size());
+        CHECK_EQUAL(before + 1, TrackedVectorElem::get_instance_count());
+      }
+
+      CHECK_EQUAL(0, TrackedVectorElem::get_instance_count());
+    }
+
+    //*************************************************************************
+    TEST(test_exception_safety_insert_fill_and_range)
+    {
+      // Starting with 4 elements and inserting at begin() + 1:
+      // - insert_count = 1: 1 shift-construct, 2 backward-assign, 0 incoming-construct, 1 incoming-assign (4 ops)
+      // - insert_count = 5: 3 shift-construct, 0 backward-assign, 2 incoming-construct, 3 incoming-assign (8 ops)
+      const size_t lengths[2] = {1U, 5U};
+
+      for (size_t i = 0U; i < 2U; ++i)
+      {
+        for (size_t step = 1U; step <= lengths[i] + 3U; ++step)
+        {
+          check_failed_vector_insert(false, lengths[i], step);
+          check_failed_vector_insert(true, lengths[i], step);
+        }
+      }
     }
   }
 } // namespace
