@@ -75,6 +75,15 @@ namespace
     }
 
     //*************************************************************************
+    TEST(test_constructor_with_sys_days_before_epoch)
+    {
+      CHECK_TRUE(Chrono::Wednesday == Chrono::weekday(Chrono::sys_days(Chrono::days(-1))));
+      CHECK_TRUE(Chrono::Sunday == Chrono::weekday(Chrono::sys_days(Chrono::days(-4))));
+      CHECK_TRUE(Chrono::Saturday == Chrono::weekday(Chrono::sys_days(Chrono::days(-5))));
+      CHECK_TRUE(Chrono::Thursday == Chrono::weekday(Chrono::sys_days(Chrono::days(-7))));
+    }
+
+    //*************************************************************************
     TEST(test_constructor_in_range)
     {
       for (unsigned i = 0U; i < 7U; ++i)

@@ -80,7 +80,10 @@ namespace etl
         etl::chrono::days days_since_epoch = sd.time_since_epoch();
 
         // Convert to weekday. Beginning of the epoch was a Thursday (4).
-        value = static_cast<unsigned char>((days_since_epoch.count() + 4) % 7);
+        int day_of_week = static_cast<int>((days_since_epoch.count() + 4) % 7);
+
+        // The remainder is negative for days before the epoch.
+        value = static_cast<unsigned char>(day_of_week < 0 ? day_of_week + 7 : day_of_week);
       }
 
       //*************************************************************************
